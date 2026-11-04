@@ -32,6 +32,6 @@ The database is required. If it is unavailable, the server reports an error; it 
 
 - `npm test`: numerical laboratories and historical atlas checks.
 - `npm run test:accounts`: real Postgres registration/login, owner isolation, complete presentation content, sharing, records, CSRF and session revocation.
-- `npm run test:accounts:browser`: generator gates, account UI, registration, saving a game, a second-browser sign-in and full presentation restoration.
+- `npm run test:accounts:browser`: generator gates, account UI, registration, saving a game, a second-browser sign-in, full presentation restoration, anonymous play through an explicit share link and opening a document's game preview after its database save.
 
 Account tests use uniquely named `@example.test` users and delete only their own created test accounts afterward. The production AI configuration was checked with one short authenticated generation request.

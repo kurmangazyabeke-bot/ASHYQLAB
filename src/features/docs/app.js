@@ -1801,6 +1801,38 @@ function decodeGamePayload(encodedStr) {
 }
 
 window.openQmjGame = async function(gameId, template, payloadStr) {
+    // Open synchronously with the click so the browser does not block the preview
+    // while the account save is awaiting the database.
+    const preview = window.open('about:blank', '_blank');
+    if (preview) preview.opener = null;
+    try {
+        let gameObj = null;
+        if (window._ashyqCurrentQmjGames && window._ashyqCurrentQmjGames[gameId]) {
+            gameObj = window._ashyqCurrentQmjGames[gameId];
+        } else if (payloadStr) {
+            gameObj = decodeGamePayload(payloadStr);
+        }
+        if (gameObj) {
+            localStorage.setItem('ashyq_game_' + gameId, JSON.stringify(gameObj));
+            if (window.AshyqAuth && typeof window.AshyqAuth.saveGame === 'function') {
+                const saved = await window.AshyqAuth.saveGame(gameObj);
+                if (!saved) { preview?.close(); return; }
+            }
+        }
+    } catch(e) {
+        console.warn('Error preparing game before launch:', e);
+        preview?.close();
+        window.AshyqAuth?.showToast('Не удалось открыть игру. Повторите попытку.', 'error');
+        return;
+    }
+    const studioUrl = window.AshyqAuth?.isLoggedIn()
+        ? `studio.html?gameId=${encodeURIComponent(gameId)}&auto=1`
+        : `studio.html?template=${encodeURIComponent(template)}&gameId=${encodeURIComponent(gameId)}&payload=${encodeURIComponent(payloadStr || '')}&auto=1`;
+    if (preview) preview.location.replace(studioUrl);
+    else window.location.assign(studioUrl);
+};
+
+window.copyQmjGameLink = async function(gameId, template, payloadStr) {
     try {
         let gameObj = null;
         if (window._ashyqCurrentQmjGames && window._ashyqCurrentQmjGames[gameId]) {
@@ -1816,27 +1848,9 @@ window.openQmjGame = async function(gameId, template, payloadStr) {
             }
         }
     } catch(e) {
-        console.warn('Error preparing game before launch:', e);
+        window.AshyqAuth?.showToast('Не удалось подготовить ссылку на игру.', 'error');
+        return;
     }
-    const studioUrl = `studio.html?template=${template}&gameId=${gameId}&payload=${payloadStr}&auto=1`;
-    window.open(studioUrl, '_blank');
-};
-
-window.copyQmjGameLink = async function(gameId, template, payloadStr) {
-    try {
-        let gameObj = null;
-        if (window._ashyqCurrentQmjGames && window._ashyqCurrentQmjGames[gameId]) {
-            gameObj = window._ashyqCurrentQmjGames[gameId];
-        } else if (payloadStr) {
-            gameObj = decodeGamePayload(payloadStr);
-        }
-        if (gameObj) {
-            localStorage.setItem('ashyq_game_' + gameId, JSON.stringify(gameObj));
-            if (window.AshyqAuth && typeof window.AshyqAuth.saveGame === 'function') {
-                window.AshyqAuth.saveGame(gameObj);
-            }
-        }
-    } catch(e) {}
 
     if (window.AshyqAuth?.isLoggedIn()) { await window.AshyqAuth.copyGameLink(gameId); return; }
     const fullUrl = `${window.location.origin}/studio.html?template=${template}&gameId=${gameId}&payload=${payloadStr}&auto=1`;
