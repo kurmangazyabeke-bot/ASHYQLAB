@@ -1,0 +1,11 @@
+import fs from 'node:fs';
+import {createRequire} from 'node:module';
+const require=createRequire(import.meta.url),sharp=require(process.env.SHARP_MODULE||'sharp');
+const [input,original]=process.argv.slice(2);if(!input)throw Error('Provide the transparent logo master file.');
+fs.mkdirSync('assets/brand',{recursive:true});
+if(!fs.existsSync('assets/brand/previous-logo.png'))fs.copyFileSync('assets/logo.png','assets/brand/previous-logo.png');
+fs.copyFileSync(input,'assets/brand/logo-master.png');if(original)fs.copyFileSync(original,'assets/brand/logo-source.png');
+const meta=await sharp(input).metadata(),stats=await sharp(input).stats();if(!meta.hasAlpha||stats.channels[3].min!==0)throw Error('Logo must have genuine transparent pixels.');
+for(const [size,path]of [[512,'assets/logo-book.png'],[32,'assets/favicon-book-32.png'],[180,'assets/apple-touch-book.png']])await sharp(input).resize(size,size,{fit:'contain',background:{r:0,g:0,b:0,alpha:0}}).png({compressionLevel:9}).toFile(path);
+fs.copyFileSync('assets/logo-book.png','assets/logo.png');
+console.log('Transparent brand assets prepared; original logo retained.');

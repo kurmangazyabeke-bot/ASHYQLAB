@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html translate="no" class="notranslate">
 <head>
-    <link rel="icon" type="image/png" href="assets/logo.png">
+    <link rel="icon" type="image/png" href="assets/favicon-book-32.png">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>API Test</title>
@@ -27,7 +27,7 @@
     <div id="results"></div>
     <h3 style="color:#64748b; margin-top:20px;">Лог консоли:</h3>
     <script>
-        const API_KEY = localStorage.getItem('ai_api_key') || localStorage.getItem('gemini_api_key') || atob('c2stWURjaEdfRFpxamtuVk5zdXlKd1NhQQ==');
+        const API_KEY = localStorage.getItem('ai_api_key') || localStorage.getItem('gemini_api_key') || 'server-managed';
         const FALLBACK_KEY = atob('QVEuQWI4Uk42SnZ1V19xZ0FmSlpBaURwbE1EbEdxR0tvYlRiZ3hMc2l3aWI0c1BNZXJHQnc=');
         const ACTIVE_KEY = (API_KEY.startsWith('AQ.') || API_KEY.startsWith('AIzaSy')) ? API_KEY : FALLBACK_KEY;
         const MODELS = [

@@ -5,11 +5,36 @@
   "description": "AshyqLab — Интерактивті виртуалды зертханалар платформасы",
   "scripts": {
     "start": "node server.js",
-    "build": "echo 'Static build ready'"
+    "build": "node scripts/build-production.mjs",
+    "test": "node --test tests/laboratories.test.js tests/laboratories-upgrade.test.js tests/laboratories-practical.test.js tests/history.test.js",
+    "test:browser": "node scripts/test-laboratories-browser.mjs",
+    "test:design": "node scripts/test-platform-design.mjs",
+    "test:3d": "node scripts/test-laboratories-3d.mjs",
+    "test:run": "node scripts/test-laboratories-run.mjs",
+    "test:upgrade": "node scripts/test-laboratories-upgrade.mjs",
+    "test:practical": "node scripts/test-laboratories-practical.mjs",
+    "test:history": "node scripts/test-history.mjs",
+    "test:history:time": "node scripts/test-history-time.mjs",
+    "test:history:exploration": "node scripts/test-history-exploration.mjs",
+    "test:history:reading": "node scripts/test-history-reading.mjs",
+    "test:history:map": "node scripts/test-history-map-visual.mjs",
+    "build:history:terrain": "node scripts/build-history-terrain.mjs",
+    "migrate": "node scripts/migrate.mjs",
+    "test:accounts": "node scripts/test-accounts.mjs",
+    "test:accounts:browser": "node scripts/test-accounts-browser.mjs"
   },
   "dependencies": {
+    "@neondatabase/serverless": "^1.2.0",
     "cors": "^2.8.5",
     "dotenv": "^16.4.5",
-    "express": "^4.21.0"
+    "express": "^5.3.0",
+    "google-auth-library": "^11.3.3",
+    "sanitize-html": "2.18.1"
+  },
+  "engines": {
+    "node": "24.x"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
   }
 }

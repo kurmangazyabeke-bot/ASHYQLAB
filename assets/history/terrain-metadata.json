@@ -1,0 +1,22 @@
+{
+  "title": "Natural Earth II with shaded relief and water",
+  "version": "3.2.0",
+  "scale": "1:50m",
+  "source": "https://naciscdn.org/naturalearth/50m/raster/NE2_50M_SR_W.zip",
+  "documentation": "https://www.naturalearthdata.com/downloads/50m-raster-data/50m-natural-earth-2/",
+  "license": "Public domain",
+  "terms": "https://www.naturalearthdata.com/about/terms-of-use/",
+  "sourceSha256": "02ae944d9ee8a64ccacbd4f535220aac10b5c95e874118b6db8d6f07cea48e71",
+  "projection": "Albers equal-area conic, standard parallels 42 and 53 degrees N; same projection as map vectors",
+  "frame": {
+    "x": -500,
+    "y": -350,
+    "width": 2100,
+    "height": 1350
+  },
+  "pixels": [
+    3360,
+    2160
+  ],
+  "processing": "Bilinear resampling from the georeferenced source raster. Idealized physical background, not a historical shoreline reconstruction."
+}

@@ -1,0 +1,67 @@
+import { kit,THREE,clamp } from './kit.js';
+import { physicsBuilders } from './physics.js';
+import { lifeBuilders } from './life.js';
+import { mathematicsBuilders } from './mathematics.js';
+import { digitalBuilders } from './digital.js';
+import { distinctBuilders } from './distinct.js';
+import { buildLanguage } from './language.js';
+import { blueprintFor,mechanismNames } from './blueprints.js';
+import { models,parametersFor,calculate } from '../models.js';
+import { text } from '../i18n.js';
+import { practicalReadings } from '../practical.js';
+export const builders={...physicsBuilders,...lifeBuilders,...mathematicsBuilders,...digitalBuilders,...distinctBuilders};
+export function buildAssembly(lab,options={}){
+  const bp=blueprintFor(lab),k=kit(undefined,options),definition=models[lab.model];
+  k.root.name=lab.id;k.root.userData.blueprint=bp;
+  const norm=(p,key)=>{const control=definition.controls.find(c=>c.key===key);return control?clamp((p[key]-control.min)/(control.max-control.min)):0;};
+  const context={lab,bp,norm,lang:options.lang||'kk',preview:options.preview};
+  if(lab.model!=='language'&&!builders[lab.model])throw new Error('Missing 3D mechanism: '+lab.model);
+  const update=lab.model==='language'?buildLanguage(k,context):builders[lab.model](k,context);
+  const extra=[];
+  if(lab.model!=='language'){
+    // A real instrument housing with live model values, visible from any angle.
+    if(!options.reference){
+      const meter=k.group('measurement-console');meter.position.set(2.1,.18,['pixels','search'].includes(lab.model)?1.3:-1.15);
+      k.box([1.35,.8,.6],[0,.4,0],'navy',meter);k.box([1.13,.51,.018],[0,.45,.31],'dark',meter);
+      const displays=definition.outputs.slice(0,3).map((output,i)=>k.text('— '+output.unit,[0,.62-i*.18,.34],.14,'#84e6e6',meter));
+      k.cyl(.045,.02,[-.46,.15,.32],'green',meter).rotation.x=Math.PI/2;
+      extra.push((p,values,t,state)=>{const shown=practicalReadings(lab,p,values,state);displays.forEach((display,i)=>display.userData.setText?.((!Number.isFinite(shown[i])?'—':Math.abs(shown[i])<1e-12?0:Math.abs(shown[i])<.001?shown[i].toExponential(2):Number(shown[i].toFixed(2)))+' '+definition.outputs[i].unit));});
+    }
+    // Every parameter has a real, raycastable control, including secondary ones.
+    const represented=new Set();for(const object of k.picks)object.traverse(o=>{if(o.userData.interaction?.key)represented.add(o.userData.interaction.key);});
+    const missing=definition.controls.filter(c=>!represented.has(c.key));
+    missing.forEach((control,i)=>{k.knob([(i-(missing.length-1)/2)*.65,.35,1.65],control.key,text(control.label,context.lang));});
+    if(!options.reference){
+      if(bp.mode==='comparison'||bp.mode==='range'){
+        const reference=buildAssembly(lab,{...options,reference:true,labels:false});
+        reference.root.scale.setScalar(.65);reference.root.position.set(4.1,.1,0);k.root.add(reference.root);
+        const params={...parametersFor(lab),...(lab.presets?.[bp.ordinal>6?2:0]?.parameters||{})};
+        if(bp.mode==='range'){const control=definition.controls.find(c=>c.key===bp.primary);params[control.key]=control.max;}
+        extra.push((p,v,t)=>reference.update(params,calculate(lab,params,t),t));extra.dispose=()=>reference.dispose();
+        k.text('A · LIVE',[0,4.65,0],.2);k.text('B · REFERENCE',[4.1,3.3,0],.18);
+      }else if(bp.mode==='sensor'||bp.mode==='calibration'){
+        const x=2.65;k.rod([x,.2,.4],[x,3.2,.4],.04,'metal');
+        for(let i=0;i<14;i++)k.rod([x-.08,.3+i*.2,.4],[x+.08,.3+i*.2,.4],.01,'navy');
+        const carriage=k.pick(k.box([.45,.17,.6],[x,1.2,.4],'rose'),bp.primary,'Measurement carriage');
+        k.text(bp.mode==='sensor'?'SENSOR':'CALIBRATION',[x,3.7,.4],.14);
+        extra.push(p=>carriage.position.y=.35+norm(p,bp.primary)*2.65);
+      }else if(bp.mode==='signal'){
+        const recorder=k.group('signal-recorder');recorder.position.set(3.5,.3,0);k.box([2.1,.1,2.1],[0,0,0],'navy',recorder);
+        const probes=Array.from({length:20},(_,i)=>k.rod([-.8+i*.08,.1,0],[-.8+i*.08,1,0],.018,'cyan',recorder));
+        extra.push(p=>{const field=definition.controls.find(c=>c.key===bp.primary),values=probes.map((_,i)=>calculate(lab,{...p,[field.key]:field.min+(field.max-field.min)*i/19},12)[0]),max=Math.max(1,...values.map(Math.abs));probes.forEach((m,i)=>m.userData.endpoints([-.8+i*.08,.1,0],[-.8+i*.08,.2+Math.abs(values[i])/max*1.6,0]));});
+      }else if(bp.mode==='cutaway'){
+        for(const material of k.mats.glass?[k.mats.glass]:[])material.opacity=.08;
+        k.root.userData.cutaway=true;
+      }
+    }
+  }
+  if(options.reference){k.root.traverse(object=>{delete object.userData.interaction;});k.picks.length=0;}
+  // A physical engraved identity, not a different background pasted behind a clone.
+  k.text(lab.id.toUpperCase(),[0,.12,2],.115,'#66758d');
+  let disposed=false;
+  return {...k,bp,name:lab.model==='language'?lab.challenge.type:mechanismNames[lab.model],
+    update(p,v,t,state){if(disposed)return;update(p,v,t,state);k.updates.forEach(fn=>fn(p,v,t,state));extra.forEach(fn=>fn(p,v,t,state));},
+    dispose(){if(disposed)return;disposed=true;extra.dispose?.();k.dispose();}
+  };
+}
+export function assemblyBounds(assembly){assembly.root.updateMatrixWorld(true);return new THREE.Box3().setFromObject(assembly.root);}

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="kk">
 <head>
-    <link rel="icon" type="image/png" href="assets/logo.png">
+    <link rel="icon" type="image/png" href="assets/favicon-book-32.png">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Интерактивті ойын студиясы — AshyqLab</title>
@@ -1357,7 +1357,7 @@
                 <!-- Brand Logo -->
                 <div class="flex items-center gap-3 cursor-pointer" onclick="navigate('templates')">
                     <a href="index.html" class="flex items-center gap-3 group text-decoration-none">
-                        <img src="assets/logo.png" alt="AshyqLab" class="brand-logo-img w-8 h-8 object-contain" width="34" height="34" style="width: 34px !important; height: 34px !important; max-width: 34px !important; max-height: 34px !important; object-fit: contain;">
+                        <img src="assets/logo-book.png" alt="AshyqLab" class="brand-logo-img w-8 h-8 object-contain" width="34" height="34" style="width: 34px !important; height: 34px !important; max-width: 34px !important; max-height: 34px !important; object-fit: contain;">
                         <div>
                             <span class="font-black text-xl text-slate-900 tracking-tight">Ashyq<span class="text-blue-700">Lab</span></span>
                             <span class="hidden sm:inline-block text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-md bg-blue-50 text-blue-700 border border-blue-200 ml-2">Ойын студиясы</span>
@@ -1402,7 +1402,7 @@
                         <button class="lang-segment active" data-lang="kk" onclick="setLang('kk')">ҚАЗ</button>
                         <button class="lang-segment" data-lang="en" onclick="setLang('en')">EN</button>
                     </div>
-                    <button onclick="aiOpenGenerator(event)" class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded-lg text-xs font-bold shadow-sm transition flex items-center gap-1.5">
+                    <button id="save-studio-game" onclick="saveStudioGame()" class="bg-white border border-slate-300 text-slate-800 px-4 py-2.5 rounded-xl text-xs font-bold">Аккаунтқа сақтау ↗</button><button onclick="aiOpenGenerator(event)" class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded-lg text-xs font-bold shadow-sm transition flex items-center gap-1.5">
                         <span>✨</span>
                         <span class="hidden sm:inline">AI Генератор</span>
                     </button>
@@ -2142,6 +2142,15 @@
             document.getElementById('editor-items-list').innerHTML = renderEditorItems();
         }
 
+        async function saveStudioGame(quiet = false) {
+            if (quiet && !window.AshyqAuth?.isLoggedIn()) return;
+            if (!quiet && !await window.AshyqAuth.requireAuth()) return;
+            const own = state.editorData.userId === window.AshyqAuth.currentUser.id;
+            const saved = await window.AshyqAuth.saveGame({...state.editorData, id: own ? state.editorData.id : undefined, template: state.activeTemplate});
+            if (saved) { state.editorData.id = saved.id; state.editorData.userId = saved.userId; if (!quiet) window.AshyqAuth.showToast('Ойын аккаунтқа сақталды', 'success'); }
+        }
+        let studioSaveTimer;
+        document.addEventListener('input', () => { if (state.view === 'editor' && state.editorData.id) { clearTimeout(studioSaveTimer); studioSaveTimer=setTimeout(()=>saveStudioGame(true),1500); } });
         // --- 6. GAME CONTAINER & HUD WRAPPER ---
         function renderGameUI() {
             return `
@@ -7394,9 +7403,8 @@
         }
 
         // --- 8. AI GENERATOR & ASSISTANT LOGIC ---
-        const AI_API_KEY = localStorage.getItem('ai_api_key') || localStorage.getItem('gemini_api_key') || atob('c2stWURjaEdfRFpxamtuVk5zdXlKd1NhQQ==');
-        const FALLBACK_GEMINI_KEY = atob('QVEuQWI4Uk42SnZ1V19xZ0FmSlpBaURwbE1EbEdxR0tvYlRiZ3hMc2l3aWI0c1BNZXJHQnc=');
-        
+        const AI_API_KEY = 'server-managed';
+        const FALLBACK_GEMINI_KEY = 'server-managed';
         async function fetchGemini(prompt, sysPrompt) {
             // 1. OpenAI-compatible
             if (AI_API_KEY && AI_API_KEY.startsWith('sk-')) {
@@ -7426,7 +7434,7 @@
             }
 
             // 2. Google Gemini
-            const activeGeminiKey = (AI_API_KEY && (AI_API_KEY.startsWith('AQ.') || AI_API_KEY.startsWith('AIzaSy'))) ? AI_API_KEY : FALLBACK_GEMINI_KEY;
+            const activeGeminiKey = (AI_API_KEY && (AI_API_KEY.startsWith('AQ.') || AI_Boolean(window.AshyqCloud))) ? AI_API_KEY : FALLBACK_GEMINI_KEY;
             const models = ['gemini-2.5-flash', 'gemini-1.5-flash-latest'];
             const fullPrompt = sysPrompt ? (sysPrompt + '\n\n' + prompt) : prompt;
 
@@ -7466,6 +7474,7 @@
         }
         
         async function sendAIMsg() {
+            if (!await window.AshyqAuth.requireAuth()) return;
             const inp = document.getElementById('ai-input');
             const txt = inp.value.trim();
             if (!txt) return;
@@ -7485,6 +7494,7 @@
         }
 
         async function aiOpenGenerator(event) {
+            if (!await window.AshyqAuth.requireAuth()) return;
             const topic = prompt('Қандай тақырып бойынша ойын сұрақтарын құрастырайық? (Мысалы: Химиялық элементтер, Жарық құбылыстары, ДНҚ құрылымы, Астана тарихы):');
             if (!topic) return;
             
@@ -7517,12 +7527,14 @@
 
                 // Sync to user cloud if logged in
                 if (window.AshyqAuth && typeof window.AshyqAuth.saveGame === 'function') {
-                    window.AshyqAuth.saveGame({
+                    const savedGame = await window.AshyqAuth.saveGame({
                         template: state.activeTemplate || 'quiz',
                         title: state.editorData.title,
                         items: state.editorData.items,
                         settings: state.editorData.settings
                     });
+                    if (!savedGame) throw new Error('Не удалось сохранить игру в аккаунте');
+                    state.editorData.id = savedGame.id; state.editorData.userId = savedGame.userId;
                 }
                 
                 render();
@@ -7559,6 +7571,7 @@
         }
 
         async function initStudioFromUrl() {
+            await window.AshyqAuth.ready;
             try {
                 const params = new URLSearchParams(window.location.search);
                 const template = params.get('template');
@@ -7567,8 +7580,8 @@
                 const auto = params.get('auto');
                 const topic = params.get('topic');
 
-                if (template) {
-                    const matchedTemplate = TEMPLATES.find(t => t.id === template) || TEMPLATES[0];
+                if (template || gameId) {
+                    let matchedTemplate = TEMPLATES.find(t => t.id === template) || TEMPLATES[0];
                     state.activeTemplate = matchedTemplate.id;
 
                     let loadedData = null;
@@ -7578,21 +7591,13 @@
                         loadedData = decodeUrlPayload(payload);
                     }
 
-                    // 2. Check localStorage by gameId
-                    if (!loadedData && gameId) {
-                        try {
-                            const raw = localStorage.getItem('ashyq_game_' + gameId);
-                            if (raw) loadedData = JSON.parse(raw);
-                        } catch(e) { console.warn('LocalStorage load error', e); }
-                    }
-
                     // 3. Fetch from Cloud Database API if needed
                     if (!loadedData && gameId) {
                         try {
                             const apiRes = await fetch('/api/games', {
                                 method: 'POST',
                                 headers: { 'Content-Type': 'application/json' },
-                                body: JSON.stringify({ action: 'get', gameId: gameId })
+                                body: JSON.stringify({ action: 'get', gameId: gameId, shareToken: params.get('share') || '' })
                             });
                             if (apiRes.ok) {
                                 const cloudData = await apiRes.json();
@@ -7607,8 +7612,9 @@
                     }
 
                     if (loadedData && Array.isArray(loadedData.items) && loadedData.items.length > 0) {
+                        matchedTemplate = TEMPLATES.find(t => t.id === loadedData.template) || matchedTemplate; state.activeTemplate = matchedTemplate.id;
                         state.editorData = {
-                            title: loadedData.title || `Ойын: ${matchedTemplate.name}`,
+                            id: loadedData.id, userId: loadedData.userId, title: loadedData.title || `Ойын: ${matchedTemplate.name}`,
                             items: loadedData.items,
                             settings: loadedData.settings || { timer: matchedTemplate.id === 'blitz' ? 15 : 45, shuffle: true }
                         };
@@ -7656,7 +7662,7 @@
     <aside id="studioMobileDrawer" class="studio-mobile-drawer">
         <div class="studio-drawer-header">
             <div class="studio-drawer-brand">
-                <img src="assets/logo.png" alt="AshyqLab" class="studio-drawer-logo">
+                <img src="assets/logo-book.png" alt="AshyqLab" class="studio-drawer-logo">
                 <div class="studio-drawer-brand-text">
                     <span class="studio-drawer-title">Ashyq<span class="text-blue-700">Lab</span></span>
                     <span class="studio-drawer-subtitle">Ойын студиясы (23 қозғалтқыш)</span>

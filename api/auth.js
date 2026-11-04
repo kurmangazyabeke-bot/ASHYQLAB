@@ -1,177 +1,29 @@
-// api/auth.js — Vercel Serverless Cloud Authentication API (ES Module)
-import db from './_db.js';
-
-export default async function handler(req, res) {
-    res.setHeader('Access-Control-Allow-Origin', '*');
-    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
-    res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
-
-    if (req.method === 'OPTIONS') {
-        return res.status(200).end();
-    }
-
-    try {
-        const body = typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {});
-        const { action, user, email, passwordHash } = body;
-
-        // 1. REGISTER
-        if (action === 'register') {
-            if (!user || !user.email) {
-                return res.status(400).json({ error: 'Пайдаланушы мәліметтері толық емес' });
-            }
-
-            const cleanEmail = String(user.email).trim().toLowerCase();
-            const existingUser = await db.getUserByEmail(cleanEmail);
-
-            if (existingUser) {
-                return res.status(409).json({ error: 'Бұл электрондық пошта бұлттық базада бар' });
-            }
-
-            const userRecord = {
-                id: user.id || ('usr_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7)),
-                name: String(user.name || '').trim(),
-                email: cleanEmail,
-                passwordHash: user.passwordHash,
-                school: String(user.school || '№ 1 мектеп-лицей').trim(),
-                subject: String(user.subject || 'Физика').trim(),
-                role: String(user.role || 'Мұғалім').trim(),
-                provider: 'local',
-                createdAt: user.createdAt || new Date().toISOString()
-            };
-
-            await db.saveUser(userRecord);
-
-            return res.status(200).json({
-                status: 'ok',
-                message: 'Пайдаланушы бұлттық базаға сәтті тіркелді',
-                user: {
-                    id: userRecord.id,
-                    name: userRecord.name,
-                    email: userRecord.email,
-                    school: userRecord.school,
-                    subject: userRecord.subject,
-                    role: userRecord.role,
-                    provider: userRecord.provider,
-                    createdAt: userRecord.createdAt
-                }
-            });
-        }
-
-        // 2. LOGIN
-        if (action === 'login') {
-            const cleanEmail = String(email || '').trim().toLowerCase();
-            if (!cleanEmail) {
-                return res.status(400).json({ error: 'Электрондық поштаны енгізіңіз' });
-            }
-
-            const existingUser = await db.getUserByEmail(cleanEmail);
-            if (!existingUser) {
-                return res.status(404).json({ error: 'Бұл электрондық поштамен пайдаланушы табылмады' });
-            }
-
-            if (passwordHash && existingUser.passwordHash && existingUser.passwordHash !== passwordHash) {
-                return res.status(401).json({ error: 'Құпиясөз қате енгізілді' });
-            }
-
-            // Fetch user's persistent cloud docs & games
-            const userDocs = await db.getUserDocs(existingUser.id);
-            const userGames = await db.getUserGames(existingUser.id);
-
-            return res.status(200).json({
-                status: 'ok',
-                message: 'Авторизация сәтті өтті',
-                user: {
-                    id: existingUser.id,
-                    name: existingUser.name,
-                    email: existingUser.email,
-                    school: existingUser.school,
-                    subject: existingUser.subject,
-                    role: existingUser.role,
-                    avatar: existingUser.avatar,
-                    provider: existingUser.provider || 'local',
-                    createdAt: existingUser.createdAt
-                },
-                docs: userDocs,
-                games: userGames
-            });
-        }
-
-        // 3. GOOGLE AUTH (ONE-CLICK SIGN-IN / REGISTER)
-        if (action === 'google_auth') {
-            const cleanEmail = String(email || user?.email || '').trim().toLowerCase();
-            if (!cleanEmail) {
-                return res.status(400).json({ error: 'Google поштасы көрсетілмеді' });
-            }
-
-            let existingUser = await db.getUserByEmail(cleanEmail);
-
-            if (!existingUser) {
-                // Auto-register Google user
-                const newUserRecord = {
-                    id: user?.id || ('usr_g_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7)),
-                    name: String(user?.name || cleanEmail.split('@')[0]).trim(),
-                    email: cleanEmail,
-                    school: String(user?.school || '№ 1 мектеп-лицей').trim(),
-                    subject: String(user?.subject || 'Физика').trim(),
-                    role: String(user?.role || 'Мұғалім').trim(),
-                    avatar: user?.avatar || user?.picture || '',
-                    provider: 'google',
-                    createdAt: new Date().toISOString()
-                };
-                await db.saveUser(newUserRecord);
-                existingUser = newUserRecord;
-            } else if (user?.avatar && !existingUser.avatar) {
-                existingUser.avatar = user.avatar;
-                await db.saveUser(existingUser);
-            }
-
-            const userDocs = await db.getUserDocs(existingUser.id);
-            const userGames = await db.getUserGames(existingUser.id);
-
-            return res.status(200).json({
-                status: 'ok',
-                message: 'Google арқылы сәтті кірдіңіз',
-                user: {
-                    id: existingUser.id,
-                    name: existingUser.name,
-                    email: existingUser.email,
-                    school: existingUser.school,
-                    subject: existingUser.subject,
-                    role: existingUser.role,
-                    avatar: existingUser.avatar,
-                    provider: 'google',
-                    createdAt: existingUser.createdAt
-                },
-                docs: userDocs,
-                games: userGames
-            });
-        }
-
-        // 4. GET USER
-        if (action === 'get_user') {
-            const cleanEmail = String(email || '').trim().toLowerCase();
-            const existingUser = await db.getUserByEmail(cleanEmail);
-            if (!existingUser) return res.status(404).json({ error: 'Табылмады' });
-
-            return res.status(200).json({
-                status: 'ok',
-                user: {
-                    id: existingUser.id,
-                    name: existingUser.name,
-                    email: existingUser.email,
-                    school: existingUser.school,
-                    subject: existingUser.subject,
-                    role: existingUser.role
-                }
-            });
-        }
-
-        return res.status(200).json({
-            status: 'ok',
-            service: 'AshyqLab Cloud Auth API',
-            version: '2.0 PRO'
-        });
-    } catch (err) {
-        return res.status(500).json({ error: err.message });
-    }
-}
+import { randomUUID } from 'node:crypto';
+import { OAuth2Client } from 'google-auth-library';
+import { query,limited,ready } from '../server/db.js';
+import { api,currentUser,publicUser,establishSession,setSessionCookie,cookieToken,hash,hashPassword,verifyPassword,failure } from '../server/security.js';
+export default api(async(req,res)=>{
+ const {action}=req.body;
+ if(req.method==='GET')return res.json({googleClientId:process.env.GOOGLE_CLIENT_ID||''});
+ if(action==='session'){const user=await currentUser(req,false);return res.json({user:user?publicUser(user):null});}
+ if(action==='logout'){const token=cookieToken(req);if(token)await query('DELETE FROM ashyq_sessions WHERE token_hash=$1',[hash(token)]);setSessionCookie(res,'',0);return res.json({ok:true});}
+ if(action==='profile'){const user=await currentUser(req),name=String(req.body.name||user.name).trim().slice(0,100),profile={school:String(req.body.school||'').slice(0,160),subject:String(req.body.subject||'').slice(0,80),role:String(req.body.role||'').slice(0,40)};const rows=await query('UPDATE ashyq_users SET name=$1,profile=$2::jsonb WHERE id=$3 RETURNING *',[name,JSON.stringify(profile),user.id]);return res.json({user:publicUser(rows[0])});}
+ await ready();await limited('auth:'+hash(req.headers['x-forwarded-for']||req.socket?.remoteAddress||'unknown'),30,900000);
+ if(action==='google_auth'){
+  if(!process.env.GOOGLE_CLIENT_ID)throw failure(503,'Вход через Google пока не настроен. Используйте почту и пароль.');
+  let payload;try{const ticket=await new OAuth2Client(process.env.GOOGLE_CLIENT_ID).verifyIdToken({idToken:String(req.body.credential||''),audience:process.env.GOOGLE_CLIENT_ID});payload=ticket.getPayload();}catch{throw failure(401,'Не удалось подтвердить Google-аккаунт.');}
+  if(!payload.email_verified)throw failure(401,'Подтвердите электронную почту в Google.');
+  const email=payload.email.toLowerCase(),existing=(await query('SELECT * FROM ashyq_users WHERE email=$1',[email]))[0];if(existing&&existing.google_sub!==payload.sub)throw failure(409,'Для этого адреса используйте вход по паролю.');
+  const user=existing||(await query('INSERT INTO ashyq_users(id,email,name,google_sub,profile,created_at) VALUES($1,$2,$3,$4,$5::jsonb,$6) RETURNING *',[randomUUID(),email,payload.name||email.split('@')[0],payload.sub,JSON.stringify({avatar:payload.picture||''}),Date.now()]))[0];return res.json({user:await establishSession(user,res)});
+ }
+ const email=String(req.body.email||'').trim().toLowerCase(),password=String(req.body.password||'');
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||email.length>254)throw failure(400,'Введите корректную электронную почту.');
+ if(password.length<8||password.length>128)throw failure(400,'Пароль должен содержать от 8 до 128 символов.');
+ if(action==='register'){
+  const name=String(req.body.name||'').trim().slice(0,100);if(name.length<2)throw failure(400,'Укажите имя.');let user;
+  try{user=(await query('INSERT INTO ashyq_users(id,email,name,password_hash,profile,created_at) VALUES($1,$2,$3,$4,$5::jsonb,$6) RETURNING *',[randomUUID(),email,name,await hashPassword(password),JSON.stringify({school:String(req.body.school||'').slice(0,160),subject:String(req.body.subject||'').slice(0,80)}),Date.now()]))[0];}catch(error){if(error.code==='23505')throw failure(409,'Этот адрес уже зарегистрирован. Войдите в аккаунт.');throw error;}
+  return res.status(201).json({user:await establishSession(user,res)});
+ }
+ if(action==='login'){const user=(await query('SELECT * FROM ashyq_users WHERE email=$1',[email]))[0],dummy='scrypt$00000000000000000000000000000000$'+'00'.repeat(64),valid=await verifyPassword(password,user?.password_hash||dummy);if(!user||!valid)throw failure(401,'Неверная почта или пароль.');return res.json({user:await establishSession(user,res)});}
+ throw failure(400,'Неизвестное действие.');
+});

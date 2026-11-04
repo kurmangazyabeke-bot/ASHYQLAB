@@ -4,6 +4,8 @@
  */
 
 (function () {
+    // Keep the site usable when the optional CDN renderer is unavailable.
+    if (typeof THREE === 'undefined') return;
     let scene, camera, renderer;
     let robotGroup = null;
     let glbRobot = null;

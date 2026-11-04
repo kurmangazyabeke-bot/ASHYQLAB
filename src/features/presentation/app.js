@@ -2,9 +2,9 @@
    PRESENTATION APP — COMPLETE SCRIPT WITH RAG ARCHITECTURE
    ===================================================== */
 
-const API_KEY = localStorage.getItem('ai_api_key') || localStorage.getItem('gemini_api_key') || atob('c2stWURjaEdfRFpxamtuVk5zdXlKd1NhQQ==');
-const PHOTO_API_KEY = localStorage.getItem('photo_api_key') || atob('c2stR1dxWTk5cnFJekR3STVLTGFQdUkxdw==');
-const FALLBACK_GEMINI_KEY = atob('QVEuQWI4Uk42SnZ1V19xZ0FmSlpBaURwbE1EbEdxR0tvYlRiZ3hMc2l3aWI0c1BNZXJHQnc=');
+const API_KEY = 'server-managed';
+const PHOTO_API_KEY = 'server-managed';
+const FALLBACK_GEMINI_KEY = 'server-managed';
 const GEMINI_ENDPOINTS = [
     'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent',
     'https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash-latest:generateContent'
@@ -330,7 +330,10 @@ async function extractTextFromFile(file) {
 /* ──────────────────────────────────────────────
    BOOTSTRAP & EVENT LISTENERS
 ─────────────────────────────────────────────── */
-document.addEventListener('DOMContentLoaded', function () {
+document.addEventListener('DOMContentLoaded', async function () {
+    await window.AshyqAuth.ready;
+    const cloudId = new URLSearchParams(location.search).get('cloud');
+    if (cloudId && window.AshyqAuth.isLoggedIn()) { try { const work = await window.AshyqAuth.getDocument(cloudId); sessionStorage.setItem('ashyq_open_presentation', JSON.stringify({...work.data||work.presentationData,id:work.id})); } catch (error) { window.AshyqAuth.showToast(error.message, 'error'); } }
 
     // Screens
     const screenPrompt    = document.getElementById('screen-prompt');
@@ -373,6 +376,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     // Restore from localStorage if present
     loadFromLocalStorage();
+    if (cloudId && presentationState.slides?.length) { switchScreen(screenWorkspace); renderWorkspace(); }
 
     // ── NotebookLM RAG Source Management Event Handlers ──
     document.querySelectorAll('.rag-tab').forEach(tab => {
@@ -651,6 +655,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     // ── Generate Button Click with Topic Intelligence ─────────
     btnGenerate.addEventListener('click', async function() {
+        if (!await window.AshyqAuth.requireAuth()) return;
         const topic = promptInput.value.trim();
         if (!topic) {
             showToast('Пожалуйста, введите тему презентации', 'error');
@@ -722,7 +727,7 @@ document.addEventListener('DOMContentLoaded', function () {
             if (typeof AshyqAuth !== 'undefined' && AshyqAuth.isLoggedIn && AshyqAuth.isLoggedIn()) {
                 const docId = presentationState.id || ('pres_' + Date.now());
                 presentationState.id = docId;
-                AshyqAuth.saveDocument({
+                const savedWork = await AshyqAuth.saveDocument({
                     id: docId,
                     title: presentationState.title || 'Презентация',
                     subject: 'Презентация',
@@ -761,7 +766,7 @@ document.addEventListener('DOMContentLoaded', function () {
     // ── Save to Cloud Button ─────────────────────────────────
     const btnSaveCloud = document.getElementById('btn-save-cloud');
     if (btnSaveCloud) {
-        btnSaveCloud.addEventListener('click', function() {
+        btnSaveCloud.addEventListener('click', async function() {
             if (!presentationState.slides || !presentationState.slides.length) {
                 showToast('Презентация бос', 'error');
                 return;
@@ -775,7 +780,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 }
                 const docId = presentationState.id || ('pres_' + Date.now());
                 presentationState.id = docId;
-                const ok = AshyqAuth.saveDocument({
+                const ok = await AshyqAuth.saveDocument({
                     id: docId,
                     title: presentationState.title || 'Презентация',
                     subject: 'Презентация',
@@ -788,7 +793,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 if (ok) {
                     showToast(`«${presentationState.title}» бұлттық кабинетке сәтті сақталды!`, 'success');
                 } else {
-                    showToast('Бұлтқа сақтау орындалды', 'success');
+                    showToast('Не удалось сохранить презентацию в аккаунте', 'error');
                 }
             } else {
                 showToast('Презентация браузер жадында сақталды!', 'success');
@@ -2417,95 +2422,13 @@ function generateOfflineSmartDeck(topic, sourceContext = '', intel = null, optio
 }
 
 async function callUniversalAI(promptText, sourceContext = '', intel = null, options = {}) {
-    const slideCount = (options && options.slideCount) || 7;
-    const audienceLevel = (options && options.audienceLevel) || 'school';
-    const requestedLang = (options && options.slideLang) || 'auto';
-
-    let targetLang = requestedLang;
-    if (!targetLang || targetLang === 'auto') {
-        const isKk = /[әіңғүұқөһӘІҢҒҮҰҚӨҺ]/i.test((promptText || '') + ' ' + (sourceContext || '')) || 
-                     /\b(сабақ|жоспары|мақсаты|физика|химия|биология|сынып|оқушы|тұлға|өмірбаян|қазақ|тарих|баяндама|жетістік|шедевр)\b/i.test((promptText || '') + ' ' + (sourceContext || ''));
-        targetLang = isKk ? 'kk' : 'ru';
-    }
-
-    const langName = targetLang === 'kk' ? 'Қазақ тілі' : (targetLang === 'en' ? 'English' : 'Русский');
-
-    // 1. FAST TIER: Pollinations AI Text JSON Generator (100% Free, No key, Direct JSON)
-    try {
-        const compactSystem = `You are an expert presentation designer. Create a JSON presentation with ${slideCount} slides about "${promptText}". Language: ${langName}. Respond with pure JSON only, matching format: {"title":"...","slides":[{"title":"...","layout":"cover|split-left|stat|steps|cards-grid|compare|insight","points":["...","..."],"imagePrompt":"... in English","speakerNotes":"..."}]}`;
-        const res = await fetchWithTimeout(`https://text.pollinations.ai/${encodeURIComponent(compactSystem)}?json=true&model=openai`, {}, 10000);
-        if (res.ok) {
-            const raw = await res.text();
-            const parsed = parseJsonDeck(raw);
-            if (parsed && Array.isArray(parsed.slides) && parsed.slides.length >= 3) {
-                console.info('[AI Deck] Successfully generated via Pollinations AI');
-                return parsed;
-            }
-        }
-    } catch (e) {
-        console.warn('Pollinations AI fast tier skipped:', e.message);
-    }
-
-    // 2. TIER 2: Google Gemini (ONLY if user has a genuine key starting with AIzaSy)
-    if (API_KEY && API_KEY.startsWith('AIzaSy')) {
-        try {
-            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${API_KEY}`;
-            const gemPrompt = `Create a ${slideCount}-slide presentation in ${langName} on topic "${promptText}". Return pure JSON with title and slides.`;
-            const res = await fetchWithTimeout(url, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    contents: [{ role: 'user', parts: [{ text: gemPrompt }] }],
-                    generationConfig: { responseMimeType: 'application/json' }
-                })
-            }, 4000);
-            if (res.ok) {
-                const data = await res.json();
-                const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-                const parsed = parseJsonDeck(rawText);
-                if (parsed && Array.isArray(parsed.slides) && parsed.slides.length >= 3) {
-                    return parsed;
-                }
-            }
-        } catch (e) {
-            console.warn('Gemini personal key skipped:', e.message);
-        }
-    }
-
-    // 3. TIER 3: User OpenAI Key (sk-proj-...)
-    if (API_KEY && API_KEY.startsWith('sk-proj-')) {
-        try {
-            const res = await fetchWithTimeout('https://api.openai.com/v1/chat/completions', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Authorization': 'Bearer ' + API_KEY
-                },
-                body: JSON.stringify({
-                    model: 'gpt-4o-mini',
-                    messages: [
-                        { role: 'system', content: `Create a ${slideCount}-slide presentation in ${langName} as JSON object.` },
-                        { role: 'user', content: promptText }
-                    ],
-                    temperature: 0.3
-                })
-            }, 5000);
-            if (res.ok) {
-                const oaiData = await res.json();
-                const content = oaiData?.choices?.[0]?.message?.content;
-                const parsed = parseJsonDeck(content);
-                if (parsed && Array.isArray(parsed.slides) && parsed.slides.length >= 3) {
-                    return parsed;
-                }
-            }
-        } catch (e) {
-            console.warn('User OpenAI API key skipped:', e.message);
-        }
-    }
-
-    // 4. TIER 4: Guaranteed Pedagogical Deck Synthesizer (Instant, Zero Delay, Content-Rich)
-    console.info('Activating High-Grade Smart Deck Synthesizer...');
-    return generateOfflineSmartDeck(promptText, sourceContext, intel, options);
+    if (!await window.AshyqAuth.requireAuth()) throw new Error('Войдите в аккаунт для генерации');
+    const count = Math.max(3,Math.min(30,Number(options.slideCount)||7));
+    const language = options.slideLang === 'kk' ? 'Kazakh' : options.slideLang === 'en' ? 'English' : 'Russian';
+    const system = 'You create accurate school presentations. Return only valid JSON with title and slides. Each slide must have title, layout (cover, split-left, stat, steps, cards-grid, compare, insight), points (array of strings), imagePrompt in English, and speakerNotes. Respect the requested language and the supplied source. Do not invent citations.';
+    const response = await window.AshyqCloud.fetch('https://generativelanguage.googleapis.com/v1beta/models/server:generateContent',{method:'POST',body:JSON.stringify({system_instruction:{parts:[{text:system}]},contents:[{role:'user',parts:[{text:'Create '+count+' slides in '+language+' about '+promptText+'\nAudience: '+(options.audienceLevel||'school')+'\nSource material:\n'+String(sourceContext||'').slice(0,45000)}]}],generationConfig:{responseMimeType:'application/json',temperature:.4,thinkingConfig:{thinkingBudget:0}}})});
+    const data=await response.json();if(!response.ok)throw new Error(data.error||'Не удалось сгенерировать презентацию');
+    const deck=parseJsonDeck(data.candidates?.[0]?.content?.parts?.map(part=>part.text||'').join(''));if(!deck?.slides?.length)throw new Error('Сервис вернул неполную презентацию. Повторите генерацию.');return deck;
 }
 
 const callGemini = callUniversalAI;
@@ -4191,17 +4114,19 @@ async function fetchImageAsBase64(url, fallbackTitle = '', theme = {}) {
 ─────────────────────────────────────────────── */
 function saveToLocalStorage() {
     try {
-        localStorage.setItem('vsh_presentation_state', JSON.stringify(presentationState));
+        localStorage.setItem(presentationStorageKey(), JSON.stringify(presentationState));
+        if (presentationState.slides?.length && window.AshyqAuth?.isLoggedIn()) { presentationState.id ||= crypto.randomUUID(); window.AshyqAuth.queueDocument({id:presentationState.id,title:presentationState.title||'Презентация',docType:'presentation',data:structuredClone(presentationState)}); }
     } catch (e) {}
 }
 
+function presentationStorageKey() { return 'vsh_presentation_state:' + (window.AshyqAuth?.currentUser?.id || 'guest'); }
 function loadFromLocalStorage() {
     try {
-        const saved = localStorage.getItem('vsh_presentation_state');
+        const saved = sessionStorage.getItem('ashyq_open_presentation') || localStorage.getItem(presentationStorageKey());
         if (saved) {
-            const parsed = JSON.parse(saved);
+            const parsed = JSON.parse(saved); sessionStorage.removeItem('ashyq_open_presentation');
             if (parsed && Array.isArray(parsed.slides) && parsed.slides.length > 0) {
-                presentationState = parsed;
+                presentationState = {...presentationState,...parsed,currentSlideIndex:Number.isInteger(parsed.currentSlideIndex)?parsed.currentSlideIndex:0,theme:parsed.theme||presentationState.theme};
             }
         }
     } catch (e) {}

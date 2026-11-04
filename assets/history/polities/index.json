@@ -1,0 +1,247 @@
+{
+  "revision": "4b5039e50d8d2464b065bd76ad6086cd4597108d",
+  "license": "GPL-3.0",
+  "source": "https://github.com/aourednik/historical-basemaps",
+  "snapshots": [
+    {
+      "year": -1500,
+      "file": "-1500.geojson",
+      "features": 12,
+      "source": "https://raw.githubusercontent.com/aourednik/historical-basemaps/4b5039e50d8d2464b065bd76ad6086cd4597108d/geojson/world_bc1500.geojson"
+    },
+    {
+      "year": -1000,
+      "file": "-1000.geojson",
+      "features": 12,
+      "source": "https://raw.githubusercontent.com/aourednik/historical-basemaps/4b5039e50d8d2464b065bd76ad6086cd4597108d/geojson/world_bc1000.geojson"
+    },
+    {
+      "year": -700,
+      "file": "-700.geojson",
+      "features": 13,
+      "source": "https://raw.githubusercontent.com/aourednik/historical-basemaps/4b5039e50d8d2464b065bd76ad6086cd4597108d/geojson/world_bc700.geojson"
+    },
+    {
+      "year": -500,
+      "file": "-500.geojson",
+      "features": 5,
+      "source": "https://raw.githubusercontent.com/aourednik/historical-basemaps/4b5039e50d8d2464b065bd76ad6086cd4597108d/geojson/world_bc500.geojson"
+    },
+    {
+      "year": -400,
+      "file": "-400.geojson",
+      "features": 9,
+      "source": "https://raw.githubusercontent.com/aourednik/historical-basemaps/4b5039e50d8d2464b065bd76ad6086cd4597108d/geojson/world_bc400.geojson"
+    },
+    {
+      "year": -300,
+      "file": "-300.geojson",
+      "features": 8,
+      "source": "https://raw.githubusercontent.com/aourednik/historical-basemaps/4b5039e50d8d2464b065bd76ad6086cd4597108d/geojson/world_bc300.geojson"
+    },
+    {
+      "year": -100,
+      "file": "-100.geojson",
+      "features": 12,
+      "source": "https://raw.githubusercontent.com/aourednik/historical-basemaps/4b5039e50d8d2464b065bd76ad6086cd4597108d/geojson/world_bc100.geojson"
+    },
+    {
+      "year": 100,
+      "file": "100.geojson",
+      "features": 9,
+      "source": "https://raw.githubusercontent.com/aourednik/historical-basemaps/4b5039e50d8d2464b065bd76ad6086cd4597108d/geojson/world_100.geojson"
+    },
+    {
+      "year": 300,
+      "file": "300.geojson",
+      "features": 6,
+      "source": "https://raw.githubusercontent.com/aourednik/historical-basemaps/4b5039e50d8d2464b065bd76ad6086cd4597108d/geojson/world_300.geojson"
+    },
+    {
+      "year": 500,
+      "file": "500.geojson",
+      "features": 6,
+      "source": "https://raw.githubusercontent.com/aourednik/historical-basemaps/4b5039e50d8d2464b065bd76ad6086cd4597108d/geojson/world_500.geojson"
+    },
+    {
+      "year": 600,
+      "file": "600.geojson",
+      "features": 7,
+      "source": "https://raw.githubusercontent.com/aourednik/historical-basemaps/4b5039e50d8d2464b065bd76ad6086cd4597108d/geojson/world_600.geojson"
+    },
+    {
+      "year": 700,
+      "file": "700.geojson",
+      "features": 18,
+      "source": "https://raw.githubusercontent.com/aourednik/historical-basemaps/4b5039e50d8d2464b065bd76ad6086cd4597108d/geojson/world_700.geojson"
+    },
+    {
+      "year": 800,
+      "file": "800.geojson",
+      "features": 13,
+      "source": "https://raw.githubusercontent.com/aourednik/historical-basemaps/4b5039e50d8d2464b065bd76ad6086cd4597108d/geojson/world_800.geojson"
+    },
+    {
+      "year": 900,
+      "file": "900.geojson",
+      "features": 12,
+      "source": "https://raw.githubusercontent.com/aourednik/historical-basemaps/4b5039e50d8d2464b065bd76ad6086cd4597108d/geojson/world_900.geojson"
+    },
+    {
+      "year": 1000,
+      "file": "1000.geojson",
+      "features": 18,
+      "source": "https://raw.githubusercontent.com/aourednik/historical-basemaps/4b5039e50d8d2464b065bd76ad6086cd4597108d/geojson/world_1000.geojson"
+    },
+    {
+      "year": 1100,
+      "file": "1100.geojson",
+      "features": 27,
+      "source": "https://raw.githubusercontent.com/aourednik/historical-basemaps/4b5039e50d8d2464b065bd76ad6086cd4597108d/geojson/world_1100.geojson"
+    },
+    {
+      "year": 1200,
+      "file": "1200.geojson",
+      "features": 14,
+      "source": "https://raw.githubusercontent.com/aourednik/historical-basemaps/4b5039e50d8d2464b065bd76ad6086cd4597108d/geojson/world_1200.geojson"
+    },
+    {
+      "year": 1279,
+      "file": "1279.geojson",
+      "features": 8,
+      "source": "https://raw.githubusercontent.com/aourednik/historical-basemaps/4b5039e50d8d2464b065bd76ad6086cd4597108d/geojson/world_1279.geojson"
+    },
+    {
+      "year": 1300,
+      "file": "1300.geojson",
+      "features": 8,
+      "source": "https://raw.githubusercontent.com/aourednik/historical-basemaps/4b5039e50d8d2464b065bd76ad6086cd4597108d/geojson/world_1300.geojson"
+    },
+    {
+      "year": 1400,
+      "file": "1400.geojson",
+      "features": 8,
+      "source": "https://raw.githubusercontent.com/aourednik/historical-basemaps/4b5039e50d8d2464b065bd76ad6086cd4597108d/geojson/world_1400.geojson"
+    },
+    {
+      "year": 1492,
+      "file": "1492.geojson",
+      "features": 13,
+      "source": "https://raw.githubusercontent.com/aourednik/historical-basemaps/4b5039e50d8d2464b065bd76ad6086cd4597108d/geojson/world_1492.geojson"
+    },
+    {
+      "year": 1500,
+      "file": "1500.geojson",
+      "features": 12,
+      "source": "https://raw.githubusercontent.com/aourednik/historical-basemaps/4b5039e50d8d2464b065bd76ad6086cd4597108d/geojson/world_1500.geojson"
+    },
+    {
+      "year": 1530,
+      "file": "1530.geojson",
+      "features": 12,
+      "source": "https://raw.githubusercontent.com/aourednik/historical-basemaps/4b5039e50d8d2464b065bd76ad6086cd4597108d/geojson/world_1530.geojson"
+    },
+    {
+      "year": 1600,
+      "file": "1600.geojson",
+      "features": 9,
+      "source": "https://raw.githubusercontent.com/aourednik/historical-basemaps/4b5039e50d8d2464b065bd76ad6086cd4597108d/geojson/world_1600.geojson"
+    },
+    {
+      "year": 1650,
+      "file": "1650.geojson",
+      "features": 9,
+      "source": "https://raw.githubusercontent.com/aourednik/historical-basemaps/4b5039e50d8d2464b065bd76ad6086cd4597108d/geojson/world_1650.geojson"
+    },
+    {
+      "year": 1700,
+      "file": "1700.geojson",
+      "features": 9,
+      "source": "https://raw.githubusercontent.com/aourednik/historical-basemaps/4b5039e50d8d2464b065bd76ad6086cd4597108d/geojson/world_1700.geojson"
+    },
+    {
+      "year": 1715,
+      "file": "1715.geojson",
+      "features": 9,
+      "source": "https://raw.githubusercontent.com/aourednik/historical-basemaps/4b5039e50d8d2464b065bd76ad6086cd4597108d/geojson/world_1715.geojson"
+    },
+    {
+      "year": 1783,
+      "file": "1783.geojson",
+      "features": 10,
+      "source": "https://raw.githubusercontent.com/aourednik/historical-basemaps/4b5039e50d8d2464b065bd76ad6086cd4597108d/geojson/world_1783.geojson"
+    },
+    {
+      "year": 1800,
+      "file": "1800.geojson",
+      "features": 7,
+      "source": "https://raw.githubusercontent.com/aourednik/historical-basemaps/4b5039e50d8d2464b065bd76ad6086cd4597108d/geojson/world_1800.geojson"
+    },
+    {
+      "year": 1815,
+      "file": "1815.geojson",
+      "features": 7,
+      "source": "https://raw.githubusercontent.com/aourednik/historical-basemaps/4b5039e50d8d2464b065bd76ad6086cd4597108d/geojson/world_1815.geojson"
+    },
+    {
+      "year": 1878,
+      "file": "1878.geojson",
+      "features": 8,
+      "source": "https://raw.githubusercontent.com/aourednik/historical-basemaps/4b5039e50d8d2464b065bd76ad6086cd4597108d/geojson/world_1878.geojson"
+    },
+    {
+      "year": 1900,
+      "file": "1900.geojson",
+      "features": 6,
+      "source": "https://raw.githubusercontent.com/aourednik/historical-basemaps/4b5039e50d8d2464b065bd76ad6086cd4597108d/geojson/world_1900.geojson"
+    },
+    {
+      "year": 1914,
+      "file": "1914.geojson",
+      "features": 9,
+      "source": "https://raw.githubusercontent.com/aourednik/historical-basemaps/4b5039e50d8d2464b065bd76ad6086cd4597108d/geojson/world_1914.geojson"
+    },
+    {
+      "year": 1920,
+      "file": "1920.geojson",
+      "features": 11,
+      "source": "https://raw.githubusercontent.com/aourednik/historical-basemaps/4b5039e50d8d2464b065bd76ad6086cd4597108d/geojson/world_1920.geojson"
+    },
+    {
+      "year": 1930,
+      "file": "1930.geojson",
+      "features": 10,
+      "source": "https://raw.githubusercontent.com/aourednik/historical-basemaps/4b5039e50d8d2464b065bd76ad6086cd4597108d/geojson/world_1930.geojson"
+    },
+    {
+      "year": 1938,
+      "file": "1938.geojson",
+      "features": 8,
+      "source": "https://raw.githubusercontent.com/aourednik/historical-basemaps/4b5039e50d8d2464b065bd76ad6086cd4597108d/geojson/world_1938.geojson"
+    },
+    {
+      "year": 1945,
+      "file": "1945.geojson",
+      "features": 7,
+      "source": "https://raw.githubusercontent.com/aourednik/historical-basemaps/4b5039e50d8d2464b065bd76ad6086cd4597108d/geojson/world_1945.geojson"
+    },
+    {
+      "year": 1960,
+      "file": "1960.geojson",
+      "features": 7,
+      "source": "https://raw.githubusercontent.com/aourednik/historical-basemaps/4b5039e50d8d2464b065bd76ad6086cd4597108d/geojson/world_1960.geojson"
+    },
+    {
+      "year": 1994,
+      "file": "1994.geojson",
+      "features": 15,
+      "source": "https://raw.githubusercontent.com/aourednik/historical-basemaps/4b5039e50d8d2464b065bd76ad6086cd4597108d/geojson/world_1994.geojson"
+    },
+    {
+      "year": 2010,
+      "file": "2010.geojson",
+      "features": 15,
+      "source": "https://raw.githubusercontent.com/aourednik/historical-basemaps/4b5039e50d8d2464b065bd76ad6086cd4597108d/geojson/world_2010.geojson"
+    }
+  ]
+}

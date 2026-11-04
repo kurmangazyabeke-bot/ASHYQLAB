@@ -1,0 +1,102 @@
+[
+  {
+    "id": "biology",
+    "title": "Scientist examining samples with a microscope",
+    "author": "Edward Jenner",
+    "source": "https://www.pexels.com/photo/man-using-a-microscope-inside-the-laboratory-4033020/",
+    "license": "Pexels License",
+    "licenseUrl": "https://www.pexels.com/license/",
+    "position": "57% 48%",
+    "width": 1280,
+    "height": 853
+  },
+  {
+    "id": "chemistry",
+    "title": "Colorful liquids in laboratory glassware",
+    "author": "Kindel Media",
+    "source": "https://www.pexels.com/photo/close-up-view-of-colorful-liquids-in-laboratory-glasswares-8325717/",
+    "license": "Pexels License",
+    "licenseUrl": "https://www.pexels.com/license/",
+    "position": "50% 50%",
+    "width": 1280,
+    "height": 960
+  },
+  {
+    "id": "physics",
+    "title": "Colorful light refractions on a crystal prism",
+    "author": "Evgeniya Koniukhova",
+    "source": "https://www.pexels.com/photo/colorful-light-refractions-on-crystal-prism-34695693/",
+    "license": "Pexels License",
+    "licenseUrl": "https://www.pexels.com/license/",
+    "position": "50% 73%",
+    "width": 1280,
+    "height": 1711
+  },
+  {
+    "id": "geometry",
+    "title": "Modern structure with triangular geometric patterns",
+    "author": "Adrien Olichon",
+    "source": "https://www.pexels.com/photo/low-angle-shot-of-a-modern-structure-with-geometric-design-3137056/",
+    "license": "Pexels License",
+    "licenseUrl": "https://www.pexels.com/license/",
+    "position": "50% 45%",
+    "width": 1280,
+    "height": 853
+  },
+  {
+    "id": "math",
+    "title": "Student writing mathematical formulas in a notebook",
+    "author": "Max Fischer",
+    "source": "https://www.pexels.com/photo/a-person-writing-on-the-notebook-5212341/",
+    "license": "Pexels License",
+    "licenseUrl": "https://www.pexels.com/license/",
+    "position": "58% 60%",
+    "width": 1280,
+    "height": 918
+  },
+  {
+    "id": "informatics",
+    "title": "Electronic circuit board in close-up",
+    "author": "Joachim Schnürle",
+    "source": "https://www.pexels.com/photo/electronic-circuit-board-in-close-up-shot-12078533/",
+    "license": "Pexels License",
+    "licenseUrl": "https://www.pexels.com/license/",
+    "position": "50% 50%",
+    "width": 1280,
+    "height": 853
+  },
+  {
+    "id": "kazakh",
+    "title": "Abay book at Almaty Central State Museum of Kazakhstan",
+    "author": "Nurken",
+    "source": "https://commons.wikimedia.org/wiki/File:Abay_book_at_Almaty_Central_State_Museum_of_Kazakhstan.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "position": "50% 48%",
+    "width": 960,
+    "height": 1280,
+    "changes": "Wikimedia-provided thumbnail; displayed with a responsive CSS crop. No artistic edits."
+  },
+  {
+    "id": "english",
+    "title": "Open English dictionary and a map of England",
+    "author": "Waldemar Brandt",
+    "source": "https://unsplash.com/photos/open-dictionary-U3Ptj3jafX8",
+    "license": "Unsplash License",
+    "licenseUrl": "https://unsplash.com/license",
+    "position": "55% 50%",
+    "width": 1280,
+    "height": 853
+  },
+  {
+    "id": "russian",
+    "title": "Row of old Russian literature books with decorative spines",
+    "author": "Leyla M",
+    "source": "https://unsplash.com/photos/row-of-old-books-with-decorative-spines-6msxXTJG-jc",
+    "license": "Unsplash License",
+    "licenseUrl": "https://unsplash.com/license",
+    "position": "50% 50%",
+    "width": 1280,
+    "height": 853
+  }
+]

@@ -1,0 +1,15 @@
+import { randomBytes,scrypt as derive,timingSafeEqual,createHash } from 'node:crypto';
+import { promisify } from 'node:util';
+import { query } from './db.js';
+const scrypt=promisify(derive);
+export const hash=value=>createHash('sha256').update(String(value)).digest('hex');
+export const randomToken=()=>randomBytes(32).toString('base64url');
+export function failure(status,message){const error=new Error(message);error.status=status;return error;}
+export async function hashPassword(password){const salt=randomBytes(16).toString('hex'),key=await scrypt(password,salt,64,{N:16384,r:8,p:1,maxmem:64*1024*1024});return 'scrypt$'+salt+'$'+key.toString('hex');}
+export async function verifyPassword(password,stored){const [scheme,salt,encoded]=String(stored||'').split('$');if(scheme!=='scrypt'||!salt||!encoded)return false;const key=await scrypt(password,salt,64,{N:16384,r:8,p:1,maxmem:64*1024*1024}),expected=Buffer.from(encoded,'hex');return expected.length===key.length&&timingSafeEqual(expected,key);}
+export function publicUser(user){return {id:user.id,email:user.email,name:user.name,...user.profile,createdAt:new Date(Number(user.created_at)).toISOString()};}
+export function cookieToken(req){try{return decodeURIComponent((req.headers.cookie||'').split(';').map(part=>part.trim()).find(part=>part.startsWith('ashyq_session='))?.slice(14)||'');}catch{return '';}}
+export function setSessionCookie(res,token,maxAge=2592000){res.setHeader('Set-Cookie',`ashyq_session=${encodeURIComponent(token)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAge}${process.env.VERCEL||process.env.NODE_ENV==='production'?'; Secure':''}`);}
+export async function establishSession(user,res){const token=randomToken();await query('INSERT INTO ashyq_sessions(token_hash,user_id,expires_at) VALUES($1,$2,$3)',[hash(token),user.id,Date.now()+2592000000]);setSessionCookie(res,token);return publicUser(user);}
+export async function currentUser(req,required=true){const token=cookieToken(req);if(token){const rows=await query('SELECT u.* FROM ashyq_users u JOIN ashyq_sessions s ON s.user_id=u.id WHERE s.token_hash=$1 AND s.expires_at>$2',[hash(token),Date.now()]);if(rows[0])return rows[0];}if(required)throw failure(401,'Войдите в аккаунт или зарегистрируйтесь.');return null;}
+export function api(handler){return async(req,res)=>{res.setHeader('Cache-Control','no-store');res.setHeader('X-Content-Type-Options','nosniff');try{if(!['GET','POST'].includes(req.method))throw failure(405,'Метод не поддерживается.');if(req.method==='POST'){if(!String(req.headers['content-type']||'').startsWith('application/json'))throw failure(415,'Требуется JSON.');if(req.headers.origin&&new URL(req.headers.origin).host!==req.headers.host)throw failure(403,'Недопустимый источник запроса.');}if(typeof req.body==='string')req.body=JSON.parse(req.body);req.body||={};await handler(req,res);}catch(error){const status=error.status||500;if(status===500)console.error('API request failed:',error.code||error.name);res.status(status).json({error:status===500?'Не удалось выполнить запрос. Повторите попытку.':error.message});}};}

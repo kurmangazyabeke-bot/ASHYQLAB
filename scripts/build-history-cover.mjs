@@ -1,0 +1,4 @@
+import fs from 'node:fs';
+import { createProjection,pathFor } from '../src/features/history/geography.js';
+const geo=JSON.parse(fs.readFileSync('assets/history/kazakhstan.geojson','utf8')),d=pathFor(geo,createProjection(geo));
+fs.writeFileSync('assets/history/cover.svg',`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 650"><defs><linearGradient id="b"><stop stop-color="#14283e"/><stop offset="1" stop-color="#0d192a"/></linearGradient></defs><rect width="1100" height="650" fill="url(#b)"/><path d="${d}" fill="#31494a" stroke="#c9ac72" stroke-width="2"/><text x="70" y="590" fill="#cfb37c" font-family="sans-serif" font-size="26" letter-spacing="6">QAZAQSTAN / TIME ATLAS</text><text x="1040" y="625" text-anchor="end" fill="#8c9caa" font-family="sans-serif" font-size="12">geoBoundaries / OpenStreetMap · ODbL 1.0</text></svg>`);

@@ -16,7 +16,7 @@
 
     // Determine relative asset path
     const isSubfolder = window.location.pathname.includes('/src/');
-    const logoSrc = isSubfolder ? '../../assets/logo.png' : 'assets/logo.png';
+    const logoSrc = isSubfolder ? '../../assets/logo-book.png' : 'assets/logo-book.png';
 
     // Translations for Nav Items
     const navI18n = {

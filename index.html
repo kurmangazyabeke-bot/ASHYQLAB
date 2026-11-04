@@ -7,13 +7,14 @@
     <title>AshyqLab — Интерактивті виртуалды зертханалар</title>
     <meta name="description"
         content="AshyqLab — Интерактивті виртуалды зертханалар орталығы. Физика, химия, биология, информатика және тілдер.">
-    <link rel="icon" type="image/png" href="assets/logo.png">
-    <link rel="apple-touch-icon" href="assets/logo.png">
+    <link rel="icon" type="image/png" href="assets/favicon-book-32.png">
+    <link rel="apple-touch-icon" href="assets/apple-touch-book.png">
     <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;500;700;800&display=swap" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="src/styles/auth.css?v=2.2">
+    <link rel="stylesheet" href="src/styles/home-platform.css">
     <style>
         /* AI Assistant Widget styles adapted for index.html */
         .ai-fab { position: fixed; bottom: 2rem; right: 2rem; width: 60px; height: 60px; background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 55%, #e11d48 100%); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 24px; color: white; box-shadow: 0 10px 25px rgba(15,23,42,0.35), 0 4px 14px rgba(225,29,72,0.3); cursor: pointer; z-index: 9999; border: 2px solid rgba(255,255,255,0.8); transition: all 0.3s; }
@@ -209,7 +210,7 @@
         }
     </style>
 
-    
+
 </head>
 
 <body class="lab-lobby">
@@ -221,19 +222,19 @@
         <div class="preloader-content">
             <div class="preloader-logo-wrapper">
                 <div class="preloader-pulse-ring"></div>
-                <img src="assets/logo.png" alt="AshyqLab" class="preloader-logo-img">
+                <img src="assets/logo-book.png" alt="AshyqLab" class="preloader-logo-img">
             </div>
 
             <div class="preloader-brand">
                 <span class="preloader-title-main">Ashyq</span><span class="preloader-title-accent">Lab</span>
             </div>
-            
+
             <p class="preloader-tagline" id="preloaderStatus">Интерактивті зертханалар жүктелуде...</p>
 
             <div class="preloader-progress-track">
                 <div class="preloader-progress-bar" id="preloaderProgressBar"></div>
             </div>
-            
+
             <div class="preloader-percent" id="preloaderPercent">0%</div>
         </div>
     </div>
@@ -250,11 +251,11 @@
         <div class="nav-left">
             <a href="index.html" class="nav-brand" title="AshyqLab">
                 <span class="nav-logo">
-                    <img src="assets/logo.png" alt="AshyqLab" class="nav-logo-img">
+                    <img src="assets/logo-book.png" alt="AshyqLab" class="nav-logo-img">
                 </span>
                 <div class="nav-brand-text">
                     <span class="nav-title">Ashyq<span class="nav-title-accent">Lab</span></span>
-                    <span class="nav-tagline" data-i18n="navTagline">32 зертханалық жұмыс</span>
+                    <span class="nav-tagline" data-i18n="navTagline">435 зертханалық жұмыс</span>
                 </div>
             </a>
         </div>
@@ -270,8 +271,10 @@
             <a href="subjects.html" class="nav-link-item">
                 <i class="fa-solid fa-book-open"></i>
                 <span data-i18n="navSubjects">Пәндер</span>
-                <span class="nav-pill-badge badge-subjects" data-i18n="navSubjectsBadge">7–11 сынып</span>
+                <span class="nav-pill-badge badge-subjects" data-i18n="navSubjectsBadge">1–11 сынып</span>
             </a>
+
+            <a href="laboratories.html" class="nav-link-item"><i class="fa-solid fa-flask"></i><span data-i18n="navLaboratories">Зертханалар</span></a>
 
             <!-- AI Presentations -->
             <a href="presentation.html" class="nav-link-item">
@@ -385,7 +388,7 @@
             <div class="stats-bar">
                 <div class="stat-chip">
                     <span class="stat-chip-icon">🧪</span>
-                    <span class="stat-chip-value">32</span>
+                    <span class="stat-chip-value">237</span>
                     <span class="stat-chip-label" id="statLabsLabel" data-i18n="statLabsLabel">зертхана</span>
                 </div>
                 <div class="stat-chip">
@@ -400,7 +403,7 @@
                 </div>
                 <div class="stat-chip">
                     <span class="stat-chip-icon">📚</span>
-                    <span class="stat-chip-value">8</span>
+                    <span class="stat-chip-value">7</span>
                     <span class="stat-chip-label" id="statSubjectsLabel" data-i18n="statSubjectsLabel">пән</span>
                 </div>
             </div>
@@ -458,7 +461,7 @@
             <div class="search-bar">
                 <span class="search-icon">🔍</span>
                 <input type="text" class="search-input" id="searchInput"
-                    placeholder="32 зертхана бойынша іздеу (мысалы: Оптика, Торша, Пифагор)..."
+                    placeholder="435 жұмыс бойынша іздеу: пән, тақырып, сынып…"
                     data-i18n-placeholder="searchPlaceholder"
                     oninput="handleSearch(this.value)">
                 <button class="search-clear" id="searchClear" onclick="clearSearch()" style="display:none;">✕</button>
@@ -468,11 +471,11 @@
 
         <!-- SUBJECT CATEGORY TABS -->
         <div class="subject-filter-tabs" id="subjectFilterTabs">
-            <button class="subj-tab active" data-filter="all" data-i18n="tabAll">🌟 Барлық пәндер (8)</button>
+            <button class="subj-tab active" data-filter="all" data-i18n="tabAll">🌟 Барлық бөлімдер</button>
             <button class="subj-tab" data-filter="exact" data-i18n="tabExact">⚛️ Нақты ғылымдар</button>
             <button class="subj-tab" data-filter="informatics" data-i18n="tabIT">💻 IT & Информатика</button>
             <button class="subj-tab" data-filter="nature" data-i18n="tabNature">🌿 Жаратылыстану</button>
-            <button class="subj-tab" data-filter="languages" data-i18n="tabLang">🌐 Тілдер</button>
+
             <button class="subj-tab" data-filter="tools" data-i18n="tabTools">🛠️ Құралдар</button>
         </div>
 
@@ -497,7 +500,7 @@
                 <div class="subject-header-small" onclick="toggleSubjectCard(this.closest('.subject-card'))">
                     <div class="subject-icon-small">⚛️</div>
                     <div class="subject-title-small" data-i18n="physics">Физика</div>
-                    <span class="subject-count-badge">4 <span class="badge-unit" data-i18n="labsUnit">зерт.</span></span>
+                    <span class="subject-count-badge">5 <span class="badge-unit" data-i18n="labsUnit">зерт.</span></span>
                     <span class="subject-chevron"><i class="fa-solid fa-chevron-down"></i></span>
                 </div>
                 <div class="experiments-list-wrap">
@@ -613,84 +616,10 @@
             </div>
 
             <!-- KAZAKH CARD -->
-            <div class="subject-card card-kazakh is-collapsed" data-subject="kazakh">
-                <div class="subject-header-small" onclick="toggleSubjectCard(this.closest('.subject-card'))">
-                    <div class="subject-icon-small">🇰🇿</div>
-                    <div class="subject-title-small" data-i18n="kazakh">Қазақ тілі</div>
-                    <span class="subject-count-badge">4 <span class="badge-unit" data-i18n="labsUnit">зерт.</span></span>
-                    <span class="subject-chevron"><i class="fa-solid fa-chevron-down"></i></span>
-                </div>
-                <div class="experiments-list-wrap">
-                    <div class="experiments-list-inner">
-                        <div class="experiments-list">
-                            <a href="cards_kk.html" class="exp-link" data-id="cards_kk"
-                                onclick="trackVisit('cards_kk','Сөздік Карточкалары','cards_kk.html','🇰🇿')">
-                                <span class="exp-icon">🔤</span>
-                                <span class="exp-name" data-i18n="cards_kk">Сөздік Карточкалары</span>
-                                <span class="exp-visited-dot" id="dot-cards_kk"></span>
-                            </a>
-                            <a href="morphology.html" class="exp-link" data-id="morphology"
-                                onclick="trackVisit('morphology','Сөз Конструкторы','morphology.html','🇰🇿')">
-                                <span class="exp-icon">🏗️</span>
-                                <span class="exp-name" data-i18n="morphology">Сөз Конструкторы</span>
-                                <span class="exp-visited-dot" id="dot-morphology"></span>
-                            </a>
-                            <a href="grammar.html" class="exp-link" data-id="grammar"
-                                onclick="trackVisit('grammar','Грамматика','grammar.html','🇰🇿')">
-                                <span class="exp-icon">🧩</span>
-                                <span class="exp-name" data-i18n="grammar">Грамматика</span>
-                                <span class="exp-visited-dot" id="dot-grammar"></span>
-                            </a>
-                            <a href="phonetics_kk.html" class="exp-link" data-id="phonetics_kk"
-                                onclick="trackVisit('phonetics_kk','Дыбыстар','phonetics_kk.html','🇰🇿')">
-                                <span class="exp-icon">🗣️</span>
-                                <span class="exp-name" data-i18n="phonetics_kk">Дыбыстар</span>
-                                <span class="exp-visited-dot" id="dot-phonetics_kk"></span>
-                            </a>
-                        </div>
-                    </div>
-                </div>
-            </div>
+
 
             <!-- ENGLISH CARD -->
-            <div class="subject-card card-english is-collapsed" data-subject="english">
-                <div class="subject-header-small" onclick="toggleSubjectCard(this.closest('.subject-card'))">
-                    <div class="subject-icon-small">🇬🇧</div>
-                    <div class="subject-title-small" data-i18n="english">English</div>
-                    <span class="subject-count-badge">4 <span class="badge-unit" data-i18n="labsUnit">зерт.</span></span>
-                    <span class="subject-chevron"><i class="fa-solid fa-chevron-down"></i></span>
-                </div>
-                <div class="experiments-list-wrap">
-                    <div class="experiments-list-inner">
-                        <div class="experiments-list">
-                            <a href="cards_en.html" class="exp-link" data-id="cards_en"
-                                onclick="trackVisit('cards_en','Vocabulary Lab','cards_en.html','🇬🇧')">
-                                <span class="exp-icon">🗣️</span>
-                                <span class="exp-name" data-i18n="cards_en">Vocabulary Lab</span>
-                                <span class="exp-visited-dot" id="dot-cards_en"></span>
-                            </a>
-                            <a href="tenses.html" class="exp-link" data-id="tenses"
-                                onclick="trackVisit('tenses','Шақтар машинасы','tenses.html','🇬🇧')">
-                                <span class="exp-icon">⏳</span>
-                                <span class="exp-name" data-i18n="tenses">Шақтар машинасы</span>
-                                <span class="exp-visited-dot" id="dot-tenses"></span>
-                            </a>
-                            <a href="spelling.html" class="exp-link" data-id="spelling"
-                                onclick="trackVisit('spelling','Spelling Bee','spelling.html','🇬🇧')">
-                                <span class="exp-icon">🐝</span>
-                                <span class="exp-name" data-i18n="spelling">Spelling Bee</span>
-                                <span class="exp-visited-dot" id="dot-spelling"></span>
-                            </a>
-                            <a href="idioms.html" class="exp-link" data-id="idioms"
-                                onclick="trackVisit('idioms','Идиомалар','idioms.html','🇬🇧')">
-                                <span class="exp-icon">🎭</span>
-                                <span class="exp-name" data-i18n="idioms">Идиомалар</span>
-                                <span class="exp-visited-dot" id="dot-idioms"></span>
-                            </a>
-                        </div>
-                    </div>
-                </div>
-            </div>
+
 
             <!-- BIOLOGY CARD -->
             <div class="subject-card card-biology is-collapsed" style="--theme-color: #28a745;" data-subject="biology">
@@ -855,7 +784,7 @@
                 <div class="footer-main-content">
                     <div class="footer-brand-section">
                         <div class="footer-brand-title">
-                            <img src="assets/logo.png" alt="AshyqLab" class="footer-logo-img">
+                            <img src="assets/logo-book.png" alt="AshyqLab" class="footer-logo-img">
                             <span>Ashyq<span class="footer-brand-accent">Lab</span></span>
                         </div>
                         <p class="footer-created-by">
@@ -909,6 +838,7 @@
     <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
     <script src="robot3d.js"></script>
     <script src="lobby.js"></script>
+    <script type="module" src="src/features/laboratories/home-preview.js"></script>
     <script src="translator.js"></script>
 
     <!-- Site Preloader Controller -->
@@ -1004,10 +934,9 @@
     </div>
 
     <script>
-        const AI_API_KEY = localStorage.getItem('ai_api_key') || localStorage.getItem('gemini_api_key') || atob('c2stWURjaEdfRFpxamtuVk5zdXlKd1NhQQ==');
-        const PHOTO_API_KEY = localStorage.getItem('photo_api_key') || atob('c2stR1dxWTk5cnFJekR3STVLTGFQdUkxdw==');
-        const FALLBACK_GEMINI_KEY = atob('QVEuQWI4Uk42SnZ1V19xZ0FmSlpBaURwbE1EbEdxR0tvYlRiZ3hMc2l3aWI0c1BNZXJHQnc=');
-
+        const AI_API_KEY = 'server-managed';
+        const PHOTO_API_KEY = 'server-managed';
+        const FALLBACK_GEMINI_KEY = 'server-managed';
         async function fetchAI(prompt, sysPrompt) {
             // 1. If user provided OpenAI-compatible key (starts with sk-), try OpenAI endpoint
             if (AI_API_KEY && AI_API_KEY.startsWith('sk-')) {
@@ -1037,7 +966,7 @@
             }
 
             // 2. Google Gemini Models
-            const activeGeminiKey = (AI_API_KEY && (AI_API_KEY.startsWith('AQ.') || AI_API_KEY.startsWith('AIzaSy'))) ? AI_API_KEY : FALLBACK_GEMINI_KEY;
+            const activeGeminiKey = (AI_API_KEY && (AI_API_KEY.startsWith('AQ.') || AI_Boolean(window.AshyqCloud))) ? AI_API_KEY : FALLBACK_GEMINI_KEY;
             const models = ['gemini-2.5-flash', 'gemini-1.5-flash-latest'];
             const fullPrompt = sysPrompt ? (sysPrompt + '\n\n' + prompt) : prompt;
 
@@ -1076,23 +1005,23 @@
             container.appendChild(m);
             container.scrollTop = container.scrollHeight;
         }
-        
+
         async function sendAIMsg() {
             const inp = document.getElementById('ai-input');
             const txt = inp.value.trim();
             if(!txt) return;
             appendAIMsg(txt, 'user');
             inp.value = '';
-            
+
             const msgObj = document.createElement('div');
             msgObj.className = 'msg bot';
             msgObj.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin" style="color:#38bdf8;"></i> <span data-i18n="aiThinking">Сұрауды талдаудамын...</span>';
             document.getElementById('ai-msgs').appendChild(msgObj);
             document.getElementById('ai-msgs').scrollTop = document.getElementById('ai-msgs').scrollHeight;
-            
+
             const sysPrompt = "Сенің есімің Нейро-Көмекші. Сен 'AshyqLab' сайтындағы ақылды білім беруші ИИ-көмекшісің. Оқушының сұрағына: достық ниетпен, өте қысқа (2-3 сөйлем) және негізгі ойды ерекшелеу үшін HTML <b> тегтерін қолданып жауап бер.";
             let ans = await fetchAI(txt, sysPrompt);
-            
+
             msgObj.innerHTML = ans.replace(/\*\*(.*?)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>');
             document.getElementById('ai-msgs').scrollTop = document.getElementById('ai-msgs').scrollHeight;
         }
@@ -1105,7 +1034,7 @@
     <aside class="mobile-drawer" id="mobileDrawer" aria-hidden="true">
         <div class="drawer-header">
             <div class="drawer-brand">
-                <img src="assets/logo.png" alt="AshyqLab" class="drawer-logo-img">
+                <img src="assets/logo-book.png" alt="AshyqLab" class="drawer-logo-img">
                 <div class="drawer-brand-text">
                     <span class="drawer-title">Ashyq<span class="nav-title-accent">Lab</span></span>
                     <span class="drawer-subtitle" data-i18n="drawerSub">Платформа мәзірі</span>
@@ -1124,17 +1053,19 @@
                     <span class="drawer-link-icon"><i class="fa-solid fa-house"></i></span>
                     <span class="drawer-link-text" data-i18n="navHome">Басты</span>
                 </a>
-                
+
                 <!-- Expandable Subject Section in Drawer -->
+                <a href="laboratories.html" class="drawer-link" onclick="toggleMobileDrawer(false)"><span class="drawer-link-icon"><i class="fa-solid fa-flask"></i></span><span class="drawer-link-text" data-i18n="navLaboratories">Зертханалар</span></a>
+
                 <div class="drawer-accordion" id="drawerAccordion">
                     <button type="button" class="drawer-link drawer-accordion-trigger" onclick="toggleDrawerSubmenu(this)">
                         <span class="drawer-link-icon"><i class="fa-solid fa-book-open"></i></span>
-                        <span class="drawer-link-text" data-i18n="navSubjects">Пәндер (8)</span>
+                        <span class="drawer-link-text" data-i18n="navSubjects">Пәндер (9)</span>
                         <i class="fa-solid fa-chevron-down drawer-accordion-arrow"></i>
                     </button>
                     <div class="drawer-submenu">
                         <a href="subjects.html" class="drawer-sublink" onclick="toggleMobileDrawer(false)">
-                            <span data-i18n="viewAllClasses">🎓 Барлық сыныптар (7-11) →</span>
+                            <span data-i18n="viewAllClasses">🎓 Барлық сыныптар (1–11) →</span>
                         </a>
                         <a href="#dashboardGrid" class="drawer-sublink" onclick="scrollToSubject('physics'); toggleMobileDrawer(false);">
                             <span>⚛️ <span data-i18n="physics">Физика</span></span>
@@ -1151,12 +1082,8 @@
                         <a href="#dashboardGrid" class="drawer-sublink" onclick="scrollToSubject('chemistry'); toggleMobileDrawer(false);">
                             <span>⚗️ <span data-i18n="chemistry">Химия</span></span>
                         </a>
-                        <a href="#dashboardGrid" class="drawer-sublink" onclick="scrollToSubject('kazakh'); toggleMobileDrawer(false);">
-                            <span>🇰🇿 <span data-i18n="kazakh">Қазақ тілі</span></span>
-                        </a>
-                        <a href="#dashboardGrid" class="drawer-sublink" onclick="scrollToSubject('english'); toggleMobileDrawer(false);">
-                            <span>🇬🇧 <span data-i18n="english">English</span></span>
-                        </a>
+
+
                         <a href="#dashboardGrid" class="drawer-sublink" onclick="scrollToSubject('tools'); toggleMobileDrawer(false);">
                             <span>🛠️ <span data-i18n="tools">Құралдар</span></span>
                         </a>

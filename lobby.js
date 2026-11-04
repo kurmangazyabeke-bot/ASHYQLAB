@@ -23,7 +23,7 @@ const i18n = {
     ru: {
         heroBadge: '🔬 Интерактивные лаборатории',
         heroSubtitle: 'Центр интерактивных лабораторных исследований',
-        searchPlaceholder: 'Поиск по 32 лабораториям (например: Оптика, Клетка, Пифагор)...',
+        searchPlaceholder: 'Поиск по 435 работам: предмет, тема, класс…',
         chemistry: 'Химия', tools: 'Инструменты',
         statLabsLabel: 'лабораторий', statVisitedLabel: 'пройдено',
         statProgressLabel: 'прогресс', statSubjectsLabel: 'предметов',
@@ -47,7 +47,7 @@ const i18n = {
         periodic: 'Таблица Менделеева', reactions: 'Химические реакции', molecules: 'Конструктор молекул', ph_scale: 'Шкала pH',
         calculator: 'Научный калькулятор', converter: 'Конвертер единиц', graphing: 'Графики функций', stopwatch: 'Секундомер',
         createPresentation: 'Создание презентации',
-        tabAll: '🌟 Все предметы (8)', tabExact: '⚛️ Точные науки', tabIT: '💻 IT & Информатика', tabNature: '🌿 Естествознание', tabLang: '🌐 Языки', tabTools: '🛠️ Инструменты',
+        tabAll: '🌟 Все разделы', tabExact: '⚛️ Точные науки', tabIT: '💻 IT & Информатика', tabNature: '🌿 Естествознание', tabLang: '🌐 Языки', tabTools: '🛠️ Инструменты',
         noResults: 'Ничего не найдено',
         createGame: '🎓 Создать игру', aiName: 'Нейро-Ассистент', aiStatus: 'В сети • Готов помочь',
         aiHello: 'Привет! Я встроенный ИИ <b>AshyqLab</b>. Если у вас есть вопросы по любой теме учебной программы или вам нужна помощь с навигацией по сайту — просто спросите меня!',
@@ -63,13 +63,14 @@ const i18n = {
         dockSlides: 'Слайды',
         navHome: 'Главная',
         navSubjects: 'Предметы',
-        navSubjectsBadge: '7–11 кл',
+        navSubjectsBadge: '1–11 кл',
         navCreative: 'AI & Студия',
         navTools: 'Инструменты',
-        navTagline: '32 интерактивные лаборатории',
+        navTagline: '435 лабораторных работ',
+        navLaboratories: 'Лаборатории',
         quickSearch: 'Поиск...',
         megaSubjectsTitle: '📚 Образовательные предметы',
-        viewAllClasses: '🎓 Все классы (7-11) →',
+        viewAllClasses: '🎓 Все классы (1–11) →',
         presentationTitle: 'AI Презентации',
         presentationDesc: 'Слайды за 15 секунд по методичке',
         showcasePresentationTitle: 'AI Презентации',
@@ -107,7 +108,7 @@ const i18n = {
     kk: {
         heroBadge: '🔬 Интерактивті зертханалар',
         heroSubtitle: 'Интерактивті зертханалық зерттеулер орталығы',
-        searchPlaceholder: '32 зертхана бойынша іздеу (мысалы: Оптика, Торша, Пифагор)...',
+        searchPlaceholder: '435 жұмыс бойынша іздеу: пән, тақырып, сынып…',
         chemistry: 'Химия', tools: 'Құралдар',
         statLabsLabel: 'зертхана', statVisitedLabel: 'өтілді',
         statProgressLabel: 'прогресс', statSubjectsLabel: 'пән',
@@ -131,7 +132,7 @@ const i18n = {
         periodic: 'Менделеев кестесі', reactions: 'Химиялық реакциялар', molecules: 'Молекулалар конструкторы', ph_scale: 'pH шкаласы',
         calculator: 'Ғылыми калькулятор', converter: 'Бірліктер конверторы', graphing: 'Функция графиктері', stopwatch: 'Секундомер',
         createPresentation: 'Презентация жасау',
-        tabAll: '🌟 Барлық пәндер (8)', tabExact: '⚛️ Нақты ғылымдар', tabIT: '💻 IT & Информатика', tabNature: '🌿 Жаратылыстану', tabLang: '🌐 Тілдер', tabTools: '🛠️ Құралдар',
+        tabAll: '🌟 Барлық бөлімдер', tabExact: '⚛️ Нақты ғылымдар', tabIT: '💻 IT & Информатика', tabNature: '🌿 Жаратылыстану', tabLang: '🌐 Тілдер', tabTools: '🛠️ Құралдар',
         noResults: 'Ештеңе табылмады',
         createGame: '🎓 Ойын жасау', aiName: 'Нейро-Көмекші', aiStatus: 'Желіде • Көмекке дайын',
         aiHello: 'Сәлем! Мен <b>AshyqLab</b> кіріктірілген ИИ-мын. Оқу бағдарламасы бойынша сұрақтарыңыз болса немесе сайтта навигация жасауға көмек керек болса — менен сұраңыз!',
@@ -147,13 +148,14 @@ const i18n = {
         dockSlides: 'Слайдтар',
         navHome: 'Басты',
         navSubjects: 'Пәндер',
-        navSubjectsBadge: '7–11 сынып',
+        navSubjectsBadge: '1–11 сынып',
         navCreative: 'AI & Студия',
         navTools: 'Құралдар',
-        navTagline: '32 зертханалық жұмыс',
+        navTagline: '435 зертханалық жұмыс',
+        navLaboratories: 'Зертханалар',
         quickSearch: 'Іздеу...',
         megaSubjectsTitle: '📚 Оқу пәндері',
-        viewAllClasses: '🎓 Барлық сыныптар (7-11) →',
+        viewAllClasses: '🎓 Барлық сыныптар (1–11) →',
         presentationTitle: 'AI Презентациялар',
         presentationDesc: 'Әдістеме бойынша 15 сек слайд',
         showcasePresentationTitle: 'AI Презентациялар',
@@ -191,7 +193,7 @@ const i18n = {
     en: {
         heroBadge: '🔬 Interactive Laboratories',
         heroSubtitle: 'Center for Interactive Laboratory Research',
-        searchPlaceholder: 'Search 32 laboratories (e.g., Optics, Cell, Pythagoras)...',
+        searchPlaceholder: 'Search 435 experiments: subject, topic, grade…',
         chemistry: 'Chemistry', tools: 'Tools',
         statLabsLabel: 'labs', statVisitedLabel: 'completed',
         statProgressLabel: 'progress', statSubjectsLabel: 'subjects',
@@ -215,7 +217,7 @@ const i18n = {
         periodic: 'Periodic Table', reactions: 'Chemical Reactions', molecules: 'Molecule Builder', ph_scale: 'pH Scale',
         calculator: 'Scientific Calculator', converter: 'Unit Converter', graphing: 'Graphing Calculator', stopwatch: 'Stopwatch',
         createPresentation: 'Create Presentation',
-        tabAll: '🌟 All Subjects (8)', tabExact: '⚛️ Exact Sciences', tabIT: '💻 IT & Informatics', tabNature: '🌿 Natural Sciences', tabLang: '🌐 Languages', tabTools: '🛠️ Tools',
+        tabAll: '🌟 All sections', tabExact: '⚛️ Exact Sciences', tabIT: '💻 IT & Informatics', tabNature: '🌿 Natural Sciences', tabLang: '🌐 Languages', tabTools: '🛠️ Tools',
         noResults: 'No results found',
         createGame: '🎓 Create Game', aiName: 'Neuro-Assistant', aiStatus: 'Online • Ready to help',
         aiHello: 'Hello! I am the built-in AI of <b>AshyqLab</b>. If you have questions on any curriculum topic or need help navigating the site — just ask me!',
@@ -231,13 +233,14 @@ const i18n = {
         dockSlides: 'Slides',
         navHome: 'Home',
         navSubjects: 'Subjects',
-        navSubjectsBadge: 'Grades 7–11',
+        navSubjectsBadge: 'Grades 1–11',
         navCreative: 'AI & Studio',
         navTools: 'Tools',
-        navTagline: '32 interactive laboratories',
+        navTagline: '435 laboratory activities',
+        navLaboratories: 'Laboratories',
         quickSearch: 'Search...',
         megaSubjectsTitle: '📚 Academic Subjects',
-        viewAllClasses: '🎓 All grades (7-11) →',
+        viewAllClasses: '🎓 All grades (1–11) →',
         presentationTitle: 'AI Presentations',
         presentationDesc: 'Slides in 15 seconds from text',
         showcasePresentationTitle: 'AI Presentations',
@@ -277,7 +280,11 @@ const i18n = {
 // ══════════════════════════════════════════
 //  EXPERIMENT DATA (for search)
 // ══════════════════════════════════════════
+Object.assign(i18n.kk,{history:'Тарих · Қазақстанның уақыт атласы'});
+Object.assign(i18n.ru,{history:'История · Атлас времени Казахстана'});
+Object.assign(i18n.en,{history:'History · Kazakhstan time atlas'});
 const LABS = [
+    { id:'history',icon:'◈',href:'history.html',subjectKey:'history' },
     { id: 'gravity',       icon: '🪐', href: 'gravity.html',       subjectKey: 'physics' },
     { id: 'optics',        icon: '🔦', href: 'optics.html',        subjectKey: 'physics' },
     { id: 'pendulum',      icon: '🕰️', href: 'pendulum.html',      subjectKey: 'physics' },
@@ -290,14 +297,6 @@ const LABS = [
     { id: 'spiro',         icon: '🌀', href: 'spiro.html',         subjectKey: 'geometry' },
     { id: 'transform',     icon: '💠', href: 'transform.html',     subjectKey: 'geometry' },
     { id: 'pythagoras',    icon: '📐', href: 'pythagoras.html',    subjectKey: 'geometry' },
-    { id: 'cards_kk',      icon: '🔤', href: 'cards_kk.html',      subjectKey: 'kazakh' },
-    { id: 'morphology',    icon: '🏗️', href: 'morphology.html',    subjectKey: 'kazakh' },
-    { id: 'grammar',       icon: '🧩', href: 'grammar.html',       subjectKey: 'kazakh' },
-    { id: 'phonetics_kk',  icon: '🗣️', href: 'phonetics_kk.html',  subjectKey: 'kazakh' },
-    { id: 'cards_en',      icon: '🗣️', href: 'cards_en.html',      subjectKey: 'english' },
-    { id: 'tenses',        icon: '⏳', href: 'tenses.html',        subjectKey: 'english' },
-    { id: 'spelling',      icon: '🐝', href: 'spelling.html',      subjectKey: 'english' },
-    { id: 'idioms',        icon: '🎭', href: 'idioms.html',        subjectKey: 'english' },
     { id: 'biology',       icon: '🔬', href: 'biology.html',       subjectKey: 'biology' },
     { id: 'photosynthesis',icon: '🌱', href: 'photosynthesis.html',subjectKey: 'biology' },
     { id: 'genetics',      icon: '🫛', href: 'genetics.html',      subjectKey: 'biology' },
@@ -319,7 +318,7 @@ const TOTAL_LABS = LABS.length;
 // ══════════════════════════════════════════
 let currentLang = localStorage.getItem('vsh-lang') || 'kk';
 let visitedSet = new Set(JSON.parse(localStorage.getItem('vsh-visited') || '[]'));
-let recentList = JSON.parse(localStorage.getItem('vsh-recent') || '[]');
+let recentList = JSON.parse(localStorage.getItem('vsh-recent') || '[]').filter(item=>!['physics-codex','cards_kk','morphology','grammar','phonetics_kk','cards_en','tenses','spelling','idioms'].includes(item.id));
 
 // Sync googtrans cookie with currentLang on load
 (function syncCookie() {
@@ -709,7 +708,8 @@ function resetGrid() {
 
 document.addEventListener('click', (e) => {
     if (!e.target.closest('.search-wrapper')) {
-        document.getElementById('searchResults').style.display = 'none';
+        const searchResults = document.getElementById('searchResults');
+        if (searchResults) searchResults.style.display = 'none';
     }
 });
 
@@ -996,11 +996,11 @@ function initCategoryTabs() {
     if (!tabs.length) return;
 
     const filterMap = {
-        'all': ['physics', 'informatics', 'geometry', 'kazakh', 'english', 'biology', 'chemistry', 'tools'],
+        'all': ['physics', 'informatics', 'geometry', 'biology', 'chemistry', 'tools'],
         'exact': ['physics', 'geometry', 'chemistry'],
         'informatics': ['informatics'],
         'nature': ['biology', 'chemistry'],
-        'languages': ['kazakh', 'english'],
+        'languages': [],
         'tools': ['tools']
     };
 

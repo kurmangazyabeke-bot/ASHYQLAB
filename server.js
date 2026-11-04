@@ -1,29 +1,20 @@
-// Simple static file server for AshyqLab
-// Gemini API is called directly from the browser (no backend proxy needed)
-
+import dotenv from 'dotenv';
+dotenv.config({path:'.env.local',quiet:true});dotenv.config({path:'.env.vercel.local',quiet:true});
 import express from 'express';
-import path from 'path';
-import { fileURLToPath } from 'url';
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-
-const app = express();
-const PORT = process.env.PORT || 3000;
-
-// Serve all static files from root
-app.use(express.static(__dirname));
-
-// Fallback: any unknown route → index.html
-app.get('*', (req, res) => {
-    res.sendFile(path.join(__dirname, 'index.html'));
-});
-
-app.listen(PORT, () => {
-    console.log('');
-    console.log('  ✅  Server started!');
-    console.log('');
-    console.log('  🌐  Main site:      http://localhost:' + PORT);
-    console.log('  🎨  Presentations:  http://localhost:' + PORT + '/presentation.html');
-    console.log('');
-});
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import auth from './api/auth.js';
+import documents from './api/documents.js';
+import games from './api/games.js';
+import records from './api/records.js';
+import generate from './api/generate.js';
+import health from './api/health.js';
+const root=path.dirname(fileURLToPath(import.meta.url));
+export const app=express();app.disable('x-powered-by');
+app.use(express.json({limit:'3500kb',inflate:false}));
+for(const [name,handler]of Object.entries({auth,documents,games,records,generate,health}))app.all('/api/'+name,handler);
+app.use('/api',(req,res)=>res.status(404).json({error:'API не найден.'}));
+app.use((req,res,next)=>{if(/^\/(server|scripts|tests|node_modules|test-results|\.git|\.env|\.vercel)(\/|\.|$)/.test(req.path)||/^\/package(?:-lock)?\.json$/.test(req.path))return res.sendStatus(404);next();});
+app.use(express.static(root,{dotfiles:'deny',index:'index.html'}));
+app.use((error,req,res,next)=>res.status(error.status||500).json({error:error.status===413?'Слишком большой запрос.':'Не удалось обработать запрос.'}));
+if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url))app.listen(process.env.PORT||3000,()=>console.log('AshyqLab: http://localhost:'+(process.env.PORT||3000)+' · API + PostgreSQL'));

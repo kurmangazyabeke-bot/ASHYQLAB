@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#ffffff">
+<title>Тарих · Қазақстан уақыт атласы — AshyqLab</title>
+<meta name="description" content="Қазақстан тарихының интерактивті атласы: жылдар, дәуірлер, картадағы оқиғалар және дереккөздер.">
+<link rel="icon" href="assets/favicon-book-32.png">
+<link rel="stylesheet" href="src/styles/platform-design.css">
+<link rel="stylesheet" href="src/styles/history.css">
+<link rel="stylesheet" href="src/styles/history-journeys.css">
+<link rel="stylesheet" href="src/styles/history-reading.css">
+<link rel="stylesheet" href="src/styles/history-map.css">
+</head>
+<body>
+<a class="history-skip" href="#atlas">Картаға өту / К карте</a>
+<header class="lab-header">
+</header>
+<main id="main">
+<section class="atlas-intro">
+<div>
+<a class="atlas-crumb" href="laboratories.html">ASHYQLAB / <span data-copy="laboratories">
+</span>
+</a>
+<div class="atlas-heading">
+<h1 data-copy="title">
+</h1>
+<span class="atlas-badge">ТАРИХ</span>
+</div>
+<p data-copy="intro">
+</p>
+</div>
+<a class="atlas-source-link" href="#methodology">
+<span>↗</span>
+<span data-copy="sources">
+</span>
+</a>
+</section>
+<section id="atlas" class="atlas-shell" aria-label="Kazakhstan historical atlas">
+<aside class="time-console">
+<div class="console-eyebrow">
+<i>
+</i>
+<span data-copy="timeControl">
+</span>
+</div>
+<label for="year-number" data-copy="year">
+</label>
+<div class="year-entry">
+<input id="year-number" type="number" min="-1500" max="2026" step="1" value="1991">
+<span id="year-suffix">
+</span>
+</div>
+<input id="year-range" type="range" min="-1500" max="2026" step="1" value="1991" aria-label="Year">
+<div class="range-labels">
+<span>1500 BCE</span>
+<span>2026</span>
+</div>
+<div class="time-buttons">
+<button id="previous-event" aria-label="Previous event">←</button>
+<button id="play-history" class="primary" aria-pressed="false">
+<span data-copy="play">
+</span> ▷</button>
+<button id="next-event" aria-label="Next event">→</button>
+</div>
+<div class="journey-settings">
+<label for="journey-select" id="journey-label">Сценарий</label>
+<select id="journey-select">
+<option value="free">Исследование</option>
+<option value="cities">История названий</option>
+<option value="borders">Границы и государства</option>
+</select>
+<label class="playback-label" for="journey-speed">
+<span id="speed-label">Темп</span>
+<select id="journey-speed">
+<option value="4000">0.5×</option>
+<option value="2400" selected>1×</option>
+<option value="1200">2×</option>
+</select>
+</label>
+</div>
+<div class="console-rule">
+</div>
+<label for="era-select" data-copy="era">
+</label>
+<select id="era-select">
+</select>
+<div id="era-description">
+</div>
+<div class="layer-title" data-copy="layers">
+</div>
+<label class="layer">
+<input id="layer-zones" type="checkbox" checked>
+<span data-copy="zones">
+</span>
+<i class="zone-key">
+</i>
+</label>
+<label class="layer">
+<input id="layer-cities" type="checkbox" checked>
+<span data-copy="cities">
+</span>
+<i class="city-key">
+</i>
+</label>
+<label class="layer">
+<input id="layer-routes" type="checkbox" checked>
+<span data-copy="routes">
+</span>
+<i class="route-key">
+</i>
+</label>
+<label class="layer">
+<input id="layer-modern" type="checkbox">
+<span data-copy="modern">
+</span>
+<i class="border-key">
+</i>
+</label>
+<button id="compare" aria-pressed="false" data-copy="compare">
+</button>
+<div id="map-capital" class="map-capital">
+</div>
+<div class="console-foot">
+<b id="event-total">
+</b>
+<span data-copy="curated">
+</span>
+</div>
+</aside>
+<div class="atlas-main">
+<div class="map-toolbar">
+<div>
+<span class="live-dot">
+</span>
+<strong id="map-era">
+</strong>
+<small id="map-year">
+</small>
+</div>
+<div class="map-tools">
+<button id="zoom-out" aria-label="Zoom out">−</button>
+<button id="zoom-in" aria-label="Zoom in">+</button>
+<button id="reset-view" aria-label="Reset map">⤢</button>
+<button id="fullscreen" aria-label="Fullscreen">⛶</button>
+<button id="share-view" aria-label="Share map view">↗</button>
+<button id="save-map" aria-label="Save map PNG">↓ PNG</button>
+</div>
+</div>
+<div id="atlas-shortcuts" class="atlas-shortcuts">
+</div>
+<section id="journey-guide" class="journey-guide" hidden>
+</section>
+<div id="geography-status" class="geography-status">
+</div>
+<div class="map-stage" id="map-stage">
+<div id="map-loading" role="status" data-copy="loading">
+</div>
+<svg id="history-map" viewBox="0 0 1100 650" role="group" aria-label="Interactive map of Kazakhstan" tabindex="0">
+<defs>
+<linearGradient id="land" x1="0" y1="0" x2="1" y2="1">
+<stop stop-color="#465b58"/>
+<stop offset=".5" stop-color="#263d40"/>
+<stop offset="1" stop-color="#192c35"/>
+</linearGradient>
+<radialGradient id="map-light">
+<stop stop-color="#233f4d"/>
+<stop offset="1" stop-color="#0c1c2d"/>
+</radialGradient>
+<radialGradient id="map-vignette"><stop offset=".5" stop-color="#071423" stop-opacity="0"/><stop offset="1" stop-color="#071423" stop-opacity=".5"/></radialGradient>
+<pattern id="dots" width="18" height="18" patternUnits="userSpaceOnUse">
+<circle cx="1" cy="1" r=".55" fill="#a1b4c6" opacity=".12"/>
+</pattern>
+<filter id="land-shadow">
+<feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#000" flood-opacity=".4"/>
+</filter>
+<clipPath id="land-clip">
+<path id="clip-outline"/>
+</clipPath>
+<mask id="neighbor-mask" maskUnits="userSpaceOnUse" x="-10000" y="-10000" width="20000" height="20000" style="mask-type:luminance"><rect x="-10000" y="-10000" width="20000" height="20000" fill="white"/><use href="#clip-outline" fill="black"/></mask>
+<clipPath id="current-half">
+<rect id="current-half-rect" x="-10000" y="-10000" width="20000" height="20000"/>
+</clipPath>
+<clipPath id="compare-half">
+<rect id="compare-half-rect" x="550" y="-10000" width="20000" height="20000"/>
+</clipPath>
+</defs>
+<rect width="1100" height="650" fill="url(#map-light)"/>
+<rect width="1100" height="650" fill="url(#dots)"/>
+<g id="map-world">
+<image id="terrain-image" href="assets/history/terrain-night.jpg" x="-500" y="-350" width="2100" height="1350" preserveAspectRatio="none" pointer-events="none"/>
+<g id="map-grid">
+</g>
+<g id="physical-land">
+</g>
+<path id="land-outline" fill="none" stroke="#687c7a" stroke-width="1.3" filter="url(#land-shadow)"/>
+<g id="current-geography">
+<g id="history-zones">
+</g>
+<g id="trade-routes">
+</g>
+<g id="map-cities">
+</g>
+<g id="map-events">
+</g>
+</g>
+<g id="comparison-geography" pointer-events="none">
+</g>
+<g id="focus-indicator" pointer-events="none">
+</g>
+</g>
+<rect class="map-vignette" width="1100" height="650" fill="url(#map-vignette)" pointer-events="none"/>
+<path class="map-frame" d="M18,42V18H42M1058,18H1082V42M18,608V632H42M1058,632H1082V608" fill="none" stroke="#d4c7a4" stroke-opacity=".32" stroke-width="1" pointer-events="none"/>
+<text id="watermark-year" x="220" y="590" class="year-watermark">1991</text>
+<g transform="translate(1040,75)" class="compass">
+<circle r="25" fill="#102536" fill-opacity=".5" stroke="#d6c28f" stroke-opacity=".26" stroke-width=".7"/>
+<path d="M0,-21L6,3L0,0L-6,3Z" fill="#e5cf99"/>
+<path d="M0,21L6,-3L0,0L-6,-3Z" fill="#7b9199"/>
+<path d="M-17,0H-10M10,0H17" stroke="#d1c7aa" stroke-width=".7"/>
+<text x="0" y="-35">N</text>
+</g>
+</svg>
+<div class="map-skin-controls"><span id="map-style-label"></span><div>
+<button data-map-skin="terrain"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 16 8 4l4 7 3-4 4 9ZM5 10l3 2 2-2"/></svg><span></span></button>
+<button data-map-skin="political"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m2 4 5-2 6 2 5-2v14l-5 2-6-2-5 2ZM7 2v14M13 4v14"/></svg><span></span></button>
+<button data-map-skin="paper"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2h10l3 3v13H4ZM14 2v4h3M7 9h7M7 12h7M7 15h4"/></svg><span></span></button>
+</div></div>
+<button id="map-selection" class="map-selection" aria-controls="event-detail" hidden></button>
+<aside class="map-overview"><button id="overview-toggle" aria-expanded="true"><span></span><b aria-hidden="true">⌃</b></button><div class="map-overview-body">
+<svg id="overview-map" viewBox="0 0 1100 650" role="group" tabindex="0"><image id="overview-terrain" href="assets/history/terrain-night.jpg" x="-500" y="-350" width="2100" height="1350" preserveAspectRatio="none"/><g id="overview-geography"></g><rect id="overview-viewport" x="0" y="0" width="1100" height="650"/></svg>
+<div><span>ALBERS / 42°·53° N</span><strong id="map-zoom-level">1.0×</strong></div></div></aside>
+<div id="map-tooltip" class="map-tooltip" hidden></div>
+<div class="map-relief-credit" id="map-relief-credit"></div>
+<div id="comparison-years" class="comparison-years" hidden>
+</div>
+<label id="comparison-swipe" class="comparison-swipe" hidden>
+<span>↔</span>
+<input id="comparison-position" type="range" min="10" max="90" value="50" aria-label="Comparison divider">
+</label>
+<div class="map-caption">
+<span>
+<i>
+</i>
+<span data-copy="mapCaption">
+</span>
+</span>
+<span id="coordinate-readout">48° N · 67° E</span>
+</div>
+<div class="map-scale">
+<span id="map-scale-label">500 km</span>
+<i>
+</i>
+</div>
+</div>
+<div id="map-legend" class="map-legend"></div>
+<div id="map-changes" class="map-changes" role="status">
+</div>
+<div id="compare-note" hidden data-copy="compareNote">
+</div>
+<section id="comparison-differences" class="comparison-differences" hidden>
+</section>
+<div class="atlas-timeline">
+<div class="timeline-top">
+<span data-copy="chronology">
+</span>
+<span id="visible-count" role="status">
+</span>
+</div>
+<div class="era-track" id="era-track">
+</div>
+<div class="fact-timeline-head">
+<div>
+<h3 id="fact-timeline-label">
+</h3>
+<p id="fact-timeline-hint">
+</p>
+</div>
+<div class="fact-timeline-controls">
+<button data-timeline-scroll="-1" aria-label="Previous events">←</button>
+<button data-timeline-scroll="1" aria-label="Next events">→</button>
+</div>
+</div>
+<div id="fact-timeline" class="fact-timeline">
+</div>
+</div>
+<section class="event-workspace">
+<section id="history-reading" class="reading-section" aria-labelledby="reading-title">
+<div class="reading-toolbar">
+<span>
+<i>
+</i>
+<span id="reading-context-label">
+</span>
+</span>
+<button id="back-to-map">
+</button>
+</div>
+<article id="event-detail" class="event-detail" aria-live="polite">
+</article>
+</section>
+<div class="event-library">
+<div class="event-heading">
+<h2 data-copy="events">
+</h2>
+<span id="event-count">
+</span>
+</div>
+<div id="explorer-tabs" class="explorer-tabs">
+<button data-explore="events" aria-pressed="true">Оқиғалар</button>
+<button data-explore="places" aria-pressed="false">Қалалар</button>
+<button data-explore="territories" aria-pressed="false">Аумақтар</button>
+</div>
+<div class="event-filters">
+<input id="event-search" type="search" maxlength="120" data-placeholder="search">
+<select id="event-scope" aria-label="Event time filter">
+<option value="era" data-copy="thisEra">
+</option>
+<option value="all" data-copy="allPast">
+</option>
+<option value="year" data-copy="thisYear">
+</option>
+</select>
+<select id="event-category" aria-label="Event category">
+</select>
+</div>
+<div id="event-list">
+</div>
+</div>
+</section>
+</div>
+</section>
+<section class="atlas-method" id="methodology">
+<div>
+<span class="atlas-crumb">01 / SOURCES & METHOD</span>
+<h2 data-copy="methodTitle">
+</h2>
+<p data-copy="methodBody">
+</p>
+<p data-copy="coordinateNote">
+</p>
+<a href="https://www.geoboundaries.org/" target="_blank" rel="noopener">geoBoundaries · OpenStreetMap / Wambacher · ODbL 1.0 ↗</a>
+<p data-copy="boundaryVintage">
+</p>
+<a href="assets/history/polities/index.json" download>Historical layers ↓</a> · <a href="assets/history/polities/NOTICE.md">Historical data / GPL-3.0 ↗</a>
+<p class="relief-method-note"><span id="relief-method-copy">Natural Earth II · 1:50m · public domain.</span> <a href="https://www.naturalearthdata.com/downloads/50m-raster-data/50m-natural-earth-2/" target="_blank" rel="noopener">Natural Earth ↗</a> · <a href="assets/history/terrain-metadata.json">Metadata ↗</a></p>
+<br>
+<a href="assets/history/kazakhstan.geojson" download>Modern GeoJSON ↓</a> · <a href="assets/history/boundary-metadata.json" download>Metadata ↓</a> · <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL 1.0 ↗</a>
+</div>
+<div>
+<h3 data-copy="bibliography">
+</h3>
+<div id="source-list">
+</div>
+</div>
+</section>
+</main>
+<footer class="atlas-footer">
+<a href="index.html">AshyqLab</a>
+<span data-copy="footer">
+</span>
+<a href="subjects.html" data-copy="subjects">
+</a>
+</footer>
+<div id="atlas-notice" role="status">
+</div>
+<script type="module" src="src/features/history/app.js">
+</script>
+</body>
+</html>

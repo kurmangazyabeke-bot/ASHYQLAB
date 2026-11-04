@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="ru" translate="no" class="notranslate">
+
+<head>
+    <link rel="icon" type="image/png" href="assets/favicon-book-32.png">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Physics Codex — AshyqLab</title>
+    <meta name="description" content="Physics Codex: уроки физики с теорией, тестами и интерактивными симуляциями для 8-11 классов.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="src/styles/physics-codex.css">
+</head>
+
+<body class="physics-codex-page">
+    <header class="pc-topbar">
+        <a class="pc-brand" href="index.html" aria-label="AshyqLab басты бет">
+            <img src="assets/logo-book.png" alt="" class="pc-logo">
+            <span>Ashyq<span>Lab</span></span>
+        </a>
+        <nav class="pc-nav" aria-label="Навигация Physics Codex">
+            <a href="#catalog">Каталог</a>
+            <a href="#lesson">Урок</a>
+            <a href="#simulation">Симуляция</a>
+        </nav>
+        <div class="pc-actions">
+            <button class="pc-ghost-btn" id="resetProgressBtn" type="button">Сбросить прогресс</button>
+            <a class="pc-primary-link" href="gravity.html">Gravity Sandbox</a>
+        </div>
+    </header>
+
+    <main>
+        <section class="pc-hero">
+            <div class="pc-hero-copy">
+                <span class="pc-kicker">Physics Codex · 8-11 классы</span>
+                <h1>Физика через объяснение, проверку и эксперимент</h1>
+                <p>
+                    Учебный модуль ведёт ученика по понятному маршруту: короткая теория,
+                    тест для самопроверки и симуляция, где физический закон можно увидеть в движении.
+                </p>
+                <div class="pc-hero-actions">
+                    <a class="pc-primary-link" href="#lesson">Начать урок</a>
+                    <a class="pc-secondary-link" href="#catalog">Посмотреть темы</a>
+                </div>
+            </div>
+            <div class="pc-orbit-card" aria-label="Схема орбитального движения">
+                <div class="pc-orbit">
+                    <span class="pc-sun"></span>
+                    <span class="pc-planet"></span>
+                    <span class="pc-moon"></span>
+                </div>
+                <div class="pc-formula">
+                    <span>F = G · (m₁ · m₂) / r²</span>
+                    <small>масса усиливает притяжение, расстояние ослабляет его</small>
+                </div>
+            </div>
+        </section>
+
+        <section class="pc-stats" aria-label="Статус обучения">
+            <article>
+                <span id="completedSteps">0/3</span>
+                <p>этапов урока завершено</p>
+            </article>
+            <article>
+                <span id="bestScore">0%</span>
+                <p>лучший результат теста</p>
+            </article>
+            <article>
+                <span id="simRuns">0</span>
+                <p>запусков симуляции</p>
+            </article>
+        </section>
+
+        <section class="pc-catalog" id="catalog">
+            <div class="pc-section-head">
+                <span class="pc-kicker">Каталог тем</span>
+                <h2>Школьная физика по классам</h2>
+                <p>Первый полноценный модуль — гравитация. Остальные темы уже размечены как дорожная карта проекта.</p>
+            </div>
+            <div class="pc-grade-grid" id="gradeGrid"></div>
+        </section>
+
+        <section class="pc-lesson-shell" id="lesson">
+            <aside class="pc-lesson-sidebar">
+                <span class="pc-kicker">Первый модуль</span>
+                <h2>Гравитация</h2>
+                <p>Почему тела притягиваются, чем масса отличается от веса и почему Луна остаётся на орбите.</p>
+                <div class="pc-stepper" role="tablist" aria-label="Этапы урока">
+                    <button class="pc-step active" type="button" data-step="theory">1. Теория</button>
+                    <button class="pc-step" type="button" data-step="quiz">2. Тест</button>
+                    <button class="pc-step" type="button" data-step="simulation">3. Симуляция</button>
+                </div>
+            </aside>
+
+            <section class="pc-lesson-content">
+                <article class="pc-panel pc-stage active" id="theoryStage">
+                    <div class="pc-stage-head">
+                        <span class="pc-kicker">Теория</span>
+                        <h2>Закон всемирного тяготения простым языком</h2>
+                    </div>
+                    <div class="pc-theory-grid">
+                        <div class="pc-theory-main">
+                            <p>
+                                <strong>Гравитация</strong> — это взаимное притяжение тел, у которых есть масса.
+                                Земля притягивает нас, Солнце притягивает планеты, а планеты удерживают спутники.
+                            </p>
+                            <p>
+                                <strong>Сила тяжести</strong> — частный случай гравитации: это сила, с которой планета
+                                притягивает тело рядом со своей поверхностью. На Земле она направлена вниз, к центру планеты.
+                            </p>
+                            <p>
+                                <strong>Масса</strong> показывает, сколько вещества в теле, и почти не меняется при перелёте
+                                на другую планету. <strong>Вес</strong> — это сила, с которой тело действует на опору или подвес,
+                                поэтому на Луне человек весит меньше: лунная гравитация слабее земной.
+                            </p>
+                            <div class="pc-law-box">
+                                <span>F = G · (m₁ · m₂) / r²</span>
+                                <p>Если массы увеличить, сила притяжения растёт. Если расстояние увеличить, сила быстро уменьшается.</p>
+                            </div>
+                        </div>
+                        <div class="pc-theory-cards">
+                            <article>
+                                <h3>Почему тела падают?</h3>
+                                <p>Земля притягивает тело к своему центру, поэтому свободное тело ускоряется вниз.</p>
+                            </article>
+                            <article>
+                                <h3>Почему Луна не падает?</h3>
+                                <p>Она всё время “падает” к Земле, но движется вперёд достаточно быстро, поэтому остаётся на орбите.</p>
+                            </article>
+                            <article>
+                                <h3>Космические аппараты</h3>
+                                <p>Орбиты, манёвры и посадки рассчитывают с учётом массы тел и расстояний между ними.</p>
+                            </article>
+                        </div>
+                    </div>
+                    <button class="pc-primary-btn" type="button" data-complete="theory">Я понял теорию</button>
+                </article>
+
+                <article class="pc-panel pc-stage" id="quizStage">
+                    <div class="pc-stage-head">
+                        <span class="pc-kicker">Тест</span>
+                        <h2>Проверь понимание темы</h2>
+                        <p>Выбери ответы, получи результат и повтори вопросы, где была ошибка.</p>
+                    </div>
+                    <form class="pc-quiz" id="quizForm"></form>
+                    <div class="pc-quiz-actions">
+                        <button class="pc-primary-btn" id="checkQuizBtn" type="button">Проверить ответы</button>
+                        <button class="pc-ghost-btn" id="retryWrongBtn" type="button" disabled>Повторить ошибки</button>
+                        <button class="pc-ghost-btn" id="showAllQuestionsBtn" type="button">Все вопросы</button>
+                    </div>
+                    <div class="pc-result" id="quizResult" aria-live="polite"></div>
+                </article>
+
+                <article class="pc-panel pc-stage" id="simulationStage">
+                    <div class="pc-stage-head">
+                        <span class="pc-kicker">Симуляция</span>
+                        <h2 id="simulation">Масса, расстояние и сила притяжения</h2>
+                        <p>Меняй параметры и наблюдай, как меняется сила по формуле Ньютона.</p>
+                    </div>
+                    <div class="pc-sim-grid">
+                        <div class="pc-sim-canvas-wrap">
+                            <canvas id="gravityCanvas" width="900" height="520" aria-label="Симуляция гравитации"></canvas>
+                            <div class="pc-sim-readout">
+                                <div>
+                                    <span>Сила притяжения</span>
+                                    <strong id="forceValue">0 Н</strong>
+                                </div>
+                                <div>
+                                    <span>Ускорение объекта</span>
+                                    <strong id="accelerationValue">0 м/с²</strong>
+                                </div>
+                            </div>
+                        </div>
+                        <aside class="pc-sim-controls">
+                            <label>
+                                Масса первого тела
+                                <input id="massOne" type="range" min="1" max="100" value="60">
+                                <span id="massOneLabel"></span>
+                            </label>
+                            <label>
+                                Масса второго тела
+                                <input id="massTwo" type="range" min="1" max="100" value="35">
+                                <span id="massTwoLabel"></span>
+                            </label>
+                            <label>
+                                Расстояние между телами
+                                <input id="distanceRange" type="range" min="2" max="80" value="24">
+                                <span id="distanceLabel"></span>
+                            </label>
+                            <label>
+                                Условия на планете
+                                <select id="planetSelect">
+                                    <option value="earth">Земля</option>
+                                    <option value="moon">Луна</option>
+                                    <option value="mars">Марс</option>
+                                    <option value="jupiter">Юпитер</option>
+                                </select>
+                            </label>
+                            <div class="pc-control-row">
+                                <button class="pc-primary-btn" id="runSimulationBtn" type="button">Запустить движение</button>
+                                <button class="pc-ghost-btn" id="pauseSimulationBtn" type="button">Пауза</button>
+                            </div>
+                            <button class="pc-ghost-btn pc-wide" id="resetSimulationBtn" type="button">Сбросить симуляцию</button>
+                        </aside>
+                    </div>
+                </article>
+            </section>
+        </section>
+    </main>
+
+    <script src="src/features/physics-codex/app.js" type="module"></script>
+    <script src="ashyq-nav.js"></script>
+</body>
+
+</html>

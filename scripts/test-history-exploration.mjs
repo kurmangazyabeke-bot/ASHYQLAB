@@ -1,0 +1,52 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { createRequire } from 'node:module';
+const require=createRequire(import.meta.url),{chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+const base=process.env.LAB_BASE_URL||'http://localhost:3000',out='test-results/history/exploration';
+fs.mkdirSync(out,{recursive:true});
+const browser=await chromium.launch({headless:true}),context=await browser.newContext({viewport:{width:1440,height:1050}}),page=await context.newPage(),errors=[];
+context.on('page',p=>p.on('pageerror',error=>errors.push(error.message)));
+page.on('pageerror',error=>errors.push(error.message));
+await context.route(/^https?:\/\//,route=>new URL(route.request().url()).origin===new URL(base).origin?route.continue():route.abort());
+const atYear=year=>page.waitForFunction(value=>document.querySelector('#history-map').dataset.year===String(value),year);
+const atCity=name=>page.waitForFunction(value=>document.querySelector('#event-detail h2').textContent===value,name);
+try {
+  await page.goto(base+'/history.html?year=1900');
+  await page.locator('#history-map[data-ready=true]').waitFor();await page.locator('[data-lang=ru]').click();
+  await page.locator('#journey-select').selectOption('cities');
+  await atCity('Акмолинск');assert.equal(await page.locator('[data-journey-action=previous]').isDisabled(),true);
+  await page.locator('[data-journey-action=next]').click();await atYear(1925);await atCity('Кзыл-Орда');
+  assert.equal(await page.locator('[data-journey-year="1925"]').getAttribute('aria-current'),'step');
+  await page.locator('[data-journey-action=previous]').click();await atYear(1900);await atCity('Акмолинск');
+  await page.locator('#next-event').click();await atYear(1925);await atCity('Кзыл-Орда');
+  await page.locator('[data-journey-year="1980"]').click();await atCity('Шевченко');
+  await page.locator('[data-place-year="1991"]').click();await atYear(1991);await atCity('Актау');
+  assert.equal(await page.locator('#journey-select').inputValue(),'free');assert.equal(await page.locator('#journey-guide').isVisible(),false);
+  assert.equal(await page.locator('#map-cities [data-place=aktau]').getAttribute('aria-pressed'),'true');
+  await page.locator('#journey-select').selectOption('cities');await page.locator('[data-journey-year="1961"]').click();await atCity('Целиноград');
+  await page.locator('[data-place-year="1998"]').click();await atCity('Астана');await atYear(1998);
+  assert.equal(await page.locator('[data-place-year="1998"]').getAttribute('aria-current'),'date');
+  await page.locator('#compare').click();await page.locator('#compare-year').fill('1900');await page.locator('#compare-year').press('Tab');
+  await page.locator('#comparison-position').fill('65');
+  await page.locator('#layer-routes').uncheck();
+  await page.waitForFunction(()=>document.querySelector('#map-world').getAttribute('transform').includes('scale(2.8)'));
+  await page.evaluate(()=>{Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async value=>window.__sharedMap=value}});});
+  await page.locator('#share-view').click();const shared=await page.evaluate(()=>window.__sharedMap);
+  assert.ok(shared.includes('place=astana'));assert.ok(shared.includes('split=65'));assert.ok(shared.includes('zoom=2.8'));
+  const restored=await context.newPage();await restored.goto(shared);await restored.locator('#history-map[data-ready=true]').waitFor();
+  assert.equal(await restored.locator('#year-number').inputValue(),'1998');assert.equal(await restored.locator('#compare-year').inputValue(),'1900');
+  assert.equal(await restored.locator('#comparison-position').inputValue(),'65');assert.equal(await restored.locator('#layer-routes').isChecked(),false);
+  assert.equal(await restored.locator('#event-detail h2').textContent(),'Астана');
+  assert.ok((await restored.locator('#map-world').getAttribute('transform')).includes('scale(2.8)'));await restored.close();
+  await page.locator('#compare').click();await page.locator('#journey-select').selectOption('cities');
+  await page.locator('[data-journey-year="2026"]').click();await page.locator('#journey-speed').selectOption('1200');await page.locator('#play-history').click();
+  await atYear(1900);await atYear(1925);await page.locator('#play-history').click();assert.equal(await page.locator('#play-history').getAttribute('aria-pressed'),'false');
+  await page.locator('#journey-select').selectOption('borders');await page.locator('[data-journey-year="1600"]').click();
+  await atYear(1600);assert.equal(await page.locator('[data-explore=territories]').getAttribute('aria-pressed'),'true');assert.equal(await page.locator('#event-detail h2').textContent(),'Казахское ханство');
+  await page.locator('.atlas-shell').screenshot({path:out+'/desktop.png'});
+  for(const lang of ['kk','en','ru']){await page.locator('[data-lang='+lang+']').click();assert.ok((await page.locator('.journey-story h2').textContent()).length);assert.ok((await page.locator('#share-view').getAttribute('aria-label')).length>5);}
+  for(const width of [320,390,768]){await page.setViewportSize({width,height:900});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));if(width===390){await page.screenshot({path:out+'/mobile.png',fullPage:true});const visibleLabels=()=>page.locator('#map-cities text').evaluateAll(labels=>labels.filter(label=>getComputedStyle(label).visibility!=='hidden').length),before=await visibleLabels();for(let i=0;i<3;i++)await page.locator('#zoom-in').click();assert.ok(await visibleLabels()>before,'Zoom reveals labels previously suppressed by collisions');await page.locator('#reset-view').click();}}
+  await page.locator('#theme-toggle').click();await page.locator('.atlas-shell').screenshot({path:out+'/dark.png'});
+  assert.deepEqual(errors,[]);
+  console.log('PASS: guided route stops, city name time travel, selection, full-view sharing/restoration, replay, languages and mobile');
+}catch(error){await page.screenshot({path:out+'/failure.png',fullPage:true});throw error;}finally{await browser.close();}

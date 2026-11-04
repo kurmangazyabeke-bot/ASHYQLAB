@@ -1,0 +1,72 @@
+.journey-guide {
+  padding: 22px 24px 18px;
+  border-bottom: 1px solid var(--atlas-line);
+  background: radial-gradient(ellipse at 0 0, #bc914e16, transparent 70%), var(--atlas-surface);
+}
+.journey-story { display: flex; gap: 17px; align-items: center; }
+.journey-story-number {
+  color: var(--atlas-gold); font-size: 42px; letter-spacing: -.06em;
+  line-height: 1; font-weight: 450; align-self: flex-start; padding-top: 9px;
+}
+.journey-story-copy { flex: 1; min-width: 0; }
+.journey-story-copy > span { color: var(--atlas-gold); font-size: 8px; font-weight: 750; letter-spacing: .08em; }
+.journey-story h2 { margin: 5px 0 7px; font-size: 23px; line-height: 1.2; letter-spacing: -.035em; font-weight: 600; }
+.journey-story p { margin: 0; max-width: 600px; color: var(--atlas-muted); font-size: 11px; line-height: 1.8; }
+.journey-step-controls { display: flex; gap: 6px; align-self: flex-start; }
+.journey-step-controls button {
+  width: 37px; height: 37px; border: 1px solid var(--atlas-line); border-radius: 50%;
+  color: var(--atlas-ink); background: var(--atlas-surface); font-size: 16px;
+}
+.journey-step-controls button:hover:enabled { border-color: var(--atlas-gold); background: var(--atlas-soft); }
+.journey-stops { display: flex; position: relative; gap: 0; overflow-x: auto; scrollbar-width: thin; margin: 19px 0 0 54px; padding-bottom: 4px; }
+.journey-stops button {
+  position: relative; flex: 1; min-width: 57px; padding: 7px 6px 0 0;
+  border: 0; background: transparent; text-align: left; color: var(--atlas-muted);
+}
+.journey-stops button::before { content: ''; position: absolute; height: 1px; background: var(--atlas-line); inset: 17px 0 auto; }
+.journey-stops button:last-child::before { right: 25px; }
+.journey-stops i {
+  position: relative; z-index: 1; width: 21px; height: 21px; display: grid; place-items: center;
+  font-size: 9px; font-style: normal; border: 1px solid var(--atlas-line); border-radius: 50%;
+  background: var(--atlas-surface); color: var(--atlas-muted);
+}
+.journey-stops span { display: block; margin-top: 7px; font-size: 9px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.journey-stops [aria-current=step] i { background: #253e52; color: #f6d9a0; border-color: #253e52; box-shadow: 0 0 0 4px #b58b4818; }
+.journey-stops [aria-current=step] span { color: var(--atlas-ink); font-weight: 700; }
+.name-timeline-hint { font-size: 10px; line-height: 1.7; color: var(--atlas-muted); margin-bottom: 8px; }
+.place-name-timeline > button {
+  display: flex; align-items: center; gap: 12px; position: relative; min-height: 43px;
+  border: 0; border-bottom: 1px solid var(--atlas-line); padding: 10px 8px; width: 100%;
+  text-align: left; color: inherit; background: transparent; border-radius: 5px;
+}
+.place-name-timeline > button::before { content: ''; position: absolute; left: -18px; width: 5px; height: 5px; border-radius: 50%; background: #bb985b; }
+.place-name-timeline button > strong { flex: 1; }
+.place-name-timeline button > span { color: var(--atlas-gold); font-size: 12px; }
+.place-name-timeline button:hover { background: var(--atlas-soft); }
+.place-name-timeline [aria-current=date] { background: #b58b4810; box-shadow: inset 2px 0 var(--atlas-gold); }
+.place-name-timeline .future-name { opacity: .6; }
+.historical-place.is-selected { fill: #ffe1a2; }
+.historical-place.is-selected text { fill: #fff1ce !important; font-weight: 700 !important; }
+.historical-place .suppressed-label { visibility: hidden; }
+.historical-place.is-selected .suppressed-label { visibility: visible; }
+.historical-place.is-selected .place-hit { fill: #ffe1a21a; stroke: #efd390; stroke-width: 1; vector-effect: non-scaling-stroke; }
+.polity-shape.is-selected { stroke: #f3d498; stroke-opacity: 1; stroke-width: 2; }
+.event-row.is-selected { background: var(--atlas-soft); box-shadow: inset 2px 0 var(--atlas-gold); padding-inline: 10px; border-radius: 6px; }
+#share-view { color: var(--atlas-gold); }
+@media (max-width: 760px) {
+  .marker-label, .marker-label-bg { display: none; }
+  .journey-guide { padding: 18px 14px 14px; }
+  .journey-story { gap: 11px; flex-wrap: wrap; }
+  .journey-story-number { font-size: 34px; }
+  .journey-story h2 { font-size: 20px; }
+  .journey-story-copy > span { font-size: 7px; line-height: 1.8; display: block; }
+  .journey-story p { font-size: 10px; }
+  .journey-step-controls { margin-left: auto; }
+  .journey-step-controls button { width: 42px; height: 42px; }
+  .journey-stops { margin-left: 0; margin-top: 14px; }
+  .journey-stops button { min-width: 62px; min-height: 56px; }
+}
+@media (max-width: 500px) {
+  .journey-story-copy { flex-basis: calc(100% - 50px); }
+  .journey-step-controls { margin-top: 1px; }
+}

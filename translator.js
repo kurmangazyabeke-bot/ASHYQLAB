@@ -128,6 +128,13 @@
         }
     }
 
+    // Capture the page's translator before installing this wrapper. Capturing it
+    // afterwards makes __localSetLang point back to this function and recurse.
+    const localSetLang = typeof window.__localSetLang === 'function'
+        ? window.__localSetLang
+        : typeof window.setLang === 'function' ? window.setLang : null;
+    window.__localSetLang = localSetLang;
+
     // 4. Global Language Setter
     window.setLang = function (lang) {
         const currentLang = lang || 'kk';
@@ -143,9 +150,7 @@
         setGoogleTranslateCookie(currentLang);
 
         // If local i18n handler exists (from lobby.js or page custom script), run it
-        if (window.__localSetLang && typeof window.__localSetLang === 'function') {
-            window.__localSetLang(currentLang);
-        }
+        if (localSetLang) localSetLang(currentLang);
 
         // Trigger Google Translate engine
         triggerGoogleTranslate(currentLang);
@@ -195,8 +200,4 @@
         });
     });
 
-    // Capture existing local setLang if already defined
-    if (typeof window.setLang === 'function' && window.setLang !== window.__localSetLang) {
-        window.__localSetLang = window.setLang;
-    }
 })();

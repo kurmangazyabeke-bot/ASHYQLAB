@@ -4,10 +4,9 @@
    Strict Kazakhstan Ministry of Education (ГОСО РК) Standard
    ===================================================== */
 
-const USER_POLLINATIONS_KEY = 'sk-YDchG_DZqjknVNsuyJwSaA';
-const FALLBACK_GEMINI_KEY = atob('QVEuQWI4Uk42SnZ1V19xZ0FmSlpBaURwbE1EbEdxR0tvYlRiZ3hMc2l3aWI0c1BNZXJHQnc=');
-const API_KEY = localStorage.getItem('vsh-api-key') || USER_POLLINATIONS_KEY;
-
+const USER_POLLINATIONS_KEY = 'server-managed';
+const FALLBACK_GEMINI_KEY = 'server-managed';
+const API_KEY = 'server-managed';
 // Document Categories & Types Database
 const DOC_TYPES_DB = {
     plans: [
@@ -552,7 +551,10 @@ function findCurriculumMatch(selectedSubject, selectedGrade, query) {
 
     return bestMatch;
 }
-document.addEventListener('DOMContentLoaded', function () {
+document.addEventListener('DOMContentLoaded', async function () {
+    await window.AshyqAuth.ready;
+    const cloudId = new URLSearchParams(location.search).get('cloud');
+    if (cloudId && window.AshyqAuth.isLoggedIn()) { try { const work = await window.AshyqAuth.getDocument(cloudId); const paper = document.getElementById('a4DocumentPaper'); paper.innerHTML = work.html || ''; paper.dataset.cloudId = work.id; paper.dataset.cloudMeta = JSON.stringify(work); } catch (error) { window.AshyqAuth.showToast(error.message, 'error'); } }
     // DOM Elements - Left Sidebar
     const categoryTabs     = document.querySelectorAll('.cat-tab');
     const selectDocType    = document.getElementById('select-doc-type');
@@ -941,6 +943,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     // ── Generate Button Click ──
     btnGenerate.addEventListener('click', async function() {
+        if (!await window.AshyqAuth.requireAuth()) return;
         const topic = inputTopic.value.trim();
         if (!topic) {
             showToast('Сабақтың тақырыбын немесе оқу мақсатын енгізіңіз', 'error');
@@ -1021,6 +1024,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     isKazakh
                 );
                 renderExternalGamesWidget(generatedGames, { lang, topic, resolvedTopic });
+                await Promise.all(generatedGames.map(game => window.AshyqAuth.saveGame(window._ashyqCurrentQmjGames[game.id])));
             } catch(ge) {
                 console.warn('External games widget update error:', ge);
             }
@@ -1049,9 +1053,10 @@ document.addEventListener('DOMContentLoaded', function () {
             showToast('Ресми педагогикалық құжат сәтті қалыптастырылды!', 'success');
 
             // Save to Local History
-            saveDocumentToHistory({
+            await saveDocumentToHistory({
                 id: 'doc_' + Date.now(),
                 title: docTypeName,
+                docType: docTypeId,
                 subject,
                 grade,
                 topic,
@@ -1158,17 +1163,20 @@ ${currentHtml}
             autosaveText.textContent = 'Сақталуда...';
         }
         clearTimeout(autoSaveTimeout);
-        autoSaveTimeout = setTimeout(() => {
+        autoSaveTimeout = setTimeout(async () => {
+            const restoredMeta=JSON.parse(a4DocumentPaper.dataset.cloudMeta||'{}');
             const currentDoc = {
-                id: 'active_draft',
-                title: selectDocType.options[selectDocType.selectedIndex]?.text || 'Құжат',
+                id: a4DocumentPaper.dataset.cloudId || crypto.randomUUID(),
+                title: restoredMeta.title || selectDocType.options[selectDocType.selectedIndex]?.text || 'Құжат',
+                docType: restoredMeta.docType || selectDocType.value,
                 subject: selectSubject.value,
                 grade: selectGrade.value,
                 topic: inputTopic.value,
                 html: a4DocumentPaper.innerHTML,
                 timestamp: new Date().toLocaleString()
             };
-            localStorage.setItem('ashyq_current_draft', JSON.stringify(currentDoc));
+            localStorage.setItem('ashyq_current_draft:' + (window.AshyqAuth?.currentUser?.id || 'guest'), JSON.stringify(currentDoc));
+            if (window.AshyqAuth.isLoggedIn()) { const saved = await window.AshyqAuth.saveDocument(currentDoc); if (!saved) { if (autosaveText) autosaveText.textContent='Не сохранено в аккаунте'; return; } a4DocumentPaper.dataset.cloudId=saved.id; }
             if (autosaveBadge) {
                 autosaveBadge.classList.remove('saving');
                 autosaveText.textContent = 'Автосақталды';
@@ -1188,18 +1196,20 @@ ${currentHtml}
     if (btnCloseHistoryF) btnCloseHistoryF.addEventListener('click', () => historyModal.classList.remove('active'));
 
     function getSavedHistory() {
-        return JSON.parse(localStorage.getItem('ashyq_doc_history') || '[]');
+        return JSON.parse(localStorage.getItem(('ashyq_doc_history:' + (window.AshyqAuth?.currentUser?.id || 'guest'))) || '[]');
     }
 
-    function saveDocumentToHistory(doc) {
+    async function saveDocumentToHistory(doc) {
         const history = getSavedHistory();
         history.unshift(doc);
         if (history.length > 20) history.pop(); // Keep last 20
-        localStorage.setItem('ashyq_doc_history', JSON.stringify(history));
+        localStorage.setItem(('ashyq_doc_history:' + (window.AshyqAuth?.currentUser?.id || 'guest')), JSON.stringify(history));
 
         // Sync to cloud account if logged in
         if (window.AshyqAuth && typeof window.AshyqAuth.saveDocument === 'function') {
-            window.AshyqAuth.saveDocument(doc);
+            const saved = await window.AshyqAuth.saveDocument(doc);
+            a4DocumentPaper.dataset.cloudId = doc.id; a4DocumentPaper.dataset.cloudMeta=JSON.stringify(doc);
+            if (!saved) throw new Error('Материал создан, но не сохранился в аккаунте. Повторите сохранение.');
         }
     }
 
@@ -1230,7 +1240,7 @@ ${currentHtml}
             `;
 
             row.querySelector('[data-idx]').addEventListener('click', () => {
-                a4DocumentPaper.innerHTML = item.html;
+                a4DocumentPaper.innerHTML = item.html; a4DocumentPaper.dataset.cloudId=item.id; a4DocumentPaper.dataset.cloudMeta=JSON.stringify(item);
                 try {
                     const histGames = createQMJGames(item.topic || 'Сабақ тақырыбы', item.subject || 'Физика', item.grade || '8-сынып', '', '', [], null, selectLanguage.value === 'Қазақша');
                     renderExternalGamesWidget(histGames, { lang: selectLanguage.value, topic: item.topic, resolvedTopic: item.topic });
@@ -1243,7 +1253,7 @@ ${currentHtml}
             row.querySelector('[data-del-idx]').addEventListener('click', () => {
                 const hist = getSavedHistory();
                 hist.splice(index, 1);
-                localStorage.setItem('ashyq_doc_history', JSON.stringify(hist));
+                localStorage.setItem(('ashyq_doc_history:' + (window.AshyqAuth?.currentUser?.id || 'guest')), JSON.stringify(hist));
                 renderHistoryList();
                 showToast('Құжат тарихтан өшірілді', 'info');
             });
@@ -1255,7 +1265,7 @@ ${currentHtml}
     if (btnClearAllHistory) {
         btnClearAllHistory.addEventListener('click', () => {
             if (confirm('Барлық сақталған құжаттар тарихын өшіргіңіз келе ме?')) {
-                localStorage.removeItem('ashyq_doc_history');
+                localStorage.removeItem(('ashyq_doc_history:' + (window.AshyqAuth?.currentUser?.id || 'guest')));
                 renderHistoryList();
                 showToast('Тарих тазартылды', 'info');
             }
@@ -1389,7 +1399,7 @@ ${resolvedLessonObj ? `САБАҚ МАҚСАТТАРЫ (ДИФФЕРЕНЦИАЦ
 
     // TIER 2: Google Gemini with responseMimeType: 'application/json'
     if (!parsedData) {
-        const activeGeminiKey = (API_KEY && (API_KEY.startsWith('AQ.') || API_KEY.startsWith('AIzaSy'))) ? API_KEY : FALLBACK_GEMINI_KEY;
+        const activeGeminiKey = (API_KEY && (API_KEY.startsWith('AQ.') || Boolean(window.AshyqCloud))) ? API_KEY : FALLBACK_GEMINI_KEY;
         const geminiModels = ['gemini-2.5-flash', 'gemini-1.5-flash-latest', 'gemini-1.5-flash'];
 
         for (let model of geminiModels) {
@@ -1454,7 +1464,7 @@ async function fetchFastAIText(prompt) {
         console.warn('Pollinations chat failed, fallback to Gemini...', e);
     }
 
-    const activeGeminiKey = (API_KEY && (API_KEY.startsWith('AQ.') || API_KEY.startsWith('AIzaSy'))) ? API_KEY : FALLBACK_GEMINI_KEY;
+    const activeGeminiKey = (API_KEY && (API_KEY.startsWith('AQ.') || Boolean(window.AshyqCloud))) ? API_KEY : FALLBACK_GEMINI_KEY;
     const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${activeGeminiKey}`;
     const res = await fetch(url, {
         method: 'POST',
@@ -1790,7 +1800,7 @@ function decodeGamePayload(encodedStr) {
     }
 }
 
-window.openQmjGame = function(gameId, template, payloadStr) {
+window.openQmjGame = async function(gameId, template, payloadStr) {
     try {
         let gameObj = null;
         if (window._ashyqCurrentQmjGames && window._ashyqCurrentQmjGames[gameId]) {
@@ -1801,7 +1811,8 @@ window.openQmjGame = function(gameId, template, payloadStr) {
         if (gameObj) {
             localStorage.setItem('ashyq_game_' + gameId, JSON.stringify(gameObj));
             if (window.AshyqAuth && typeof window.AshyqAuth.saveGame === 'function') {
-                window.AshyqAuth.saveGame(gameObj);
+                const saved = await window.AshyqAuth.saveGame(gameObj);
+                if (!saved) return;
             }
         }
     } catch(e) {
@@ -1811,7 +1822,7 @@ window.openQmjGame = function(gameId, template, payloadStr) {
     window.open(studioUrl, '_blank');
 };
 
-window.copyQmjGameLink = function(gameId, template, payloadStr) {
+window.copyQmjGameLink = async function(gameId, template, payloadStr) {
     try {
         let gameObj = null;
         if (window._ashyqCurrentQmjGames && window._ashyqCurrentQmjGames[gameId]) {
@@ -1827,6 +1838,7 @@ window.copyQmjGameLink = function(gameId, template, payloadStr) {
         }
     } catch(e) {}
 
+    if (window.AshyqAuth?.isLoggedIn()) { await window.AshyqAuth.copyGameLink(gameId); return; }
     const fullUrl = `${window.location.origin}/studio.html?template=${template}&gameId=${gameId}&payload=${payloadStr}&auto=1`;
     if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(fullUrl).then(() => {
