@@ -2,6 +2,37 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "framework": null,
-  "functions": { "api/*.js": { "maxDuration": 60 } },
-  "headers": [{ "source": "/(.*)", "headers": [{"key":"X-Content-Type-Options","value":"nosniff"},{"key":"Referrer-Policy","value":"strict-origin-when-cross-origin"}] }]
+  "functions": {
+    "api/slides.js": {
+      "maxDuration": 300
+    },
+    "api/section.js": {
+      "maxDuration": 30,
+      "includeFiles": "*.html"
+    },
+    "api/*.js": {
+      "maxDuration": 60
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/:page(presentation|docs|studio|subjects|laboratories|photo-credits|biology|biology7|biology8|anatomy|genetics|molecules|periodic|ph_scale|photosynthesis|reactions|gravity|pendulum|optics|waves|physics-codex|bio7_lab1|bio7_lab2|bio7_lab3|bio7_lab4|bio7_lab5|bio7_lab6|bio8_lab1|bio8_lab2|bio8_lab3|bio8_lab4|bio8_lab5|bio8_lab6|bio8_lab7|bio8_lab8|bio8_lab9|bio8_lab10|history|algo|binary|calculator|converter|crypto|fractals|graphing|logic|pythagoras|spiro|stopwatch|transform).html",
+      "destination": "/api/section?page=:page"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        }
+      ]
+    }
+  ]
 }

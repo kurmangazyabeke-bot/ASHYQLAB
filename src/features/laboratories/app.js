@@ -27,16 +27,14 @@ const STORAGE = 'ashyq-laboratories-v1';
 const storageKey=()=>window.AshyqAuth?.currentUser?.id?STORAGE+':'+window.AshyqAuth.currentUser.id:STORAGE;
 let cloudOwner=null;
 const languages = ['kk','ru','en'];
-let lang='kk',theme='light',book={},storageAvailable=true,storageWarned=false,favorites=new Set(),disposeCatalog=null;
+let lang='kk',book={},storageAvailable=true,storageWarned=false,favorites=new Set(),disposeCatalog=null;
 try {
   lang=localStorage.getItem('vsh-lang')||'kk';
-  theme=localStorage.getItem('vsh-theme')||'light';
   try{const ids=JSON.parse(localStorage.getItem('ashyq-favorite-labs')||'[]');if(Array.isArray(ids))favorites=new Set(ids.filter(id=>labs.some(lab=>lab.id===id)));}catch{}
   let saved={};try{saved=JSON.parse(localStorage.getItem(storageKey())||'{}');}catch{}
   if(saved&&typeof saved==='object'&&!Array.isArray(saved))book=saved;
 } catch {storageAvailable=false;}
 if(!languages.includes(lang))lang='kk';
-if(!['light','dark'].includes(theme))theme='light';
 let route={},activeLab=null,state=null,running=false,lastFrame=0,frame=0,noticeTimer,saveTimer;
 let activeViewer=null;
 const viewerStates=new Map();
@@ -100,15 +98,12 @@ function loadState(lab){
 function conditionKey(lab,sample,provenance=true){return JSON.stringify([sample.parameters,dynamicModels.has(lab.model)?sample.time:0,provenance?[sample.source||'legacy',sample.protocol||'']:'']);}
 
 function applyHeader(){
-  document.documentElement.lang=lang;document.documentElement.dataset.theme=theme;
-  updatePlatformHeader(lang,theme);
-  $('#theme-toggle').innerHTML=icon(theme==='light'?'moon':'sun');
+  document.documentElement.lang=lang;
+  updatePlatformHeader(lang);
 
-  $('#theme-toggle').setAttribute('aria-label',lang==='kk'?'Тақырыпты ауыстыру':lang==='ru'?'Сменить тему':'Switch theme');
   document.querySelectorAll('[data-lang]').forEach(button=>{button.classList.toggle('active',button.dataset.lang===lang);button.setAttribute('aria-pressed',String(button.dataset.lang===lang));});
 }
 document.querySelectorAll('[data-lang]').forEach(button=>button.addEventListener('click',()=>{lang=button.dataset.lang;safeSet('vsh-lang',lang);applyHeader();render();}));
-$('#theme-toggle').addEventListener('click',()=>{theme=theme==='dark'?'light':'dark';safeSet('vsh-theme',theme);applyHeader();if(activeLab?.model!=='language'&&state)refreshPlot();});
 
 function readRoute(){
   const params=new URLSearchParams(location.search);const subject=params.get('subject')||'',grade=params.get('grade')||'',id=params.get('lab')||'';
@@ -304,7 +299,7 @@ function draw(){
   // Accessible equivalent of changing visual readouts, available without live announcements every frame.
   $('#scene').setAttribute('aria-label',`${titleFor(activeLab)}. ${models[activeLab.model].outputs.map((output,i)=>`${text(output.label,lang)}: ${Number.isFinite(visible[i])?format(visible[i]):'—'} ${output.unit}`).join('; ')}`);
 }
-function refreshPlot(){if($('#plot')&&activeLab?.model!=='language'){const output=models[activeLab.model].outputs[state.yIndex];$('#plot-y-label').textContent=`${text(output.label,lang)}${output.unit?' ('+output.unit+')':''}`;drawPlot($('#plot'),activeLab,state.samples,state.xKey,lang,theme==='light',state.yIndex);}}
+function refreshPlot(){if($('#plot')&&activeLab?.model!=='language'){const output=models[activeLab.model].outputs[state.yIndex];$('#plot-y-label').textContent=`${text(output.label,lang)}${output.unit?' ('+output.unit+')':''}`;drawPlot($('#plot'),activeLab,state.samples,state.xKey,lang,true,state.yIndex);}}
 function record(){
   if(!state.started){notify(t('runFirst'));return;}
   const sample=measurement(activeLab,state.parameters,state.time);

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="kk" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>AshyqLab · Жеке кабинет</title>
+  <link rel="icon" href="assets/favicon-book-32.png">
+  <link rel="stylesheet" href="src/styles/platform-tokens.css">
+  <link rel="stylesheet" href="src/styles/cloud-account.css?v=3">
+  <link rel="stylesheet" href="src/styles/account.css?v=1">
+  <script src="src/features/auth/auth.js?v=3" defer></script>
+  <script src="src/features/auth/account.js?v=1" type="module"></script>
+</head>
+<body data-account-page>
+  <a class="account-skip" href="#account-main">Мазмұнға өту</a>
+  <header class="account-header">
+    <a href="index.html" class="account-brand" aria-label="AshyqLab">
+      <img src="assets/logo-book.png" alt=""><span>Ashyq<b>Lab</b></span>
+    </a>
+    <nav class="account-platform-nav" aria-label="AshyqLab">
+      <a href="index.html" data-label="home">Басты</a>
+      <a href="subjects.html" data-label="subjects">Пәндер</a>
+      <a href="laboratories.html" data-label="labs">Зертханалар</a>
+    </nav>
+    <div class="account-header-actions">
+      <select id="account-language" aria-label="Language">
+        <option value="kk">ҚАЗ</option>
+        <option value="ru">RU</option>
+        <option value="en">EN</option>
+      </select>
+      <div id="ashyqAuthNavSlot"></div>
+    </div>
+  </header>
+  <main class="account-main" id="account-main" tabindex="-1">
+    <section class="account-state" aria-busy="true">
+      <span class="account-spinner" aria-hidden="true"></span>
+      <p data-label="loading">Кабинет жүктелуде…</p>
+    </section>
+  </main>
+</body>
+</html>

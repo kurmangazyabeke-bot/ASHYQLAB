@@ -46,7 +46,7 @@ try {
   await page.locator('.atlas-shell').screenshot({path:out+'/desktop.png'});
   for(const lang of ['kk','en','ru']){await page.locator('[data-lang='+lang+']').click();assert.ok((await page.locator('.journey-story h2').textContent()).length);assert.ok((await page.locator('#share-view').getAttribute('aria-label')).length>5);}
   for(const width of [320,390,768]){await page.setViewportSize({width,height:900});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));if(width===390){await page.screenshot({path:out+'/mobile.png',fullPage:true});const visibleLabels=()=>page.locator('#map-cities text').evaluateAll(labels=>labels.filter(label=>getComputedStyle(label).visibility!=='hidden').length),before=await visibleLabels();for(let i=0;i<3;i++)await page.locator('#zoom-in').click();assert.ok(await visibleLabels()>before,'Zoom reveals labels previously suppressed by collisions');await page.locator('#reset-view').click();}}
-  await page.locator('#theme-toggle').click();await page.locator('.atlas-shell').screenshot({path:out+'/dark.png'});
+  assert.equal(await page.locator('#theme-toggle').count(),0);await page.locator('.atlas-shell').screenshot({path:out+'/light.png'});
   assert.deepEqual(errors,[]);
   console.log('PASS: guided route stops, city name time travel, selection, full-view sharing/restoration, replay, languages and mobile');
 }catch(error){await page.screenshot({path:out+'/failure.png',fullPage:true});throw error;}finally{await browser.close();}

@@ -8,10 +8,9 @@ import { profiles } from './profiles.js';
 
 mountPlatformHeader('subjects');
 let disposeMicroscope=()=>{};
-let lang='kk',theme='light';
-try{lang=localStorage.getItem('vsh-lang')||'kk';theme=localStorage.getItem('vsh-theme')||'light';}catch{}
-if(!['kk','ru','en'].includes(lang))lang='kk';if(!['light','dark'].includes(theme))theme='light';
-const e=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let lang='kk';
+try{lang=localStorage.getItem('vsh-lang')||'kk';}catch{}
+if(!['kk','ru','en'].includes(lang))lang='kk';const e=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const copy={
   subjects:tr('Пәндер','Предметы','Subjects'),catalog:tr('Зертханалар','Лаборатории','Laboratories'),
   eyebrow:tr('БІЛІМ. ТӘЖІРИБЕ. ЖАҢАЛЫҚ.','ЗНАНИЯ. ОПЫТ. ОТКРЫТИЯ.','KNOWLEDGE. EXPERIMENTS. DISCOVERIES.'),
@@ -32,11 +31,9 @@ const t=key=>text(copy[key],lang);
 function store(key,value){try{localStorage.setItem(key,value);}catch{}}
 function render(){
   const viewer=document.querySelector('#main [data-microscope]');
-  document.documentElement.lang=lang;document.documentElement.dataset.theme=theme;
-  document.querySelector('#theme-toggle').innerHTML=icon(theme==='light'?'moon':'sun');
-  document.querySelector('#theme-toggle').setAttribute('aria-label',lang==='ru'?'Сменить тему':lang==='kk'?'Тақырыпты ауыстыру':'Switch theme');
+  document.documentElement.lang=lang;
   document.title=`${t('subjects')} — AshyqLab`;
-  updatePlatformHeader(lang,theme);
+  updatePlatformHeader(lang);
   document.querySelectorAll('[data-lang]').forEach(b=>{b.classList.toggle('active',b.dataset.lang===lang);b.setAttribute('aria-pressed',String(b.dataset.lang===lang));});
   const markup=`<section class="subjects-hero hero"><div class="hero-copy"><span class="eyebrow subject-kicker"><i></i>${t('eyebrow')}</span><h1>${t('title')}</h1><p>${t('intro')}</p><div class="hero-actions"><a class="button primary" href="laboratories.html">${t('browse')} <span>↗</span></a><a class="text-link" href="#subject-portal">${t('subjects')} ↓</a></div><div class="subjects-stats stats"><div class="stat"><b>${labs.length}</b><span>${t('labs')}</span></div><div class="stat"><b>${Object.keys(subjects).length}</b><span>${t('subjectCount')}</span></div><div class="stat"><b>1–11</b><span>${t('grades')}</span></div></div></div><div class="hero-orb">${microscopeMarkup(lang)}<a class="featured-lab" href="laboratories.html?subject=physics&grade=7&lab=physics-7-2"><span class="featured-lab-icon">↔</span><span><small>${t('featured')} · 7 ${t('grade')}</small><strong>${t('featuredTitle')}</strong></span><b>↗</b></a></div></section>
   <section id="subject-portal" class="subject-portal"><div class="section-line"><div><span class="eyebrow">01 — ${t('subjects')}</span><h2>${t('choose')}</h2><p>${t('chooseSub')}</p></div><span class="section-index">${Object.keys(subjects).length}</span></div><div class="dashboard-grid subject-row">${Object.entries(subjects).map(([id,subject],index)=>{const p=profiles[id],href=subject.external||`laboratories.html?subject=${id}`,count=labs.filter(l=>l.subject===id).length;return `<article class="subject-tile subject-card" style="--subject:${p.color};--theme-color:${p.color}" data-subject="${id}"><div class="subject-tile-visual"><span class="subject-tile-number">0${index+1} / ${p.tag}</span>${subjectPhoto(id,lang,'subject-cover-photo',index<3)}<span class="subject-total">${subject.external?text(tr('Интерактивті атлас','Интерактивный атлас','Interactive atlas'),lang):count+' '+t('labs')}</span></div><div class="subject-tile-body"><div class="subject-card-header"><a href="${href}"><h3>${e(text(subject.name,lang))}</h3></a><span class="subject-symbol">${subject.icon}</span></div><p>${e(text(p.description,lang))}</p><div class="subject-kicker grade-label">${subject.external?'3500+ YEARS':t('selectClass')}</div><div class="subject-grade-links class-list">${subject.grades.map(g=>`<a class="class-btn" href="laboratories.html?subject=${id}&amp;grade=${g}" aria-label="${e(text(subject.name,lang))}, ${g} ${t('grade')}"><span>${g}</span><small class="class-lab-count">${labs.filter(l=>l.subject===id&&l.grade===g).length}</small></a>`).join('')}</div><a class="subject-explore" href="${href}">${t('explore')} <span>↗</span></a></div></article>`;}).join('')}</div></section>
@@ -53,5 +50,4 @@ function render(){
 }
 window.addEventListener('pagehide',event=>{if(!event.persisted)disposeMicroscope();});
 document.querySelectorAll('[data-lang]').forEach(b=>b.addEventListener('click',()=>{lang=b.dataset.lang;store('vsh-lang',lang);render();}));
-document.querySelector('#theme-toggle').addEventListener('click',()=>{theme=theme==='light'?'dark':'light';store('vsh-theme',theme);document.documentElement.dataset.theme=theme;updatePlatformHeader(lang,theme);});
 render();

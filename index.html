@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="kk">
+<html lang="kk" data-theme="light">
 
 <head>
     <meta charset="UTF-8">
@@ -13,7 +13,7 @@
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet" href="src/styles/auth.css?v=2.2">
+    <link rel="stylesheet" href="src/styles/cloud-account.css?v=3">
     <link rel="stylesheet" href="src/styles/home-platform.css">
     <style>
         /* AI Assistant Widget styles adapted for index.html */
@@ -341,10 +341,6 @@
                 <i class="fa-brands fa-instagram"></i>
             </a>
 
-            <!-- Theme Switcher -->
-            <button id="themeToggleBtn" class="nav-icon-btn" onclick="toggleTheme()" title="Тақырыпты ауыстыру">
-                <i class="fa-solid fa-moon" id="themeIcon"></i>
-            </button>
 
             <!-- Modern Segmented Language Switcher -->
             <div class="lang-segmented-control">
@@ -443,15 +439,6 @@
                 <span class="showcase-arrow"><i class="fa-solid fa-arrow-right"></i></span>
             </a>
 
-            <div class="showcase-card showcase-assistant" onclick="toggleAI()">
-                <div class="showcase-badge"><i class="fa-solid fa-robot"></i> AshyqLab AI</div>
-                <div class="showcase-icon">🤖</div>
-                <div class="showcase-content">
-                    <h3 data-i18n="showcaseAssistantTitle">Нейро-Көмекші</h3>
-                    <p data-i18n="showcaseAssistantDesc">Ақылды виртуалды көмекші кез келген оқу сұрағына 24/7 жауап береді</p>
-                </div>
-                <span class="showcase-arrow"><i class="fa-solid fa-comment-dots"></i></span>
-            </div>
         </div>
 
         <!-- ══════════════════════════════════════ -->
@@ -1147,14 +1134,6 @@
                     <button class="lang-segment" data-lang="en" onclick="setLang('en')">EN</button>
                 </div>
             </div>
-            <!-- Theme Toggle -->
-            <div class="drawer-footer-row">
-                <span class="drawer-footer-label" data-i18n="themeLabel">Тақырып:</span>
-                <button type="button" class="drawer-theme-btn" onclick="toggleTheme()">
-                    <i class="fa-solid fa-moon" id="drawerThemeIcon"></i>
-                    <span id="drawerThemeText">Жарық</span>
-                </button>
-            </div>
         </div>
     </aside>
 
@@ -1183,7 +1162,7 @@
     </nav>
 
     <!-- Cloud Authentication & Database Engine -->
-    <script src="src/features/auth/auth.js?v=2.2"></script>
+    <script src="src/features/auth/auth.js?v=3"></script>
 </body>
 
 </html>

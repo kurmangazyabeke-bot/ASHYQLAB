@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ru" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>AshyqLab · Администрирование</title>
+  <link rel="icon" href="assets/favicon-book-32.png">
+  <link rel="stylesheet" href="src/styles/platform-tokens.css">
+  <link rel="stylesheet" href="src/styles/cloud-account.css?v=3">
+  <link rel="stylesheet" href="src/styles/account.css?v=1">
+  <link rel="stylesheet" href="src/styles/admin.css">
+  <script src="src/features/auth/auth.js?v=4" defer></script>
+  <script src="src/features/auth/admin.js" type="module"></script>
+</head>
+<body data-account-page data-admin-page>
+  <header class="account-header">
+    <a href="index.html" class="account-brand" aria-label="AshyqLab">
+      <img src="assets/logo-book.png" alt=""><span>Ashyq<b>Lab</b></span>
+    </a>
+    <nav class="account-platform-nav" aria-label="Разделы платформы">
+      <a href="laboratories.html">Лаборатории</a>
+      <a href="docs.html">Документы</a>
+      <a href="presentation.html">Слайды</a>
+      <a href="studio.html">Игры</a>
+    </nav>
+    <div class="account-header-actions"><div id="ashyqAuthNavSlot"></div></div>
+  </header>
+  <main class="account-main" id="admin-main">
+    <section class="account-content" id="admin-access" aria-live="polite">
+      <p>Проверяем доступ…</p>
+    </section>
+    <div id="admin-dashboard" hidden>
+      <section class="account-hero admin-hero">
+        <div>
+          <p class="account-kicker">AshyqLab · AYALI</p>
+          <h1>Управление платформой</h1>
+          <p class="account-hero-email">Пользователи, материалы и результаты лабораторий</p>
+        </div>
+        <button class="account-hero-link" type="button" id="admin-sign-out">Выйти</button>
+      </section>
+      <dl class="admin-totals" id="admin-totals" aria-label="Показатели платформы"></dl>
+      <nav class="admin-tabs" aria-label="Управление">
+        <a class="account-secondary" href="admin.html" data-admin-section="users">Пользователи</a>
+        <a class="account-secondary" href="admin.html?section=analytics" data-admin-section="analytics">Аналитика</a>
+        <a class="account-secondary" href="admin.html?section=audit" data-admin-section="audit">Журнал действий</a>
+        <a class="account-secondary" href="admin.html?section=maintenance" data-admin-section="maintenance">Режим обслуживания</a>
+      </nav>
+      <section class="account-content" id="admin-list">
+        <div class="account-section-heading"><div><h2>Пользователи</h2></div></div>
+        <form id="admin-search" class="admin-search">
+          <label for="admin-query">Имя или электронная почта</label>
+          <div><input type="search" id="admin-query" name="search" maxlength="150"><button class="cloud-primary">Найти</button></div>
+        </form>
+        <div id="admin-list-results" aria-live="polite"></div>
+      </section>
+      <section class="account-content" id="admin-detail" hidden></section>
+      <section class="account-content" id="admin-report" hidden></section>
+    </div>
+  </main>
+  <dialog class="account-confirm admin-preview" id="admin-preview" aria-labelledby="admin-preview-title">
+    <div class="admin-preview-heading">
+      <h2 id="admin-preview-title">Просмотр</h2>
+      <form method="dialog"><button class="account-secondary">Закрыть</button></form>
+    </div>
+    <div id="admin-preview-body"></div>
+  </dialog>
+</body>
+</html>

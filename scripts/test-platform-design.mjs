@@ -38,7 +38,7 @@ try{
   for(const lang of ['ru','en','kk']){await page.locator(`[data-lang=${lang}]`).click();await page.locator('[data-microscope][data-ready=true]').waitFor();assert.equal(await page.locator('.class-btn').count(),38);assert.equal(await page.locator('.subject-cover-photo').count(),7);}
   assert.equal(await canvas.getAttribute('data-rotation'),angle,'Language switches preserve the chosen 3D view');
   assert.equal(await canvas.getAttribute('data-detached'),'false','Translation must never detach the active WebGL canvas');
-  await page.locator('#theme-toggle').click();assert.equal(await page.locator('[data-microscope][data-ready=true]').count(),1,'Theme switches preserve the live viewer');
+  assert.equal(await page.locator('#theme-toggle').count(),0);
   for(const width of [320,390,768,1024,1440]){
     await page.setViewportSize({width,height:900});
     for(const url of ['subjects.html','laboratories.html?subject=physics&grade=8','history.html','photo-credits.html']){

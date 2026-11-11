@@ -1852,10 +1852,6 @@ input[type=checkbox] {
     --card-accent: #2563eb;
     --card-glow: rgba(37, 99, 235, 0.15);
 }
-.showcase-assistant {
-    --card-accent: #be123c;
-    --card-glow: rgba(190, 18, 60, 0.15);
-}
 
 .showcase-badge {
     position: absolute;

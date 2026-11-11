@@ -1,0 +1,23 @@
+:root { color-scheme: light; }
+.maintenance-page {
+  min-height: 100dvh; margin: 0; padding: 24px; box-sizing: border-box;
+  display: grid; place-items: center; color: #17182c; font: 16px/1.6 system-ui, sans-serif;
+  background: radial-gradient(ellipse at 76% 12%, #fae7ed, transparent 55%), #fffaf7;
+}
+.maintenance-card {
+  width: min(100%, 625px); box-sizing: border-box; padding: clamp(28px, 7vw, 62px);
+  border: 1px solid #e8d9df; border-radius: 30px; background: #fffdfb;
+  box-shadow: 0 28px 80px #4f25300d;
+}
+.maintenance-brand {
+  display: inline-flex; align-items: center; gap: 10px; margin-bottom: 30px;
+  color: #17182c; text-decoration: none; font-size: 20px; font-weight: 800;
+}
+.maintenance-brand img { width: 36px; height: 36px; object-fit: contain; }
+.maintenance-card .maintenance-section { color: #8b324c; font-weight: 750; margin: 0 0 10px; }
+.maintenance-card h1 { font-size: clamp(30px, 5vw, 47px); line-height: 1.09; letter-spacing: -.035em; margin: 0 0 14px; }
+.maintenance-card p { color: #4f5269; margin: 0 0 18px; }
+.maintenance-time time { font-weight: 750; }
+.maintenance-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 20px; margin-top: 28px; }
+.maintenance-actions a { font-weight: 700; color: #6e2946; }
+.maintenance-actions a:first-child { padding: 10px 16px; border-radius: 12px; color: white; background: #6e2946; text-decoration: none; }

@@ -1,0 +1,50 @@
+// Prisma Schema for SlideAI Presentation Engine + ALEM Plus AI & Image Layer
+// Local development uses SQLite (file:./dev.db)
+// For Production with PostgreSQL:
+// 1. Change provider = "postgresql"
+// 2. Set DATABASE_URL="postgresql://user:password@host:5432/slideai?schema=public"
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Presentation {
+  id                 String   @id @default(cuid())
+  title              String
+  topic              String
+  instructions       String   @default("")
+  audience           String   @default("Широкая аудитория")
+  language           String   @default("ru") // "kk" | "ru" | "en"
+  slideCount         Int      @default(8)
+  styleId            String   @default("futuristic")
+  fontFamily         String   @default("inter")
+  aspectRatio        String   @default("16:9")
+  imageSource        String   @default("ai") // "ai" | "upload" | "none"
+  imageStyleMode     String   @default("photorealistic") // "photorealistic" | "cinematic" | "futuristic" | "minimal" | "illustration" | "educational"
+  isDemo             Boolean  @default(true)
+  generationMetaJson String   @default("{}")
+  slidesJson         String   // Unified JSON array of Slide objects
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+}
+
+model StoredImage {
+  id             String   @id @default(cuid())
+  presentationId String?
+  slideId        String?
+  slotIndex      Int      @default(0)
+  url            String
+  localPath      String?
+  mimeType       String   @default("image/svg+xml")
+  prompt         String   @default("")
+  negativePrompt String   @default("")
+  styleMode      String   @default("photorealistic")
+  provider       String   @default("demo") // "alem-t2i" | "demo" | "upload" | "gallery"
+  isDemo         Boolean  @default(true)
+  createdAt      DateTime @default(now())
+}

@@ -90,9 +90,6 @@ const i18n = {
         drawerSub: 'Меню платформы',
         drawerNavTitle: 'Навигация',
         langLabel: 'Язык:',
-        themeLabel: 'Тема:',
-        themeDark: 'Темная',
-        themeLight: 'Светлая',
         subjectsPageTitle: 'Предметы и классы',
         subjectsPageSub: 'Нажмите на предмет, чтобы раскрыть доступные классы для обучения',
         subjectsRow1: '🌿 Естественные науки',
@@ -175,9 +172,6 @@ const i18n = {
         drawerSub: 'Платформа мәзірі',
         drawerNavTitle: 'Навигация',
         langLabel: 'Тіл:',
-        themeLabel: 'Тақырып:',
-        themeDark: 'Күңгірт',
-        themeLight: 'Жарық',
         subjectsPageTitle: 'Пәндер мен сыныптар',
         subjectsPageSub: 'Оқу сыныптарын ашу үшін пәнді таңдаңыз',
         subjectsRow1: '🌿 Жаратылыстану ғылымдары',
@@ -260,9 +254,6 @@ const i18n = {
         drawerSub: 'Platform Menu',
         drawerNavTitle: 'Navigation',
         langLabel: 'Language:',
-        themeLabel: 'Theme:',
-        themeDark: 'Dark',
-        themeLight: 'Light',
         subjectsPageTitle: 'Subjects & Grades',
         subjectsPageSub: 'Click on a subject to expand available grades for learning',
         subjectsRow1: '🌿 Natural Sciences',
@@ -942,50 +933,9 @@ function setLang(lang) {
         }
     });
     
-    // Sync drawer theme text
-    const isLight = document.documentElement.getAttribute('data-theme') === 'light';
-    const drawerThemeText = document.getElementById('drawerThemeText');
-    if (drawerThemeText) {
-        drawerThemeText.textContent = isLight ? (t.themeLight || 'Жарық') : (t.themeDark || 'Күңгірт');
-    }
 
     updateToggleAllButton();
     updateRecent();
-}
-
-// ══════════════════════════════════════════
-//  THEME TOGGLE SYSTEM (DARK / LIGHT)
-// ══════════════════════════════════════════
-function applyTheme(theme) {
-    const isDark = theme === 'dark';
-    document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
-    
-    const icon = document.getElementById('themeIcon');
-    if (icon) {
-        // If theme is dark, show sun (click to switch to light); if light, show moon (click to switch to dark)
-        icon.className = isDark ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
-        if (icon.parentElement) {
-            icon.parentElement.title = isDark 
-                ? (currentLang === 'kk' ? 'Жарық тақырыпқа ауысу' : currentLang === 'ru' ? 'Включить светлую тему' : 'Switch to Light Theme')
-                : (currentLang === 'kk' ? 'Күңгірт тақырыпқа ауысу' : currentLang === 'ru' ? 'Включить темную тему' : 'Switch to Dark Theme');
-        }
-    }
-    const drawerIcon = document.getElementById('drawerThemeIcon');
-    if (drawerIcon) {
-        drawerIcon.className = isDark ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
-    }
-    const t = i18n[currentLang] || i18n.kk;
-    const drawerThemeText = document.getElementById('drawerThemeText');
-    if (drawerThemeText) {
-        drawerThemeText.textContent = isDark ? (t.themeDark || 'Күңгірт') : (t.themeLight || 'Жарық');
-    }
-}
-
-function toggleTheme() {
-    const currentTheme = document.documentElement.getAttribute('data-theme') || 'light';
-    const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
-    localStorage.setItem('vsh-theme', newTheme);
-    applyTheme(newTheme);
 }
 
 // ══════════════════════════════════════════
@@ -1042,8 +992,6 @@ function init() {
     updateRecent();
     initCategoryTabs();
     setLang(currentLang);
-    const savedTheme = localStorage.getItem('vsh-theme') || 'light';
-    applyTheme(savedTheme);
     updateToggleAllButton();
 }
 init();

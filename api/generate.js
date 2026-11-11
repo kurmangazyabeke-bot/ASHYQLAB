@@ -1,7 +1,11 @@
 import { api,currentUser,failure } from '../server/security.js';
 import { limited } from '../server/db.js';
+import { requireSection } from '../server/maintenance.js';
 export default api(async(req,res)=>{
- const user=await currentUser(req);await limited('generation:'+user.id,30,900000);
+ const user=await currentUser(req);
+ const section = req.body.section;
+ await requireSection(user, ...(['documents', 'games', 'presentations'].includes(section) ? [section] : ['documents', 'games', 'presentations']));
+ await limited('generation:'+user.id,30,900000);
  const key=process.env.GOOGLE_AI_API_KEY||process.env.GEMINI_API_KEY;if(!key)throw failure(503,'Генерация пока не настроена. Попробуйте позже.');
  const request=req.body.request||{},provider=req.body.provider||'gemini';let contents,systemInstruction,generationConfig;
  if(provider==='openai'){

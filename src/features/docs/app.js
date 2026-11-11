@@ -554,7 +554,6 @@ function findCurriculumMatch(selectedSubject, selectedGrade, query) {
 document.addEventListener('DOMContentLoaded', async function () {
     await window.AshyqAuth.ready;
     const cloudId = new URLSearchParams(location.search).get('cloud');
-    if (cloudId && window.AshyqAuth.isLoggedIn()) { try { const work = await window.AshyqAuth.getDocument(cloudId); const paper = document.getElementById('a4DocumentPaper'); paper.innerHTML = work.html || ''; paper.dataset.cloudId = work.id; paper.dataset.cloudMeta = JSON.stringify(work); } catch (error) { window.AshyqAuth.showToast(error.message, 'error'); } }
     // DOM Elements - Left Sidebar
     const categoryTabs     = document.querySelectorAll('.cat-tab');
     const selectDocType    = document.getElementById('select-doc-type');
@@ -1302,6 +1301,37 @@ ${currentHtml}
     function setGenProgress(pct, label) {
         genProgressFill.style.width = Math.min(100, pct) + '%';
         if (label) genProgressLabel.textContent = label;
+    }
+
+    async function loadCloudDocument() {
+        try {
+            const work = await window.AshyqAuth.getDocument(cloudId);
+            a4DocumentPaper.innerHTML = work.html || '';
+            a4DocumentPaper.dataset.cloudId = work.id;
+            a4DocumentPaper.dataset.cloudMeta = JSON.stringify(work);
+            for (const [select, value] of [[selectSubject, work.subject], [selectGrade, work.grade]]) {
+                if ([...select.options].some(option => option.value === String(value))) select.value = value;
+            }
+            inputTopic.value = work.topic || '';
+            previewDocTitle.textContent = work.title;
+            docStatusText.textContent = work.title;
+        } catch (error) {
+            window.AshyqAuth.showToast(error.message, 'error');
+        }
+    }
+
+    if (cloudId) {
+        if (window.AshyqAuth.isLoggedIn()) {
+            await loadCloudDocument();
+        } else {
+            const onSignIn = event => {
+                if (!event.detail) return;
+                window.removeEventListener('ashyq:auth-ready', onSignIn);
+                loadCloudDocument();
+            };
+            window.addEventListener('ashyq:auth-ready', onSignIn);
+            window.AshyqAuth.openLogin();
+        }
     }
 });
 

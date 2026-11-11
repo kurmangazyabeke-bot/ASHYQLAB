@@ -8,4 +8,10 @@ node_modules/
 test-results/
 dist/
 .data/
+slideai/.next/
+slideai/prisma/*.db*
+slideai/public/generated-images/
+slideai/*.tsbuildinfo
+assets/slideai/
+server/vendor/slideai.js
 !.env.example

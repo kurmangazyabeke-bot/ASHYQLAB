@@ -5,3 +5,8 @@ test-results
 tests
 assets/brand
 README.md
+slideai/.next
+slideai/.env*
+slideai/prisma/*.db*
+slideai/public/generated-images
+slideai/*.tsbuildinfo

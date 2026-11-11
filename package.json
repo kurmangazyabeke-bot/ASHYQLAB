@@ -21,7 +21,9 @@
     "build:history:terrain": "node scripts/build-history-terrain.mjs",
     "migrate": "node scripts/migrate.mjs",
     "test:accounts": "node scripts/test-accounts.mjs",
-    "test:accounts:browser": "node scripts/test-accounts-browser.mjs"
+    "test:accounts:browser": "node scripts/test-accounts-browser.mjs",
+    "build:slides": "node scripts/build-slideai.mjs",
+    "prestart": "npm run build:slides"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.0",
@@ -29,12 +31,32 @@
     "dotenv": "^16.4.5",
     "express": "^5.3.0",
     "google-auth-library": "^11.3.3",
-    "sanitize-html": "2.18.1"
+    "sanitize-html": "2.18.1",
+    "@radix-ui/react-dialog": "^1.1.2",
+    "@radix-ui/react-slider": "^1.2.1",
+    "@radix-ui/react-slot": "^1.1.0",
+    "@radix-ui/react-switch": "^1.1.1",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "framer-motion": "^11.15.0",
+    "lucide-react": "^0.468.0",
+    "pdf-lib": "^1.17.1",
+    "pptxgenjs": "^3.12.0",
+    "puppeteer-core": "^25.16.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "sharp": "^0.35.5",
+    "tailwind-merge": "^2.6.0",
+    "tailwindcss-animate": "^1.0.7",
+    "zod": "^4.6.7"
   },
   "engines": {
     "node": "24.x"
   },
   "devDependencies": {
-    "esbuild": "^0.28.2"
+    "esbuild": "^0.28.2",
+    "tailwindcss": "^3.4.17",
+    "postcss": "^8.4.49",
+    "autoprefixer": "^10.4.20"
   }
 }

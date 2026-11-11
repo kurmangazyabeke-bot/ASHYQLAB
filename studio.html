@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="kk">
+<html lang="kk" data-theme="light">
 <head>
     <link rel="icon" type="image/png" href="assets/favicon-book-32.png">
     <meta charset="UTF-8">
@@ -11,7 +11,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.1/css/all.min.css" crossorigin="anonymous">
     <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet" href="src/styles/auth.css?v=2.2">
+    <link rel="stylesheet" href="src/styles/cloud-account.css?v=3">
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
         :root {
@@ -1347,26 +1347,26 @@
         }
     </style>
 </head>
-<body class="min-h-screen flex flex-col relative">
+<body class="studio-app min-h-screen flex flex-col relative">
 
     <!-- Official Executive Top Nav -->
     <nav class="bg-white/90 backdrop-blur-md sticky top-0 z-50 border-b border-slate-200/80 shadow-sm">
         <div class="max-w-screen-2xl mx-auto px-4 sm:px-6">
-            <div class="flex justify-between items-center h-16">
+            <div class="studio-nav-row flex justify-between items-center h-16">
                 
                 <!-- Brand Logo -->
-                <div class="flex items-center gap-3 cursor-pointer" onclick="navigate('templates')">
+                <div class="studio-nav-brand flex items-center gap-3 cursor-pointer" onclick="navigate('templates')">
                     <a href="index.html" class="flex items-center gap-3 group text-decoration-none">
                         <img src="assets/logo-book.png" alt="AshyqLab" class="brand-logo-img w-8 h-8 object-contain" width="34" height="34" style="width: 34px !important; height: 34px !important; max-width: 34px !important; max-height: 34px !important; object-fit: contain;">
                         <div>
                             <span class="font-black text-xl text-slate-900 tracking-tight">Ashyq<span class="text-blue-700">Lab</span></span>
-                            <span class="hidden sm:inline-block text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-md bg-blue-50 text-blue-700 border border-blue-200 ml-2">Ойын студиясы</span>
+                            <span class="studio-brand-badge hidden sm:inline-block text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-md bg-blue-50 text-blue-700 border border-blue-200 ml-2">Ойын студиясы</span>
                         </div>
                     </a>
                 </div>
                 
                 <!-- Center Links -->
-                <div class="hidden md:flex items-center space-x-1">
+                <div class="studio-nav-center hidden md:flex items-center space-x-1">
                     <a href="index.html" class="nav-pill-btn">
                         <span class="text-sm">🏠</span>
                         <span>Басты бет</span>
@@ -1392,7 +1392,7 @@
                 </div>
                 
                 <!-- Right Action Buttons -->
-                <div class="flex items-center gap-2">
+                <div class="studio-nav-actions flex items-center gap-2">
                     <div id="ashyqAuthNavSlot"></div>
                     <a href="https://www.instagram.com/abduali__krm?stkn=MW44Y2RsdGhtYXk3OQ%3D%3D&utm_source=qr" target="_blank" rel="noopener noreferrer" class="w-8 h-8 rounded-lg border border-slate-200 bg-white items-center justify-center text-[#e1306c] hover:border-[#e1306c] transition hidden sm:flex" title="Instagram: @abduali__krm">
                         <i class="fa-brands fa-instagram"></i>
@@ -7750,7 +7750,7 @@
         }
     </script>
 
-    <script src="src/features/auth/auth.js?v=2.2"></script>
+    <script src="src/features/auth/auth.js?v=3"></script>
     <script src="translator.js"></script>
 </body>
 </html>

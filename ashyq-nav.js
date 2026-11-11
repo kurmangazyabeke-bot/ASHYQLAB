@@ -36,8 +36,8 @@
             back: '← Басты бетке',
             menu: 'Мәзір',
             sections: 'Бөлімдер',
-            scienceLabs: 'Зертханалар',
-            theme: 'Тақырып'
+            scienceLabs: 'Зертханалар'
+
         },
         ru: {
             home: 'Главная',
@@ -55,8 +55,8 @@
             back: '← На главную',
             menu: 'Меню',
             sections: 'Разделы',
-            scienceLabs: 'Лаборатории',
-            theme: 'Тема'
+            scienceLabs: 'Лаборатории'
+
         },
         en: {
             home: 'Home',
@@ -74,8 +74,8 @@
             back: '← Back to Home',
             menu: 'Menu',
             sections: 'Sections',
-            scienceLabs: 'Labs',
-            theme: 'Theme'
+            scienceLabs: 'Labs'
+
         }
     };
 
@@ -578,10 +578,6 @@
                         <i class="fa-brands fa-instagram" style="color: #e1306c;"></i>
                     </a>
 
-                    <button type="button" class="ashyq-icon-btn" id="ashyqThemeBtn" onclick="window.ashyqToggleTheme()" title="Тақырыпты ауыстыру">
-                        <i class="fa-solid fa-moon" id="ashyqThemeIcon"></i>
-                    </button>
-
                     <div class="ashyq-lang-control">
                         <button class="ashyq-lang-btn ${lang === 'ru' ? 'active' : ''}" onclick="window.ashyqSetLang('ru')">RU</button>
                         <button class="ashyq-lang-btn ${lang === 'kk' ? 'active' : ''}" onclick="window.ashyqSetLang('kk')">ҚАЗ</button>
@@ -674,13 +670,7 @@
         wrapper.innerHTML = headerHtml;
         document.body.insertBefore(wrapper, document.body.firstChild);
 
-        // Apply theme
-        const savedTheme = localStorage.getItem('vsh-theme') || 'dark';
-        document.documentElement.setAttribute('data-theme', savedTheme);
-        const icon = document.getElementById('ashyqThemeIcon');
-        if (icon) {
-            icon.className = savedTheme === 'light' ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
-        }
+        document.documentElement.dataset.theme = 'light';
     }
 
     // Global Drawer Toggle
@@ -693,19 +683,6 @@
         drawer.classList.toggle('active', isOpen);
         if (backdrop) backdrop.classList.toggle('active', isOpen);
         document.body.style.overflow = isOpen ? 'hidden' : '';
-    };
-
-    // Global Theme Toggle
-    window.ashyqToggleTheme = function() {
-        const current = document.documentElement.getAttribute('data-theme') || 'dark';
-        const next = current === 'dark' ? 'light' : 'dark';
-        document.documentElement.setAttribute('data-theme', next);
-        localStorage.setItem('vsh-theme', next);
-
-        const icon = document.getElementById('ashyqThemeIcon') || document.getElementById('themeIcon');
-        if (icon) {
-            icon.className = next === 'light' ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
-        }
     };
 
     // Global Language Set

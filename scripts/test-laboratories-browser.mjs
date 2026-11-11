@@ -81,7 +81,7 @@ try{
   assert.ok(report.suggestedFilename().endsWith('.html'));
   const reportPage=await context.newPage();await reportPage.goto('file:///'+path.join(output,report.suggestedFilename()).replaceAll('\\','/'));assert.equal(await reportPage.locator('table tbody tr').count(),3);assert.equal(await reportPage.locator('.figures img').count(),2);await reportPage.screenshot({path:path.join(output,'report-preview.png'),fullPage:true});await reportPage.close();
   await page.locator('[data-lang=ru]').click();assert.ok((await page.locator('#run').textContent()).includes('Запустить'));assert.equal(await page.locator('#samples tbody tr').count(),3);
-  await page.locator('#theme-toggle').click();await screenshot('ohm-light');
+  assert.equal(await page.locator('#theme-toggle').count(),0);await screenshot('ohm-light');
   await page.locator('#reset').click();assert.equal(await page.locator('#control-u').inputValue(),'6');assert.equal(await page.locator('#samples tbody tr').count(),3);
   await page.locator('[data-remove="0"]').click();assert.equal(await page.locator('#samples tbody tr').count(),2);assert.equal(await page.locator('#work-status').textContent(),'');
   // Time-dependent experiments can compare identical parameters at different times.
@@ -106,7 +106,7 @@ try{
 
   await context.addInitScript(()=>localStorage.setItem('vsh-theme','dark'));
   for(const [id,name] of [['physics-7-2','lever'],['chemistry-9-2','titration'],['biology-9-2','genetics'],['math-11-1','integral']]){
-    await go(labs.find(lab=>lab.id===id));await screenshot(name+'-desktop');
+    await go(labs.find(lab=>lab.id===id));assert.equal(await page.locator('html').getAttribute('data-theme'),'light');await screenshot(name+'-desktop');
   }
   await page.setViewportSize({width:390,height:844});
   for(const id of ['physics-8-1','chemistry-9-2']){
@@ -118,7 +118,7 @@ try{
     await page.goto(`${base}/laboratories.html${query}`,{waitUntil:'networkidle'});assert.equal(await page.locator('.lab-card').count(),0);assert.equal(await page.locator('#scene').count(),0);assert.ok(await page.locator('.empty').count());
   }
   assert.deepEqual(errors,[]);
-  console.log('Persistence, completion gates, CSV, reports, languages, themes, mobile layout and invalid routes passed.');
+  console.log('Persistence, completion gates, CSV, reports, languages, light appearance, mobile layout and invalid routes passed.');
 
   // Check the actual entry point as a separate smoke check, because it has legacy scripts.
   await page.goto(`${base}/subjects.html`,{waitUntil:'networkidle'});assert.equal(await page.locator('a.class-btn[href^="laboratories.html"]').count(),38);assert.equal(await page.locator('.class-lab-count').count(),38);

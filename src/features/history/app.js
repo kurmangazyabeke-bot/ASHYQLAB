@@ -13,9 +13,8 @@ import { copy } from './copy.js';
 import { createProjection,pathFor,routePath,cities,silkRoute } from './geography.js';
 import { mountPlatformHeader,updatePlatformHeader } from '../laboratories/platform-header.js';
 const $=s=>document.querySelector(s),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let lang='kk',theme='light',saved={};try{lang=localStorage.getItem('vsh-lang')||lang;theme=localStorage.getItem('vsh-theme')||theme;saved=JSON.parse(localStorage.getItem('ashyq-history-v1')||'{}')||{};}catch{}
-if(!['kk','ru','en'].includes(lang))lang='kk';if(!['light','dark'].includes(theme))theme='light';
-const params=new URLSearchParams(location.search),requestedEvent=events.find(e=>e.id===params.get('event')),sharedView=readView(location.search);
+let lang='kk',saved={};try{lang=localStorage.getItem('vsh-lang')||lang;saved=JSON.parse(localStorage.getItem('ashyq-history-v1')||'{}')||{};}catch{}
+if(!['kk','ru','en'].includes(lang))lang='kk';const params=new URLSearchParams(location.search),requestedEvent=events.find(e=>e.id===params.get('event')),sharedView=readView(location.search);
 let year=validYear(params.get('year')??requestedEvent?.year??saved.year??1991),selected=requestedEvent?.id||saved.selected,scope=['era','all','year'].includes(saved.scope)?saved.scope:'era',category=Object.hasOwn(categories,saved.category)?saved.category:'all',query='',compare=params.has('compare'),compareYear=validYear(params.get('compare')??2026),project,outline,playing=null,zoom=1,pan=[0,0],noticeTimer;
 zoom=sharedView.zoom;pan=sharedView.pan;query=sharedView.query;if(sharedView.scope)scope=sharedView.scope;if(Object.hasOwn(categories,sharedView.category))category=sharedView.category;
 let cameraToken=0,journey=sharedView.journey,cameraURLTimer;
@@ -39,7 +38,7 @@ function notice(message){$('#atlas-notice').textContent=message;$('#atlas-notice
 function updateURL(){history.replaceState(null,'','history.html?'+writeView({year,selected,compare,compareYear,split:$('#comparison-position').value,explore,selectedPlace,selectedPolity,journey,zoom,pan,layers,scope,category,query,detailContext,skin:mapVisual.getSkin()}));}
 async function shareView(){updateURL();try{await navigator.clipboard.writeText(location.href);notice(t('copied'));}catch{notice(location.href);}}
 function localize(){
- document.documentElement.lang=lang;document.documentElement.dataset.theme=theme;updatePlatformHeader(lang,theme);document.title=label({kk:'Тарих · Уақыт атласы',ru:'История · Атлас времени',en:'History · Atlas of time'})+' — AshyqLab';
+ document.documentElement.lang=lang;updatePlatformHeader(lang);document.title=label({kk:'Тарих · Уақыт атласы',ru:'История · Атлас времени',en:'History · Atlas of time'})+' — AshyqLab';
  document.querySelectorAll('[data-copy]').forEach(el=>el.textContent=t(el.dataset.copy));document.querySelectorAll('[data-placeholder]').forEach(el=>el.placeholder=t(el.dataset.placeholder));document.querySelectorAll('[data-lang]').forEach(b=>{b.classList.toggle('active',b.dataset.lang===lang);b.setAttribute('aria-pressed',b.dataset.lang===lang);});
  $('#share-view').setAttribute('aria-label',label({kk:'Карта көрінісін бөлісу',ru:'Поделиться видом карты',en:'Share map view'}));$('#share-view').title=$('#share-view').getAttribute('aria-label');
  $('#year-range').setAttribute('aria-label',t('year'));$('#event-search').setAttribute('aria-label',t('search'));
@@ -119,7 +118,6 @@ async function saveMap(){try{
  const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(svg)],{type:'image/svg+xml'})),img=new Image();try{await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=reject;img.src=url;});const canvas=document.createElement('canvas');canvas.width=2200;canvas.height=1300;canvas.getContext('2d').drawImage(img,0,0);const a=document.createElement('a');a.download='AshyqLab-history-'+year+'.png';a.href=canvas.toDataURL('image/png');a.click();}finally{URL.revokeObjectURL(url);}
  }catch(error){console.error(error);notice(t('exportError'));}}
 document.querySelectorAll('[data-lang]').forEach(b=>b.addEventListener('click',()=>{lang=b.dataset.lang;try{localStorage.setItem('vsh-lang',lang);}catch{}localize();}));
-$('#theme-toggle').addEventListener('click',()=>{theme=theme==='dark'?'light':'dark';try{localStorage.setItem('vsh-theme',theme);}catch{}localize();});
 $('#year-range').addEventListener('input',e=>{const value=e.target.value;stop();setYear(value);});$('#year-number').addEventListener('change',e=>{const value=e.target.value;stop();setYear(value);});
 $('#era-select').addEventListener('change',e=>openEra(e.target.value));$('#era-track').addEventListener('click',e=>{const b=e.target.closest('[data-era]');if(b)openEra(b.dataset.era);});
 $('#fact-timeline').addEventListener('click',e=>{const button=e.target.closest('[data-timeline-event]');if(button)openEvent(button.dataset.timelineEvent);});document.querySelectorAll('[data-timeline-scroll]').forEach(button=>button.addEventListener('click',()=>$('#fact-timeline').scrollBy({left:Number(button.dataset.timelineScroll)*Math.max(230,$('#fact-timeline').clientWidth*.75),behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'})));
