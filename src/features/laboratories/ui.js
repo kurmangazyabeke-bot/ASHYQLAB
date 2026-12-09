@@ -35,11 +35,42 @@ export const labUrl=(subject='',grade='',id='')=>{
   if(subject==='history')return 'history.html';const p=new URLSearchParams();if(subject)p.set('subject',subject);if(grade)p.set('grade',grade);if(id)p.set('lab',id);return `laboratories.html${p.size?'?'+p:''}`;
 };
 
+const chemistryCardLabels={
+  concentration:['amber','w = m / mₛ'],atom:['violet','A = Z + N'],
+  stoichiometry:['blue','2H₂ + O₂ → 2H₂O'],particleReaction:['blue','2H₂ + O₂ → 2H₂O'],
+  density:['amber','ρ = m / V'],ph:['blue','pH = −log₁₀[H⁺]'],titration:['violet','H⁺ + OH⁻ → H₂O'],
+  copperCell:['copper','Cu²⁺ + 2e⁻ → Cu'],electrolysis:['copper','Q = It'],
+  rate:['copper','C(t) = C₀e⁻ᵏᵗ'],equilibrium:['aqua','A ⇌ B'],
+  gas:['aqua','pV = nRT'],molarGas:['aqua','V / n = RT / p']
+};
+export const chemistryPalette=lab=>chemistryCardLabels[lab.model]?.[0]||'aqua';
+
+function chemistryCover({lang,route,selected,p,count,done,t}){
+  const range=route.grade||selected.grades[0]+'–'+selected.grades.at(-1);
+  const gradeLabel=route.grade?t('grade'):text(tr('Сыныптар','Классы','Grades'),lang);
+  return `<section class="catalog-hero chemistry-cover">
+    <img class="chemistry-cover-photo" src="assets/subjects/chemistry-hero.webp" alt="" width="1600" height="900" decoding="async" fetchpriority="high">
+    <div class="chemistry-cover-copy">
+      <span class="chemistry-cover-subject">${icon('flask')}${esc(text(selected.name,lang))}</span>
+      <h1>${esc(text(p.label,lang))}</h1>
+      <p>${esc(text(p.description,lang))}</p>
+      <a class="chemistry-cover-action" href="#lab-grades">${text(tr('Тәжірибе таңдау','Выбрать опыт','Find an experiment'),lang)} ${icon('arrow')}</a>
+    </div>
+    <dl class="chemistry-cover-stats">
+      <div><dt>${t('labs')}</dt><dd>${count}</dd></div>
+      <div><dt>${gradeLabel}</dt><dd>${range}</dd></div>
+      <div><dt>${t('progress')}</dt><dd>${done}</dd></div>
+    </dl>
+  </section>`;
+}
+
 export function catalogMarkup({lang,route,subjects,labs,book,t,gradeText}){
   const selected=subjects[route.subject],p=profiles[route.subject],grades=selected?.grades||Array.from({length:11},(_,i)=>i+1),count=labs.filter(l=>(!route.subject||l.subject===route.subject)&&(!route.grade||l.grade===Number(route.grade))).length;
   const done=labs.filter(l=>book[l.id]?.completed&&(!route.subject||l.subject===route.subject)).length;
-  return `<div class="catalog-shell"><aside class="catalog-sidebar"><p class="sidebar-title">${u('directory',lang)}</p><nav class="subject-nav"><a class="subject-nav-item ${!selected?'active':''}" href="laboratories.html"><span>${icon('grid')}</span>${u('all',lang)}<small>${labs.length}</small></a>${Object.entries(subjects).map(([id,s])=>`<a class="subject-nav-item ${route.subject===id?'active':''}" style="--subject:${profiles[id].color}" href="${labUrl(id)}" ${route.subject===id?'aria-current="page"':''}><span>${s.icon}</span>${esc(text(s.name,lang))}<small>${labs.filter(l=>l.subject===id).length}</small></a>`).join('')}</nav><div class="sidebar-note"><b>${u('guide',lang)}</b>${u('guideDesc',lang)}</div></aside><div class="catalog-main"><section class="catalog-hero"><div><span class="eyebrow">${p?p.tag:'ASHYQLAB / RESEARCH COLLECTION'}</span><h1>${selected?esc(text(p.label,lang)):u('catalogTitle',lang)}</h1><p>${selected?esc(text(p.description,lang)):u('catalogDescription',lang)}</p><div class="stats"><span class="stat"><b>${count}</b>${t('labs')}</span><span class="stat"><b>${selected?(route.grade||selected.grades[0]+'–'+selected.grades.at(-1)):Object.keys(subjects).length}</b>${selected?(route.grade?t('grade'):{kk:'сыныптар',ru:'классы',en:'grades'}[lang]):t('subjects')}</span><span class="stat"><b>${done}</b>${t('progress')}</span></div></div>${selected?`<div class="catalog-subject-art">${subjectPhoto(route.subject,lang,'catalog-cover-photo',true)}</div>`:''}</section>
-  <div class="grade-strip"><span>${u('gradeLabel',lang)}</span><a href="${labUrl(route.subject)}" class="grade-chip ${!route.grade?'active':''}">${t('allGrades')}</a>${grades.map(g=>`<a class="grade-chip ${String(g)===route.grade?'active':''}" href="${labUrl(route.subject,g)}">${g}</a>`).join('')}</div>
+  const chemistry=route.subject==='chemistry';
+  const hero=chemistry?chemistryCover({lang,route,selected,p,count,done,t}):`<section class="catalog-hero"><div><span class="eyebrow">${p?p.tag:'ASHYQLAB / RESEARCH COLLECTION'}</span><h1>${selected?esc(text(p.label,lang)):u('catalogTitle',lang)}</h1><p>${selected?esc(text(p.description,lang)):u('catalogDescription',lang)}</p><div class="stats"><span class="stat"><b>${count}</b>${t('labs')}</span><span class="stat"><b>${selected?(route.grade||selected.grades[0]+'–'+selected.grades.at(-1)):Object.keys(subjects).length}</b>${selected?(route.grade?t('grade'):{kk:'сыныптар',ru:'классы',en:'grades'}[lang]):t('subjects')}</span><span class="stat"><b>${done}</b>${t('progress')}</span></div></div>${selected?`<div class="catalog-subject-art">${subjectPhoto(route.subject,lang,'catalog-cover-photo',true)}</div>`:''}</section>`;
+  return `<div class="catalog-shell${chemistry?' chemistry-catalog':''}"><aside class="catalog-sidebar"><p class="sidebar-title">${u('directory',lang)}</p><nav class="subject-nav"><a class="subject-nav-item ${!selected?'active':''}" href="laboratories.html"><span>${icon('grid')}</span>${u('all',lang)}<small>${labs.length}</small></a>${Object.entries(subjects).map(([id,s])=>`<a class="subject-nav-item ${route.subject===id?'active':''}" style="--subject:${profiles[id].color}" href="${labUrl(id)}" ${route.subject===id?'aria-current="page"':''}><span>${s.icon}</span>${esc(text(s.name,lang))}<small>${labs.filter(l=>l.subject===id).length}</small></a>`).join('')}</nav><div class="sidebar-note"><b>${u('guide',lang)}</b>${u('guideDesc',lang)}</div></aside><div class="catalog-main">${hero}
+  <div class="grade-strip" id="lab-grades"><span>${u('gradeLabel',lang)}</span><a href="${labUrl(route.subject)}" class="grade-chip ${!route.grade?'active':''}" ${!route.grade?'aria-current="page"':''}>${t('allGrades')}</a>${grades.map(g=>`<a class="grade-chip ${String(g)===route.grade?'active':''}" href="${labUrl(route.subject,g)}" ${String(g)===route.grade?'aria-current="page"':''}>${g}</a>`).join('')}</div>
   <form class="filters" id="filters" role="search"><label class="search-field">${icon('search')}<span class="sr-only">${t('searchLabel')}</span><input type="search" id="search" placeholder="${t('search')}" autocomplete="off"></label><label class="subject-filter-label"><span class="sr-only">${t('subjects')}</span><select id="subject-filter"><option value="">${t('allSubjects')}</option>${Object.entries(subjects).map(([id,s])=>`<option value="${id}" ${id===route.subject?'selected':''}>${esc(text(s.name,lang))}</option>`).join('')}</select></label><label><span class="sr-only">${t('grade')}</span><select id="grade-filter"><option value="">${t('allGrades')}</option>${grades.map(g=>`<option value="${g}" ${String(g)===route.grade?'selected':''}>${gradeText(g)}</option>`).join('')}</select></label><button type="button" id="clear-filters" aria-label="${t('clear')}">${icon('reset')}</button></form>
   <div class="section-line collection-toolbar"><h2>${u('collection',lang)}</h2><div class="collection-actions"><button id="favorites-only" type="button" aria-pressed="false">${icon('heart')} ${u('favorites',lang)}</button><select id="sort-order" aria-label="${u('sort',lang)}"><option value="recommended">${u('sort',lang)}</option><option value="duration">${u('sortTime',lang)}</option></select><small id="result-count" role="status" aria-live="polite"></small></div></div><div class="lab-grid" id="lab-grid"></div><div class="load-more"><button id="load-more" type="button">${t('more')} ↓</button></div><div id="legacy"></div><p class="catalog-photo-credit"><a class="photo-credit-link" href="photo-credits.html">${photoCreditsLabel(lang)}</a></p></div></div>`;
 }
@@ -47,5 +78,8 @@ export function catalogMarkup({lang,route,subjects,labs,book,t,gradeText}){
 export function cardMarkup(lab,{lang,subjects,index,favorite,done,gradeText,t,thumbnail}){
   const subject=subjects[lab.subject],p=profiles[lab.subject],difficulty=lab.grade<=4?'beginner':lab.grade<=8?'intermediate':'advanced';
   const question=text(lab.investigation,lang),href=labUrl(lab.subject,lab.grade,lab.id);
-  return `<article class="lab-card lesson-card" style="--subject:${p.color}"><div class="card-art ${lab.model!=='language'?'card-scene':'card-language'}"><a href="${href}" class="card-art-link" tabindex="-1" aria-hidden="true"><canvas data-preview="${lab.id}" aria-hidden="true"></canvas></a><span class="card-number">LAB ${String(index+1).padStart(3,'0')}</span><button class="favorite-button ${favorite?'active':''}" data-favorite="${lab.id}" aria-label="${u('favorite',lang)}" aria-pressed="${favorite}">${icon('heart',favorite)}</button><span class="card-level">${u(difficulty,lang)}</span></div><div class="card-body"><div class="card-meta"><span>${esc(text(subject.name,lang))}</span><span>·</span>${gradeText(lab.grade)}</div><h3><a href="${href}">${esc(text(lab.title,lang))}</a></h3><p class="card-question">${esc(question.length>145?question.slice(0,142)+'…':question)}</p><div class="card-bottom"><a class="card-open" href="${href}">${t('open')} ${icon('arrow')}</a><span class="badge ${done?'done':''}">${done?'✓ '+t('complete'):lab.duration+' '+(lang==='en'?'min':'мин')}</span></div></div></article>`;
+  const chemistry=lab.subject==='chemistry'&&chemistryCardLabels[lab.model];
+  const visual=chemistry?`<span class="chemistry-card-formula">${esc(chemistry[1])}</span>`:`<span class="card-number">LAB ${String(index+1).padStart(3,'0')}</span><span class="card-level">${u(difficulty,lang)}</span>`;
+  const meta=chemistry?`${gradeText(lab.grade)}<span>·</span>${u(difficulty,lang)}`:`<span>${esc(text(subject.name,lang))}</span><span>·</span>${gradeText(lab.grade)}`;
+  return `<article class="lab-card lesson-card${chemistry?' chemistry-card':''}" style="--subject:${p.color}" ${chemistry?`data-palette="${chemistry[0]}"`:''}><div class="card-art ${lab.model!=='language'?'card-scene':'card-language'}"><a href="${href}" class="card-art-link" tabindex="-1" aria-hidden="true"><canvas data-preview="${lab.id}" aria-hidden="true"></canvas></a>${visual}<button class="favorite-button ${favorite?'active':''}" data-favorite="${lab.id}" aria-label="${u('favorite',lang)}" aria-pressed="${favorite}">${icon('heart',favorite)}</button></div><div class="card-body"><div class="card-meta">${meta}</div><h3><a href="${href}">${esc(text(lab.title,lang))}</a></h3><p class="card-question">${esc(question.length>145?question.slice(0,142)+'…':question)}</p><div class="card-bottom"><a class="card-open" href="${href}">${t('open')} ${icon('arrow')}</a><span class="badge ${done?'done':''}">${done?'✓ '+t('complete'):lab.duration+' '+(lang==='en'?'min':'мин')}</span></div></div></article>`;
 }

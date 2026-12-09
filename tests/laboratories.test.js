@@ -8,6 +8,8 @@ import { words } from '../src/features/laboratories/i18n.js';
 import { searchLabs } from '../src/features/laboratories/search.js';
 import { builders,buildAssembly,assemblyBounds } from '../src/features/laboratories/three/assembly.js';
 import { createRun,advanceRun } from '../src/features/laboratories/run-engine.js';
+import { electronShells, equilibriumState, particleAmounts } from '../src/features/laboratories/chemistry.js';
+import { measurement, restoreMeasurements } from '../src/features/laboratories/measurement-data.js';
 
 const close=(actual,expected,tolerance=1e-8)=>assert.ok(Math.abs(actual-expected)<tolerance,`${actual} ≠ ${expected}`);
 
@@ -237,6 +239,44 @@ test('Chemistry includes equivalence, excess reagent, dilution and limiting reac
   assert.deepEqual(models.stoichiometry.compute({h:6,o:1}),[2,4]);
   close(models.equilibrium.compute({k:2,c:1}).reduce((sum,v)=>sum+v,0),1);
   assert.ok(models.rate.compute({t:330,c:1},1)[0]>models.rate.compute({t:300,c:1},1)[0]);
+});
+
+test('Chemistry scenarios isolate the assigned quantity and cross titration endpoints',()=>{
+  const lab=id=>labs.find(item=>item.id==='chemistry-'+id);
+  const values=id=>lab(id).presets.map(({parameters})=>calculate(lab(id),parameters,60));
+  assert.deepEqual(values('8-1'),[[16,8],[17,8],[18,8]]);
+  assert.deepEqual(electronShells(20),[2,8,8,2]);
+  assert.deepEqual(values('8-4'),[[10,100],[10,200],[10,300]]);
+  for(const id of ['9-2','11-1']){
+    const results=values(id);
+    assert.ok(results[0][0]<7);close(results[1][0],7);assert.ok(results[2][0]>7);
+  }
+  for(const [volume,molar] of values('10-3')){assert.ok(volume>0);close(molar,24.942);}
+  const gas=values('11-6');
+  for(const [pressure,energy] of gas){close(pressure,gas[0][0]);close(energy,gas[0][1]);}
+});
+
+test('Reactions conserve particles and equilibrium mass; copper readings follow elapsed charge',()=>{
+  const conditions={h:5,o:3};
+  for(const time of [0,.6,1.2,90]){
+    const [water,h,o]=particleAmounts(conditions,time);
+    assert.equal(2*(water+h),2*conditions.h);
+    assert.equal(water+2*o,2*conditions.o);
+  }
+  assert.deepEqual(particleAmounts(conditions,.6),[2,3,2]);
+  assert.deepEqual(particleAmounts(conditions,2),[4,1,1]);
+  const eq=equilibriumState({k:3,c:2},60);
+  close(eq.product+eq.reactant,2);
+  close(eq.productShare,75);
+  close(eq.forwardRate,eq.reverseRate);
+  assert.ok(eq.reverseRate>0);
+  const lab=labs.find(item=>item.id==='chemistry-11-3');
+  const results=lab.presets.map(({parameters})=>measurement(lab,parameters,parameters.t,'demonstration'));
+  results.forEach(sample=>{close(sample.values[0],.39517,.00001);close(sample.values[1],1200);assert.equal(sample.values[1],sample.observables.charge);});
+  const half=measurement(lab,{i:2,t:600},300);
+  close(half.values[1],600);
+  close(half.values[0],results[0].values[0]/2);
+  assert.equal(restoreMeasurements(lab,[{...half,modelVersion:1}]).archived.length,1);
 });
 
 test('Biology conserves genotype probabilities and treats isotonicity consistently',()=>{

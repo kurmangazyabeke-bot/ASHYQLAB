@@ -30,6 +30,22 @@ try{
  const download=page.waitForEvent('download');await page.locator('#csv').click();const file=await download;await file.saveAs(out+'/titration.csv');assert.ok(fs.readFileSync(out+'/titration.csv','utf8').includes('instrument-v1'));
  await page.reload();await page.locator('#scene[data-ready=true]').waitFor();assert.ok((await page.locator('#practical-feedback').getAttribute('class')).includes('good'));
  for(const lang of ['ru','kk','en']){await page.locator('[data-lang='+lang+']').click();await page.locator('#scene[data-ready=true]').waitFor();assert.ok((await page.locator('#practical-panel h3').textContent()).length);assert.equal(await page.locator('#number-a').isVisible(),false);}
+ const closeup=page.locator('[data-view=inspect]');await closeup.click();assert.equal(await closeup.getAttribute('aria-pressed'),'true');
+ await page.locator('[data-view=reset]').click();assert.equal(await closeup.getAttribute('aria-pressed'),'false');
  await page.setViewportSize({width:390,height:844});await page.locator('#practical-panel').screenshot({path:out+'/titration-mobile.png'});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
- assert.deepEqual(errors,[]);console.log('PASS: all five instrument workflows, invalidation, persistence, export, languages and mobile layout');
+ await page.goto(base+'/laboratories.html?lab=chemistry-9-5');
+ await page.locator('#scene[data-ready=true]').waitFor();
+ await page.locator('#execution-mode').selectOption('manual');
+ for(const [factor,ph] of [[1,'2'],[10,'3'],[100,'4']]){
+   assert.equal(await page.locator('.dilution-flasks [aria-current=step]').getAttribute('data-flask'),String(factor));
+   await page.locator('#dilution-read').click();
+   assert.equal(await page.locator('#reading-0').textContent(),ph);
+   await record();
+   if(factor<100)await page.locator('#dilution-transfer').click();
+ }
+ assert.equal(await page.locator('#dilution-transfer').isDisabled(),true);
+ await page.locator('#dilution-first').click();
+ assert.equal(await page.locator('#number-d').inputValue(),'1');
+ assert.equal(await page.locator('#samples tbody tr').count(),3);
+ assert.deepEqual(errors,[]);console.log('PASS: instrument workflows, burette inspection, serial dilution, persistence, export, languages and mobile layout');
 }finally{await browser.close();}

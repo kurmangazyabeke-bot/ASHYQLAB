@@ -574,7 +574,7 @@
                 </div>
 
                 <div class="ashyq-nav-right">
-                    <a href="https://www.instagram.com/abduali__krm?stkn=MW44Y2RsdGhtYXk3OQ%3D%3D&utm_source=qr" target="_blank" rel="noopener noreferrer" class="ashyq-icon-btn" title="Instagram: @abduali__krm">
+                    <a href="https://www.instagram.com/ashyqlab?srtk=Y3owb205MGZkemNs&amp;utm_source=qr" target="_blank" rel="noopener noreferrer" class="ashyq-icon-btn" title="Instagram: @ashyqlab">
                         <i class="fa-brands fa-instagram" style="color: #e1306c;"></i>
                     </a>
 
@@ -646,10 +646,10 @@
                     </div>
 
                     <div class="ashyq-drawer-group-title">Instagram</div>
-                    <a href="https://www.instagram.com/abduali__krm?stkn=MW44Y2RsdGhtYXk3OQ%3D%3D&utm_source=qr" target="_blank" rel="noopener noreferrer" class="ashyq-drawer-insta-card" onclick="window.ashyqToggleDrawer(false)">
+                    <a href="https://www.instagram.com/ashyqlab?srtk=Y3owb205MGZkemNs&amp;utm_source=qr" target="_blank" rel="noopener noreferrer" class="ashyq-drawer-insta-card" onclick="window.ashyqToggleDrawer(false)">
                         <i class="fa-brands fa-instagram"></i>
                         <div>
-                            <strong>@abduali__krm</strong>
+                            <strong>@ashyqlab</strong>
                             <small>Ресми парақша</small>
                         </div>
                     </a>

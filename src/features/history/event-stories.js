@@ -1,5 +1,7 @@
 // Original teaching notes. Historical claims are linked to the event's source in data.js.
 // `connection` is an editorial reading prompt, rather than an additional historical claim.
+import { chronicleStories } from './chronicle.js';
+
 const t=(kk,ru,en)=>({kk,ru,en});
 const story=(context,connection,related,date=null)=>({context,connection,related,date});
 const place=(kk,ru,en)=>t(kk,ru,en);
@@ -15,8 +17,12 @@ const eventPlaces={
  independence:place('Қазақстан · Алматы бағдары','Казахстан · ориентир Алматы','Kazakhstan · Almaty reference'),un:place('Қазақстан · сол кездегі астана Алматы','Казахстан · тогдашняя столица Алматы','Kazakhstan · then-capital Almaty'),tenge:place('Қазақстан · Алматы бағдары','Казахстан · ориентир Алматы','Kazakhstan · Almaty reference'),
  astana:place('Ақмола','Акмола','Akmola'),'yasawi-unesco':place('Түркістан','Туркестан','Turkestan'),'tanbaly-unesco':place('Таңбалы','Танбалы','Tanbaly'),'silk-unesco':place('Талғар','Талгар','Talgar')
 };
-export const eventPlaceLabel=(event,lang)=>eventPlaces[event.id]?.[lang]||event.place;
+export function eventPlaceLabel(event,lang){
+ const place=eventPlaces[event.id]||event.place;
+ return typeof place==='string'?place:place[lang];
+}
 export const eventStories={
+ ...chronicleStories,
  tanbaly:story(
   t('Таңбалыда әр дәуірдің жартас суреттері, қоныстары мен жерлеу орындары сақталған. Олар малшылардың тіршілігі мен рәсімдерін зерттеуге мүмкіндік береді.','В Танбалы сохранились изображения, поселения и погребения разных эпох. Этот комплекс помогает изучать хозяйство и обряды древних скотоводов.','Tanbaly preserves carvings, settlements and burials from different periods, offering evidence of pastoral life and ritual.'),
   t('Ежелгі суреттердің жасалған уақытын кешеннің ЮНЕСКО тізіміне енген жылымен салыстырыңыз: бұл екі бөлек оқиға.','Различайте время создания древних изображений и современную дату признания памятника ЮНЕСКО. Это разные события истории одного места.','Distinguish the age of the carvings from the modern date of UNESCO recognition: two events in one place.'),['tanbaly-unesco']),

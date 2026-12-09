@@ -1,4 +1,5 @@
 import { calculate } from './models.js';
+import { chemistryDuration, chemistryObservables, isElectrolysis, particleStepSeconds } from './chemistry.js';
 
 export function binaryTrace(n,target){
   const trace=[];let lo=0,hi=n-1;
@@ -14,6 +15,8 @@ export function searchFrame(p,time){
   return {target,trace,linearCount:Math.min(target+1,steps),binaryCount:Math.min(trace.length,steps),binary:trace[Math.max(0,Math.min(trace.length-1,steps-1))],linearIndex:Math.min(target,Math.max(0,steps-1)),done:steps>=Math.max(target+1,trace.length)};
 }
 export function processDuration(lab,p){
+  const chemical=chemistryDuration(lab,p);
+  if(chemical!==null)return chemical;
   if(lab.id==='informatics-6-5')return robotProgram(p).length*.12;
   if(lab.model==='algorithm')return p.n*p.m*.08;
   if(lab.model==='search'){const f=searchFrame(p,0);return Math.max(f.target+1,f.trace.length)*.12;}
@@ -22,7 +25,7 @@ export function processDuration(lab,p){
   if(lab.model==='sorting')return Math.max(.08,calculate(lab,p,0)[0]*.08);
   return 15;
 }
-export const stepDuration=lab=>lab.id==='informatics-6-5'||lab.model==='search'?.12:['algorithm','sorting'].includes(lab.model)?.08:.1;
+export const stepDuration=lab=>isElectrolysis(lab)?60:lab.model==='particleReaction'?particleStepSeconds:lab.id==='informatics-6-5'||lab.model==='search'?.12:['algorithm','sorting'].includes(lab.model)?.08:.1;
 const robotCache=new Map();
 export function robotProgram(p){
   const key=p.n+':'+p.m;if(robotCache.has(key))return robotCache.get(key);
@@ -41,8 +44,8 @@ export function robotFrame(p,time){
   const command=program[index],phase=Math.min(1,position-index);
   return {x:command.from.x+(command.to.x-command.from.x)*phase,z:command.from.z+(command.to.z-command.from.z)*phase,angle:command.from.angle+(command.to.angle-command.from.angle)*phase,body:command.from.body,commands:index,total:program.length,done,kind:command.kind};
 }
-export const timedApparatus=new Set(['algorithm','search','network','sorting','newton','pendulum','waves','circulation','respiration','atom','photoelectric','induction','gas','probability']);
-export const timeLimit=lab=>lab.model==='network'?800:lab.model==='pendulum'?120:60;
+export const timedApparatus=new Set(['algorithm','search','network','sorting','newton','pendulum','waves','circulation','respiration','atom','photoelectric','induction','gas','molarGas','probability','stoichiometry','equilibrium','electrolysis']);
+export const timeLimit=lab=>isElectrolysis(lab)?1800:lab.model==='network'?800:lab.model==='pendulum'?120:60;
 export function sortingFrame(p,time){
   const values=Array.from({length:p.n},(_,i)=>p.order?i+1:p.n-i),limit=Math.max(0,Math.floor(time/.08+1e-8));let comparisons=0,swaps=0;
   for(let pass=0;pass<p.n-1;pass++){
@@ -56,6 +59,7 @@ export function sortingFrame(p,time){
   return {values,comparisons,swaps,index:-1,done:true};
 }
 export function observablesFor(lab,p,time){
+  if(lab.subject==='chemistry')return chemistryObservables(lab,p,time);
   if(lab.id==='informatics-6-5'){const f=robotFrame(p,time);return {body:f.body,commands:f.commands,total:f.total,column:f.x,row:f.z,done:f.done};}
   if(lab.model==='algorithm'){const f=loopFrame(p,time);return {completed:f.completed,total:f.total,row:f.row+1,column:f.column+1,done:f.done};}
   if(lab.model==='search'){const f=searchFrame(p,time);return {target:f.target,linearCount:f.linearCount,binaryCount:f.binaryCount,lo:f.binary.lo,hi:f.binary.hi,mid:f.binary.mid};}

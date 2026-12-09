@@ -4,7 +4,7 @@ const labels={home:tr('Басты','Главная','Home'),subjects:tr('Пән�
 export function mountPlatformHeader(active){
   const header=document.querySelector('.lab-header');if(!header)return;
   const links=[['home','index.html','home'],['subjects','subjects.html','book'],['laboratories','laboratories.html','flask'],['slides','presentation.html','slides'],['documents','docs.html','document'],['games','studio.html','game']];
-  if (!document.querySelector('script[src*="features/auth/auth.js"]')) { const script=document.createElement('script');script.src='src/features/auth/auth.js?v=3';document.body.append(script); }
+  if (!document.querySelector('script[src*="features/auth/auth.js"]')) { const script=document.createElement('script');script.src='src/features/auth/auth.js?v=5';document.body.append(script); }
   header.classList.add('platform-header');
   header.innerHTML=`<a href="index.html" class="brand platform-brand"><img src="assets/logo-book.png" alt=""><span>Ashyq<b>Lab</b></span></a><nav class="header-navigation" aria-label="AshyqLab">${links.map(([key,url,glyph])=>`<a class="header-link ${active===key?'active':''}" href="${url}" ${key==='subjects'?'id="subjects-link"':key==='laboratories'?'id="catalog-link"':''} ${active===key?'aria-current="page"':''}>${icon(glyph)}<span data-platform-label="${key}">${text(labels[key],'kk')}</span></a>`).join('')}</nav><div class="header-actions"><div class="languages" aria-label="Language"><button type="button" data-lang="ru">RU</button><button type="button" data-lang="kk">ҚАЗ</button><button type="button" data-lang="en">EN</button></div></div>`;
 }

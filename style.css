@@ -3932,7 +3932,7 @@ input[type=checkbox] {
 }
 
 /* ══════════════════════════════════════════ */
-/*  BACKGROUND CANVAS LAYERS (2D & 3D ROBOT)  */
+/*  BACKGROUND CANVAS LAYER (2D)              */
 /* ══════════════════════════════════════════ */
 #bg-canvas {
     position: fixed;
@@ -3941,16 +3941,6 @@ input[type=checkbox] {
     width: 100vw;
     height: 100vh;
     z-index: 0;
-    pointer-events: none;
-}
-
-#robot-canvas {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100vw;
-    height: 100vh;
-    z-index: 1;
     pointer-events: none;
 }
 

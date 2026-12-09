@@ -114,11 +114,97 @@ resizeCanvas();
 
 // --- Materials Data ---
 const MATERIALS = {
-    standard: { density: 1.0, restitution: 0.7, color: null },
-    lead: { density: 3.0, restitution: 0.2, color: '#555555' },
-    bouncy: { density: 0.8, restitution: 1.2, color: '#ff00ff' },
-    bubble: { density: 0.1, restitution: 0.5, color: 'rgba(255,255,255,0.4)' }
+    standard: { density: 1.0, restitution: 0.7, stone: ['#b3a18b', '#766455', '#312b2c'] },
+    lead: { density: 3.0, restitution: 0.2, stone: ['#9eacb5', '#51616e', '#242b37'] },
+    bouncy: { density: 0.8, restitution: 1.2, stone: ['#d89c6c', '#92543c', '#432830'] },
+    bubble: { density: 0.1, restitution: 0.5, stone: ['#d7d0bb', '#a49a85', '#5b534a'] }
 };
+
+const METEORITE_VARIANTS = 6;
+const meteoriteSprites = new Map();
+
+function rockPath(art, points) {
+    art.beginPath();
+    art.moveTo(...points[0]);
+    for (const point of points.slice(1)) art.lineTo(...point);
+    art.closePath();
+}
+
+function meteoriteSprite(materialKey, variant) {
+    const key = materialKey + ':' + variant;
+    if (meteoriteSprites.has(key)) return meteoriteSprites.get(key);
+
+    // Bake the facets and surface texture once, then rotate the sprite in the simulation.
+    const sprite = document.createElement('canvas');
+    sprite.width = sprite.height = 96;
+    const art = sprite.getContext('2d');
+    const [light, mid, dark] = MATERIALS[materialKey].stone;
+    art.translate(48, 48);
+    art.scale(46, 46);
+
+    const sides = 8 + variant % 3;
+    const outline = Array.from({ length: sides }, (_, index) => {
+        const angle = index * 2 * Math.PI / sides + randomRange(-0.14, 0.14);
+        const length = randomRange(0.87, 1);
+        return [Math.cos(angle) * length, Math.sin(angle) * length];
+    });
+    const face = outline.map(([x, y]) => [x * 0.67 - 0.13, y * 0.7 - 0.13]);
+    const surface = art.createLinearGradient(-0.8, -0.9, 0.8, 0.9);
+    surface.addColorStop(0, light);
+    surface.addColorStop(0.52, mid);
+    surface.addColorStop(1, dark);
+
+    rockPath(art, outline);
+    art.fillStyle = surface;
+    art.fill();
+    art.save();
+    art.clip();
+
+    for (let i = 0; i < sides; i++) {
+        const next = (i + 1) % sides;
+        const illumination = -(outline[i][0] + outline[i][1] + outline[next][0] + outline[next][1]) / 4;
+        rockPath(art, [outline[i], outline[next], face[next], face[i]]);
+        art.fillStyle = illumination > 0 ? light : dark;
+        art.globalAlpha = Math.abs(illumination) * 0.48 + 0.12;
+        art.fill();
+    }
+
+    rockPath(art, [face[0], face[2], face[4], [-0.34, 0.26], [-0.37, -0.34]]);
+    art.fillStyle = light;
+    art.globalAlpha = 0.17;
+    art.fill();
+
+    // Mineral grains add texture without competing with the larger impact pits.
+    for (let i = 0; i < 150; i++) {
+        art.globalAlpha = randomRange(0.12, 0.42);
+        art.fillStyle = i % 3 === 0 ? light : dark;
+        const grain = randomRange(0.012, 0.046);
+        art.fillRect(randomRange(-1, 1), randomRange(-1, 1), grain * 1.4, grain);
+    }
+
+    for (const [x, y, size] of [[-0.27, -0.27, 0.21], [0.32, 0.16, 0.15], [-0.33, 0.39, 0.1]]) {
+        const radius = size * randomRange(0.78, 1.15);
+        const angle = randomRange(-0.75, 0.45);
+        art.beginPath();
+        art.ellipse(x, y + 0.028, radius * 1.13, radius * 0.8, angle, 0, 2 * Math.PI);
+        art.fillStyle = light;
+        art.globalAlpha = 0.43;
+        art.fill();
+        art.beginPath();
+        art.ellipse(x, y, radius, radius * 0.7, angle, 0, 2 * Math.PI);
+        art.fillStyle = dark;
+        art.globalAlpha = 0.8;
+        art.fill();
+    }
+    art.restore();
+
+    rockPath(art, outline);
+    art.strokeStyle = dark;
+    art.lineWidth = 0.037;
+    art.stroke();
+    meteoriteSprites.set(key, sprite);
+    return sprite;
+}
 
 // --- Physics Object: Ball ---
 class Ball {
@@ -133,7 +219,10 @@ class Ball {
         const mat = MATERIALS[materialKey];
         this.mass = radius * radius * mat.density;
         this.restitution = mat.restitution;
-        this.color = mat.color || randomColor();
+        this.sprite = meteoriteSprite(materialKey, Math.floor(Math.random() * METEORITE_VARIANTS));
+        this.trailColor = mat.stone[1];
+        this.angle = randomRange(0, 2 * Math.PI);
+        this.spin = randomRange(-0.28, 0.28);
 
         this.history = [];
         this.historyMax = 20;
@@ -178,6 +267,7 @@ class Ball {
         // Move
         this.x += this.vx;
         this.y += this.vy;
+        this.angle += (this.vx * 0.6 + this.vy * this.spin) / this.radius;
 
         // Collisions
         this.checkBounds();
@@ -259,30 +349,25 @@ class Ball {
 
     draw() {
         // Draw Trail
-        if (this.history.length > 1) {
+        if (this.history.length > 1 && Math.hypot(this.vx, this.vy) > 0.5) {
             ctx.beginPath();
             ctx.moveTo(this.history[0].x, this.history[0].y);
             for (let point of this.history) {
                 ctx.lineTo(point.x, point.y);
             }
-            ctx.strokeStyle = this.color;
-            ctx.globalAlpha = 0.4;
-            ctx.lineWidth = 2;
+            ctx.strokeStyle = this.trailColor;
+            ctx.globalAlpha = 0.24;
+            ctx.lineWidth = 1.5;
             ctx.stroke();
             ctx.globalAlpha = 1.0;
         }
 
-        // Draw Ball
-        ctx.beginPath();
-        ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
-        ctx.fillStyle = this.color;
-
-        ctx.shadowBlur = 15;
-        ctx.shadowColor = this.color;
-
-        ctx.fill();
-        ctx.shadowBlur = 0;
-        ctx.closePath();
+        ctx.save();
+        ctx.translate(this.x, this.y);
+        ctx.rotate(this.angle);
+        const radius = this.radius;
+        ctx.drawImage(this.sprite, -radius, -radius, radius * 2, radius * 2);
+        ctx.restore();
     }
 }
 
@@ -305,8 +390,8 @@ function resolveCollisions() {
 
                 // 1. Resolve Overlap
                 const overlap = (b1.radius + b2.radius - distance) / 2;
-                const normalX = dx / distance;
-                const normalY = dy / distance;
+                const normalX = distance ? dx / distance : 1;
+                const normalY = distance ? dy / distance : 0;
 
                 b1.x -= overlap * normalX;
                 b1.y -= overlap * normalY;
@@ -403,11 +488,6 @@ function checkWinCondition() {
 
 
 // --- Utils ---
-function randomColor() {
-    const colors = ['#00f3ff', '#bc13fe', '#ff0055', '#ffe600', '#00ff9d'];
-    return colors[Math.floor(Math.random() * colors.length)];
-}
-
 function randomRange(min, max) {
     return Math.random() * (max - min) + min;
 }

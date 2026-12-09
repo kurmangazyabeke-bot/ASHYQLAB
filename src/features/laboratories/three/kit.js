@@ -22,7 +22,7 @@ export function kit(root=new THREE.Group(),options={}){
   function rod(a,b,r=.035,mat='metal',parent=root){const m=cyl(r,1,[0,0,0],mat,parent);m.userData.endpoints=(from,to)=>{const d=v(to).sub(v(from)),length=d.length();m.scale.y=Math.max(.001,length);m.position.copy(v(from).add(v(to)).multiplyScalar(.5));if(length>1e-8)m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());};m.userData.endpoints(a,b);return m;}
   function tube(points,r=.025,mat='blue',parent=root,closed=false){const curve=new THREE.CatmullRomCurve3(points.map(v),closed);const m=mesh(new THREE.TubeGeometry(curve,Math.max(16,points.length*5),r,8,closed),mat,[0,0,0],parent);m.userData.curve=curve;return m;}
   function ring(r,t,pos,mat='metal',parent=root,axis='y'){const m=mesh(new THREE.TorusGeometry(r,t,8,48),mat,pos,parent);if(axis==='y')m.rotation.x=Math.PI/2;if(axis==='x')m.rotation.y=Math.PI/2;return m;}
-  function text(value,pos,size=.17,color='#314768',parent=root){
+  function text(value,pos,size=.17,color=options.labelColor||'#314768',parent=root){
     if(options.labels===false||typeof document==='undefined')return group('label',parent);
     const c=document.createElement('canvas');c.height=128;const ctx=c.getContext('2d');
     let texture=new THREE.CanvasTexture(c);texture.colorSpace=THREE.SRGBColorSpace;textures.add(texture);
@@ -36,7 +36,12 @@ export function kit(root=new THREE.Group(),options={}){
         textures.delete(texture);texture.dispose();c.width=width;
         texture=new THREE.CanvasTexture(c);texture.colorSpace=THREE.SRGBColorSpace;textures.add(texture);mat.map=texture;
       }else ctx.clearRect(0,0,c.width,128);
-      ctx.font='600 64px Segoe UI,Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=color;ctx.fillText(next,c.width/2,64,c.width-28);
+      ctx.font='600 64px Segoe UI,Arial';ctx.textAlign='center';ctx.textBaseline='middle';
+      if(color===options.labelColor){
+        ctx.strokeStyle='#081c2de6';ctx.lineWidth=8;ctx.lineJoin='round';
+        ctx.strokeText(next,c.width/2,64,c.width-28);
+      }
+      ctx.fillStyle=color;ctx.fillText(next,c.width/2,64,c.width-28);
       s.scale.set(size*1.8*c.width/128,size*1.8,1);texture.needsUpdate=true;
     };
     s.userData.setText(value);parent.add(s);labels.push(s);return s;

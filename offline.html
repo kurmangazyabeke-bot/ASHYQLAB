@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="kk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#fffaf8">
+  <title>AshyqLab · Интернет</title>
+  <style>
+    *{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;place-items:center;padding:32px 22px;background:radial-gradient(ellipse at top right,#fbe7ef,transparent 65%),#fffaf8;color:#152039;font-family:system-ui,sans-serif}main{max-width:420px;padding:32px;border:1px solid #e9e0e9;border-radius:28px;background:#ffffffd9;text-align:center;box-shadow:0 16px 60px #29324b09}img{width:76px;height:76px;border-radius:20px}small{display:block;margin:16px;color:#64748b}h1{font-size:25px;letter-spacing:-.7px}p{font-size:15px;line-height:1.7;color:#64748b}button{width:100%;min-height:48px;margin-top:16px;padding:12px;border:0;border-radius:13px;background:#4238b8;color:white;font:600 15px system-ui;cursor:pointer}
+  </style>
+  <link rel="stylesheet" href="src/styles/platform-unified.css?v=5">
+  <script src="src/features/platform/theme-sync.js?v=2"></script>
+</head>
+<body>
+  <main><img src="/assets/app/icon-192.png" alt=""><small>AshyqLab</small><h1 id="title">Интернетке қосылыңыз</h1><p id="message">Бөлімдерді ашу, AI арқылы материал жасау және аккаунтты синхрондау үшін интернет қажет.</p><button id="retry" onclick="location.reload()">Қайта ашу</button></main>
+  <script>
+    let lang='kk';try{lang=localStorage.getItem('vsh-lang')||'kk'}catch{}
+    const copy={ru:['Подключитесь к интернету','Для открытия разделов, генерации с ИИ и синхронизации аккаунта нужен интернет.','Попробовать снова'],en:['Connect to the internet','Opening sections, AI generation and account syncing require an internet connection.','Try again']};
+    if(copy[lang]){document.documentElement.lang=lang;['title','message','retry'].forEach((id,i)=>document.getElementById(id).textContent=copy[lang][i])}
+    window.addEventListener('online',()=>location.reload());
+  </script>
+</body>
+</html>

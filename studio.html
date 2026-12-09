@@ -3,7 +3,7 @@
 <head>
     <link rel="icon" type="image/png" href="assets/favicon-book-32.png">
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover">
     <title>Интерактивті ойын студиясы — AshyqLab</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -11,7 +11,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.1/css/all.min.css" crossorigin="anonymous">
     <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet" href="src/styles/cloud-account.css?v=3">
+    <link rel="stylesheet" href="src/styles/cloud-account.css?v=5">
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
         :root {
@@ -1345,9 +1345,62 @@
             font-weight: 700;
             color: #64748b;
         }
+        .studio-ai-notice {
+            margin: 0 0 20px;
+            padding: 15px 18px;
+            border: 1px solid #c7d2fe;
+            border-radius: 14px;
+            background: #eef2ff;
+            color: #3730a3;
+            font-size: 14px;
+            line-height: 1.6;
+            overflow-wrap: anywhere;
+        }
+        .studio-ai-notice[data-kind="error"] { background: #fff1f2; border-color: #fecdd3; color: #9f1239; }
+        .studio-ai-notice[data-kind="success"] { background: #ecfdf5; border-color: #a7f3d0; color: #065f46; }
+        [onclick*="aiOpenGenerator"]:disabled { opacity: .65; cursor: wait; }
+        .studio-ai-form {
+            margin-top: 16px;
+            padding-top: 18px;
+            border-top: 1px solid #c7d2fe;
+            text-align: left;
+        }
+        .studio-ai-form[hidden] { display: none; }
+        .studio-ai-form label { display: block; margin-bottom: 7px; color: #1e293b; font-size: 14px; font-weight: 800; }
+        .studio-ai-form p { margin: 0 0 12px; color: #64748b; font-size: 12px; line-height: 1.6; }
+        .studio-ai-form textarea {
+            display: block; width: 100%; min-height: 110px; padding: 12px 13px; resize: vertical;
+            border: 1px solid #cbd5e1; border-radius: 12px; background: #fff; color: #0f172a;
+            font: inherit; font-size: 15px; line-height: 1.6; outline: none; transition: border-color .2s, box-shadow .2s;
+        }
+        .studio-ai-form textarea:focus { border-color: #6366f1; box-shadow: 0 0 0 3px #6366f11a; }
+        .studio-ai-form textarea::placeholder { color: #94a3b8; }
+        .studio-ai-examples { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 16px; }
+        .studio-ai-examples button { padding: 5px 9px; border: 1px solid #dbe3f4; border-radius: 8px; background: #fff; color: #475569; font-size: 11px; text-align: left; }
+        .studio-ai-examples button:hover { border-color: #818cf8; color: #4338ca; }
+        .studio-ai-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+        .studio-ai-actions button { min-height: 42px; padding: 10px 14px; border-radius: 10px; font-size: 12px; font-weight: 800; }
+        .studio-ai-submit { flex: 1; background: #4f46e5; color: #fff; }
+        .studio-ai-submit:hover { background: #4338ca; }
+        .studio-ai-cancel { border: 1px solid #dbe3f4; background: #fff; color: #475569; }
+        .studio-ai-form button:disabled, .studio-ai-form textarea:disabled { opacity: .65; cursor: wait; }
+        .studio-ai-form .studio-ai-notice { margin: 14px 0 0; padding: 12px; font-size: 12px; }
+        @media (max-width: 640px) { .studio-ai-form textarea { font-size: 16px; } }
     </style>
+  <link rel="stylesheet" href="src/styles/mobile-platform.css">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/app/icon-180.png">
+  <meta name="theme-color" content="#fffaf8">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="AshyqLab">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="stylesheet" href="/src/styles/app-install.css">
+  <script type="module" src="/src/features/pwa/install.js"></script>
+  <link rel="stylesheet" href="src/styles/platform-unified.css?v=5">
+  <script src="src/features/platform/theme-sync.js?v=2"></script>
 </head>
-<body class="studio-app min-h-screen flex flex-col relative">
+<body class="mobile-platform studio-app min-h-screen flex flex-col relative">
 
     <!-- Official Executive Top Nav -->
     <nav class="bg-white/90 backdrop-blur-md sticky top-0 z-50 border-b border-slate-200/80 shadow-sm">
@@ -1394,7 +1447,7 @@
                 <!-- Right Action Buttons -->
                 <div class="studio-nav-actions flex items-center gap-2">
                     <div id="ashyqAuthNavSlot"></div>
-                    <a href="https://www.instagram.com/abduali__krm?stkn=MW44Y2RsdGhtYXk3OQ%3D%3D&utm_source=qr" target="_blank" rel="noopener noreferrer" class="w-8 h-8 rounded-lg border border-slate-200 bg-white items-center justify-center text-[#e1306c] hover:border-[#e1306c] transition hidden sm:flex" title="Instagram: @abduali__krm">
+                    <a href="https://www.instagram.com/ashyqlab?srtk=Y3owb205MGZkemNs&amp;utm_source=qr" target="_blank" rel="noopener noreferrer" class="w-8 h-8 rounded-lg border border-slate-200 bg-white items-center justify-center text-[#e1306c] hover:border-[#e1306c] transition hidden sm:flex" title="Instagram: @ashyqlab">
                         <i class="fa-brands fa-instagram"></i>
                     </a>
                     <div class="lang-segmented-control hidden sm:inline-flex">
@@ -1626,6 +1679,9 @@
         function navigate(view, data) {
             state.view = view;
             if (view === 'editor') {
+                aiNotice = null;
+                aiFormOpen = false;
+                aiTopic = '';
                 state.activeTemplate = data;
                 const t = TEMPLATES.find(x => x.id === data) || TEMPLATES[0];
                 state.editorData = { title: `Ойын: ${t.name}`, items: [], settings: { timer: 45, shuffle: true } };
@@ -1912,7 +1968,7 @@
                         </div>
                         
                         <div class="flex items-center gap-2.5">
-                             <button onclick="aiOpenGenerator(event)" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2.5 rounded-xl transition flex items-center cursor-pointer text-xs font-bold shadow-sm">
+                             <button id="studio-ai-open" type="button" onclick="aiOpenGenerator(event)" aria-controls="studio-ai-form" aria-expanded="${aiFormOpen}" ${aiGenerating ? 'disabled' : ''} class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2.5 rounded-xl transition flex items-center cursor-pointer text-xs font-bold shadow-sm">
                                 <span class="mr-1.5 text-sm">✨</span> AI Генерация
                              </button>
                              <button onclick="playSfx('boost'); navigate('game')" class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-xl transition flex items-center cursor-pointer text-xs font-extrabold shadow-sm">
@@ -1966,9 +2022,10 @@
                                 <div class="mt-5 p-4 bg-blue-50/60 rounded-xl border border-blue-200 text-center">
                                     <span class="text-2xl mb-1.5 block">✨</span>
                                     <p class="text-slate-900 font-bold text-xs">Сұрақтарды қолмен жазғыңыз келмей ме?</p>
-                                    <button onclick="aiOpenGenerator(event)" class="mt-2.5 w-full py-2 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs rounded-lg transition shadow-sm">
+                                    <button id="studio-ai-topic-open" type="button" onclick="aiOpenGenerator(event)" aria-controls="studio-ai-form" aria-expanded="${aiFormOpen}" ${aiGenerating ? 'disabled' : ''} class="mt-2.5 w-full py-2 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs rounded-lg transition shadow-sm">
                                         Тақырып бойынша AI құрастыру
                                     </button>
+                                    ${renderAITopicForm()}
                                 </div>
                             </div>
                         </div>
@@ -7403,60 +7460,74 @@
         }
 
         // --- 8. AI GENERATOR & ASSISTANT LOGIC ---
-        const AI_API_KEY = 'server-managed';
-        const FALLBACK_GEMINI_KEY = 'server-managed';
-        async function fetchGemini(prompt, sysPrompt) {
-            // 1. OpenAI-compatible
-            if (AI_API_KEY && AI_API_KEY.startsWith('sk-')) {
-                try {
-                    const res = await fetch('https://api.openai.com/v1/chat/completions', {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json',
-                            'Authorization': 'Bearer ' + AI_API_KEY
-                        },
-                        body: JSON.stringify({
-                            model: 'gpt-4o-mini',
-                            messages: [
-                                ...(sysPrompt ? [{ role: 'system', content: sysPrompt }] : []),
-                                { role: 'user', content: prompt }
-                            ],
-                            temperature: 0.7
-                        })
-                    });
-                    const data = await res.json();
-                    if (data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) {
-                        return data.choices[0].message.content;
-                    }
-                } catch(e) { 
-                    console.warn('OpenAI request failed, fallback to Gemini...', e); 
-                }
-            }
-
-            // 2. Google Gemini
-            const activeGeminiKey = (AI_API_KEY && (AI_API_KEY.startsWith('AQ.') || AI_Boolean(window.AshyqCloud))) ? AI_API_KEY : FALLBACK_GEMINI_KEY;
-            const models = ['gemini-2.5-flash', 'gemini-1.5-flash-latest'];
-            const fullPrompt = sysPrompt ? (sysPrompt + '\n\n' + prompt) : prompt;
-
-            for (const model of models) {
-                try {
-                    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${activeGeminiKey}`, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({
-                            contents: [{ parts: [{ text: fullPrompt }] }],
-                            generationConfig: { temperature: 0.7 }
-                        })
-                    });
-                    const data = await res.json();
-                    if (data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text) {
-                        return data.candidates[0].content.parts[0].text;
-                    }
-                } catch(e) { 
-                    console.warn(`Model ${model} failed, trying next...`, e); 
-                }
-            }
-            return "Жүйеден жауап алу мүмкін болмады. Қайталап көріңіз.";
+        const gameAI = import('./src/features/games/generation.js');
+        let aiGenerating = false;
+        let aiNotice = null;
+        let aiFormOpen = false;
+        let aiTopic = '';
+        let aiReturnFocus = 'studio-ai-topic-open';
+        function aiEscape(value) {
+            return String(value).replace(/[&<>"']/g, char => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[char]));
+        }
+        function renderAINotice() {
+            return aiNotice ? `<div role="status" aria-live="polite" class="studio-ai-notice" data-kind="${aiNotice.kind}">${aiEscape(aiNotice.text)}</div>` : '';
+        }
+        function renderAITopicForm() {
+            return `<form id="studio-ai-form" class="studio-ai-form" ${aiFormOpen ? '' : 'hidden'} aria-busy="${aiGenerating}" onsubmit="event.preventDefault(); aiGenerateFromTopic()" onkeydown="if(event.key === 'Escape') { event.preventDefault(); aiCloseGenerator(); }">
+                <label for="studio-ai-topic">Ойын тақырыбы</label>
+                <p id="studio-ai-topic-hint">Пәнді, сыныпты және тақырыпты жазыңыз. AI таңдаған ойын үлгісіне сай сұрақтар дайындайды.</p>
+                <textarea id="studio-ai-topic" name="topic" rows="4" maxlength="1000" required aria-describedby="studio-ai-topic-hint" placeholder="Мысалы: Химия, 7-сынып. Химиялық элементтер және олардың таңбалары" oninput="aiTopic = this.value" ${aiGenerating ? 'disabled' : ''}>${aiEscape(aiTopic)}</textarea>
+                <div class="studio-ai-examples" aria-label="Тақырып мысалдары">
+                    ${['Химия · 7-сынып', 'Жарық құбылыстары', 'Қазақстан тарихы'].map((text, index) => `<button type="button" onclick="aiSelectTopic(${index})" ${aiGenerating ? 'disabled' : ''}>${text}</button>`).join('')}
+                </div>
+                <div class="studio-ai-actions">
+                    <button id="studio-ai-generate" type="submit" class="studio-ai-submit" ${aiGenerating ? 'disabled' : ''}>${aiGenerating ? '⏳ AI Ойлануда…' : '✨ Сұрақтарды құрастыру'}</button>
+                    <button type="button" class="studio-ai-cancel" onclick="aiCloseGenerator()" ${aiGenerating ? 'disabled' : ''}>Болдырмау</button>
+                </div>
+                <div id="studio-ai-feedback">${renderAINotice()}</div>
+            </form>`;
+        }
+        function setAIBusy(busy) {
+            document.querySelectorAll('[onclick*="aiOpenGenerator"], #studio-ai-form button, #studio-ai-topic').forEach(control => { control.disabled = busy; });
+            document.getElementById('studio-ai-form')?.setAttribute('aria-busy', String(busy));
+            const submit = document.getElementById('studio-ai-generate');
+            if (submit) submit.textContent = busy ? '⏳ AI Ойлануда…' : '✨ Сұрақтарды құрастыру';
+        }
+        function aiSelectTopic(index) {
+            const examples = ['Химия, 7-сынып: химиялық элементтер және олардың таңбалары', 'Физика, 8-сынып: жарық құбылыстары', 'Қазақстан тарихы: Қазақ хандығының құрылуы'];
+            const input = document.getElementById('studio-ai-topic');
+            if (!input || aiGenerating) return;
+            input.value = aiTopic = examples[index] || '';
+            input.focus({preventScroll: true});
+        }
+        async function aiOpenGenerator(event) {
+            const trigger = event?.currentTarget;
+            if (aiGenerating || !await window.AshyqAuth.requireAuth()) return;
+            const form = document.getElementById('studio-ai-form');
+            if (!form) return;
+            aiReturnFocus = trigger?.id || 'studio-ai-topic-open';
+            aiFormOpen = true;
+            form.hidden = false;
+            document.querySelectorAll('[aria-controls="studio-ai-form"]').forEach(button => button.setAttribute('aria-expanded', 'true'));
+            const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            form.scrollIntoView({behavior: reduced ? 'instant' : 'smooth', block: 'center'});
+            document.getElementById('studio-ai-topic').focus({preventScroll: true});
+        }
+        function aiCloseGenerator() {
+            if (aiGenerating) return;
+            aiFormOpen = false;
+            const form = document.getElementById('studio-ai-form');
+            if (form) form.hidden = true;
+            document.querySelectorAll('[aria-controls="studio-ai-form"]').forEach(button => button.setAttribute('aria-expanded', 'false'));
+            document.getElementById(aiReturnFocus)?.focus();
+        }
+        function setAINotice(kind, text) {
+            aiNotice = {kind, text};
+            const container = document.getElementById('studio-ai-feedback');
+            if (container) container.innerHTML = renderAINotice();
+        }
+        async function fetchGemini(prompt, sysPrompt, options) {
+            return (await gameAI).requestGameText(prompt, sysPrompt, options);
         }
 
         function toggleAI() { 
@@ -7467,7 +7538,8 @@
         function appendAIMsg(text, sender) {
             const m = document.createElement('div');
             m.className = `msg ${sender}`;
-            m.innerHTML = text;
+            m.textContent = text;
+            m.style.whiteSpace = 'pre-wrap';
             const container = document.getElementById('ai-msgs');
             container.appendChild(m);
             container.scrollTop = container.scrollHeight;
@@ -7488,63 +7560,54 @@
             document.getElementById('ai-msgs').scrollTop = document.getElementById('ai-msgs').scrollHeight;
             
             const sysPrompt = "Сенің есімің — AshyqLab Нейро-Көмекшісі. Сен мұғалімдер мен оқушыларға интерактивті ойындар құрастыруға көмектесесің. Қысқа, нақты және мейірімді жауап бер. Сұрақ: " + txt;
-            let ans = await fetchGemini(sysPrompt);
-            msgObj.innerHTML = ans.replace(/\*\*(.*?)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>');
+            try {
+                msgObj.textContent = await fetchGemini(sysPrompt);
+            } catch (error) {
+                msgObj.textContent = error.message;
+            }
+            msgObj.style.whiteSpace = 'pre-wrap';
             document.getElementById('ai-msgs').scrollTop = document.getElementById('ai-msgs').scrollHeight;
         }
 
-        async function aiOpenGenerator(event) {
+        async function aiGenerateFromTopic() {
+            if (aiGenerating) return;
             if (!await window.AshyqAuth.requireAuth()) return;
-            const topic = prompt('Қандай тақырып бойынша ойын сұрақтарын құрастырайық? (Мысалы: Химиялық элементтер, Жарық құбылыстары, ДНҚ құрылымы, Астана тарихы):');
-            if (!topic) return;
-            
-            const btn = event ? event.currentTarget : null;
-            const originalHtml = btn ? btn.innerHTML : '';
-            if (btn) btn.innerHTML = '<span class="inline-block animate-spin mr-1.5">⏳</span> AI Ойлануда...';
-            
-            let temp = state.activeTemplate || 'quiz';
-            let jsonFormat = '[{"q":"Сұрақ","ans":["Нұсқа 1","Нұсқа 2","Нұсқа 3","Дұрыс нұсқа"],"correct":3}]';
-            
-            if (temp === 'truefalse') jsonFormat = '[{"statement":"Тұжырым мәтіні","isTrue":true}]';
-            else if (temp === 'match') jsonFormat = '[{"term":"Термин","def":"Анықтамасы"}]';
-            else if (temp === 'flashcards') jsonFormat = '[{"front":"Сұрақ немесе термин","back":"Жауабы"}]';
-            else if (temp === 'odd') jsonFormat = '[{"cat":"Санат атауы","items":["Сөз 1","Сөз 2","Сөз 3","Артық сөз"],"oddIdx":3}]';
-            else if (temp === 'balloon' || temp === 'falling') jsonFormat = '[{"q":"Сұрақ","target":"Дұрыс жауап","distractors":["Қате 1","Қате 2","Қате 3"]}]';
-            else if (temp === 'spacerace') jsonFormat = '[{"q":"Ғарыштық сұрақ","correct":"Дұрыс жауап","wrong1":"Қате 1","wrong2":"Қате 2"}]';
-            else if (temp === 'anagram') jsonFormat = '[{"word":"СӨЗ","clue":"Сөздің анықтамасы"}]';
-            else if (temp === 'sentence') jsonFormat = '[{"phrase":"Дұрыс сөйлем құрастыру"}]';
-            else if (temp === 'equation') jsonFormat = '[{"formula":"F = ma","q":"Есеп шарты","correct":"20 Н","options":["10 Н","20 Н","30 Н","40 Н"]}]';
-
-            const sysPrompt = `Сен мектепке арналған білім беру ойындарының сарапшысысың. Мына тақырып бойынша: "${topic}" қазақ тілінде СТРОГО валидті JSON-массив түрінде 4 элементтен тұратын контент дайында. Әр элементтің форматы дәл мынадай болуы міндетті: ${jsonFormat}. Тек таза JSON-массив қайтар, ешқандай түсініктеме немесе маркдаунсыз!`;
-
+            const input = document.getElementById('studio-ai-topic');
+            const topic = input?.value.trim();
+            if (!topic) {
+                input?.focus();
+                input?.reportValidity();
+                return;
+            }
+            aiTopic = topic;
+            aiGenerating = true;
+            const editor = state.editorData;
+            const template = state.activeTemplate || 'quiz';
+            setAIBusy(true);
+            setAINotice('loading', 'Тақырып бойынша сұрақтар дайындалуда. Бұл біраз уақыт алуы мүмкін…');
             try {
-                let ans = await fetchGemini(sysPrompt);
-                let cleanJson = ans.replace(/```json/gi, '').replace(/```/g, '').trim();
-                const parsed = JSON.parse(cleanJson);
-                
-                state.editorData.title = `AI: ${topic}`;
-                state.editorData.items = parsed;
-
-                // Sync to user cloud if logged in
-                if (window.AshyqAuth && typeof window.AshyqAuth.saveGame === 'function') {
-                    const savedGame = await window.AshyqAuth.saveGame({
-                        template: state.activeTemplate || 'quiz',
-                        title: state.editorData.title,
-                        items: state.editorData.items,
-                        settings: state.editorData.settings
-                    });
-                    if (!savedGame) throw new Error('Не удалось сохранить игру в аккаунте');
-                    state.editorData.id = savedGame.id; state.editorData.userId = savedGame.userId;
-                }
-                
+                const {gamePrompt, parseGameItems} = await gameAI;
+                const answer = await fetchGemini(gamePrompt(topic.trim().slice(0, 1000), template), undefined, {json: true});
+                const items = parseGameItems(answer, template);
+                if (state.editorData !== editor || state.activeTemplate !== template) return;
+                // Keep the generated draft available even if saving fails.
+                Object.assign(editor, {title: `AI: ${topic.trim().slice(0, 150)}`, items, id: undefined, userId: undefined});
+                setAINotice('loading', 'Сұрақтар дайын. Ойын аккаунтқа сақталуда…');
                 render();
-                toggleAI();
-                appendAIMsg(`✨ Тамаша! "${topic}" тақырыбы бойынша ойын сұрақтары сәтті генерацияланды. "Ойынды бастау" түймесін басыңыз!`, 'bot');
+                const savedGame = await window.AshyqAuth.saveGame({template, title: editor.title, items, settings: editor.settings});
+                if (state.editorData !== editor) return;
+                if (savedGame) {
+                    editor.id = savedGame.id;
+                    editor.userId = savedGame.userId;
+                    setAINotice('success', '✓ Ойын дайын және аккаунтқа сақталды. «Ойынды бастау» түймесін басыңыз.');
+                } else {
+                    setAINotice('error', 'Сұрақтар дайын, бірақ аккаунтқа сақтау мүмкін болмады. Олар редакторда сақталды. «Аккаунтқа сақтау» түймесімен қайта сақтаңыз.');
+                }
             } catch(e) {
-                console.error(e);
-                alert("AI генерациясы кезінде қателік кетті. Тақырыпты нақтырақ жазып көріңіз.");
+                if (state.editorData === editor) setAINotice('error', e.message || 'Генерация орындалмады. Қайта көріңіз.');
             } finally {
-                if (btn && originalHtml) btn.innerHTML = originalHtml;
+                aiGenerating = false;
+                setAIBusy(false);
             }
         }
 
@@ -7700,9 +7763,9 @@
                     <span class="studio-drawer-link-text">AI Құжаттар (AshyqDoc)</span>
                     <span class="studio-drawer-badge" style="background:#0891b2;color:#fff;">Doc</span>
                 </a>
-                <a href="https://www.instagram.com/abduali__krm?stkn=MW44Y2RsdGhtYXk3OQ%3D%3D&utm_source=qr" target="_blank" rel="noopener noreferrer" class="studio-drawer-link" onclick="toggleStudioDrawer(false)">
+                <a href="https://www.instagram.com/ashyqlab?srtk=Y3owb205MGZkemNs&amp;utm_source=qr" target="_blank" rel="noopener noreferrer" class="studio-drawer-link" onclick="toggleStudioDrawer(false)">
                     <span class="drawer-icon-box" style="background:#fdf2f8;color:#e1306c;"><i class="fa-brands fa-instagram"></i></span>
-                    <span class="studio-drawer-link-text">Instagram (@abduali__krm)</span>
+                    <span class="studio-drawer-link-text">Instagram (@ashyqlab)</span>
                     <span class="studio-drawer-badge" style="background:linear-gradient(45deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888);color:#fff;">Insta</span>
                 </a>
             </nav>
@@ -7750,7 +7813,7 @@
         }
     </script>
 
-    <script src="src/features/auth/auth.js?v=3"></script>
+    <script src="src/features/auth/auth.js?v=5"></script>
     <script src="translator.js"></script>
 </body>
 </html>

@@ -155,10 +155,9 @@ export function Navbar() {
             </Link>
 
             <a
-              href="#ashyqlab-social"
-              onClick={(e) => {
-                e.preventDefault();
-              }}
+              href={"https://www.instagram.com/ashyqlab?srtk=Y3owb205MGZkemNs&utm_source=qr"}
+              target="_blank"
+              rel="noopener noreferrer"
               className="hidden md:flex h-7 w-7 items-center justify-center rounded-full border border-rose-200/80 bg-rose-50/50 text-rose-500 hover:bg-rose-100/70 transition-colors"
               title="Instagram AshyqLab"
               aria-label="Instagram"

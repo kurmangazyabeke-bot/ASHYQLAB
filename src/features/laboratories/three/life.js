@@ -1,35 +1,11 @@
 import { practicalActive } from '../practical.js';
-import { THREE,clamp,mix,palette } from './kit.js';
+import { THREE,clamp } from './kit.js';
 import { animalCell,plantCell,microscopeBody } from './specimens.js';
 import { text,tr } from '../i18n.js';
 const tau=Math.PI*2;
 function molecule(k,position,parent=k.root,color='rose',size=.16){const g=k.group('molecule',parent);g.position.set(...position);k.ball(size,[0,0,0],color,g);for(const x of[-1,1]){const pos=[x*size*1.5,size,0];k.rod([0,0,0],pos,size*.18,'white',g);k.ball(size*.58,pos,'white',g);}return g;}
 function plant(k,x=0,z=0,parent=k.root){const g=k.group('plant',parent);g.position.set(x,.2,z);k.cyl(.38,.5,[0,.25,0],'navy',g,.48);k.cyl(.39,.04,[0,.51,0],'dark',g);k.rod([0,.5,0],[0,2.4,0],.035,'green',g);for(let i=0;i<8;i++){const a=i*2.4,y=.7+i*.2,x=Math.sin(a)*.4,z=Math.cos(a)*.4;k.rod([0,y,0],[x,y+.15,z],.018,'green',g);const leaf=k.ball(.3,[x,y+.22,z],'green',g);leaf.scale.set(1,.16,1.8);leaf.rotation.set(.2,a,.35);}return g;}
 export const lifeBuilders={
- concentration(k,c){
-  k.plate();const water=k.vessel([.6,.2,0],.75,2.1,.65);const hopper=k.pick(k.mesh(new THREE.ConeGeometry(.5,.75,24),'white',[-1.5,1.8,0]),'m','Solute hopper');hopper.rotation.z=Math.PI;const stirrer=k.gear([.6,2.5,0],.25);k.rod([.6,.4,0],[.6,2.5,0],.025);k.box([.8,.09,.1],[.6,.45,0],'metal');k.pick(water.group,'w','Water mass');const grains=Array.from({length:20},(_,i)=>k.ball(.035,[-1.5,1.2,0],'gold'));k.text('w = m(solute) / m(solution)',[0,3.3,0],.19);return(p,v,t)=>{water.set(.22+c.norm(p,'w')*.62);water.liquid.material.color.setHSL(.54,.35+v[0]*.005,.65-v[0]*.003);grains.forEach((b,i)=>{b.position.set(-1.5+.12*Math.sin(i*5),1.4-((i*.05+t*.3)%.9),Math.cos(i*3)*.15);});stirrer.rotation.z=t;};
- },
- atom(k,c){
-  k.plate();const nucleus=k.group('nucleus');nucleus.position.y=1.8;const nucleons=Array.from({length:44},(_,i)=>k.ball(.13,[Math.sin(i*2.4)*Math.cbrt(i)*.1,Math.cos(i*2.4)*Math.cbrt(i)*.1,Math.sin(i*1.7)*.28],i%2?'rose':'blue',nucleus));k.pick(nucleus,'z','Protons');const electrons=Array.from({length:20},(_,i)=>k.ball(.06,[0,1.8,0],'cyan'));for(let i=1;i<=3;i++){const r=k.ring(.55+i*.4,.009,[0,1.8,0],'metal',k.root,'z');r.rotation.y=i*.7;}k.text('Z + N = A',[0,3.5,0],.23);return(p,v,t)=>{nucleons.forEach((b,i)=>{b.visible=i<p.z+p.n;b.material=i<p.z?k.mats.rose:k.mats.blue;});electrons.forEach((b,i)=>{const shell=i<2?0:i<10?1:2,r=.95+shell*.4,a=i*2.4+t/(shell+1);b.visible=i<p.z;b.position.set(Math.cos(a)*r,1.8+Math.sin(a)*r*.75,Math.sin(a+shell)*r*.6);});};
- },
- ph(k,c){
-  k.plate();const cup=k.vessel([0,.2,0],.8,2,.65);k.stand(-1.8,2.9);k.tube([[-1.8,2.9,0],[-.7,2.8,0],[-.4,1,0]],.025,'navy');k.rod([-.4,.7,0],[-.4,2.3,0],.05,'metal');k.pick(cup.group,'d','Dilution');k.instrument([1.6,.2,0],'pH','e','Acid concentration');const drops=Array.from({length:7},(_,i)=>k.ball(.05,[.25,2.5-i*.13,0],'cyan'));k.text('pH = −log₁₀[H⁺]',[0,3.5,0],.22);return(p,v,t)=>{cup.liquid.material.color.setHSL(clamp(v[0]/14)*.7,.65,.58);cup.set(.3+c.norm(p,'d')*.45);drops.forEach((b,i)=>b.position.y=2.6-((i*.15+t*.4)%1));};
- },
- stoichiometry(k,c){
-  k.plate();const a=k.vessel([-2,.2,0],.5,1.5,.6,'cyan'),b=k.vessel([2,.2,0],.5,1.5,.6,'rose');k.pick(a.group,'h','Hydrogen');k.pick(b.group,'o','Oxygen');k.ball(1.1,[0,1.3,0],'glass');k.tube([[-2,1.8,0],[-2,2.2,0],[0,2.4,0]],.045,'cyan');k.tube([[2,1.8,0],[2,2.2,0],[0,2.4,0]],.045,'rose');const molecules=Array.from({length:16},(_,i)=>molecule(k,[Math.sin(i*2.4)*.7,1.2+Math.cos(i*2.4)*.7,Math.sin(i*5)*.7]));k.text('2H₂ + O₂ → 2H₂O',[0,3.2,0],.22);return(p,v,t)=>{a.set(.1+c.norm(p,'h')*.75);b.set(.1+c.norm(p,'o')*.75);molecules.forEach((m,i)=>{m.visible=i<Math.min(16,v[0]*2);m.rotation.y=t*.2+i;});};
- },
- rate(k,c){
-  k.plate();const reactor=k.vessel([0,.2,0],.9,2.1,.65,'rose');k.cyl(1,.16,[0,2.35,0],'metal');k.rod([0,.45,0],[0,2.8,0]);const rotor=k.gear([0,2.85,0],.22);k.pick(rotor,'c','Reactant concentration');const jacket=k.spring([0,.45,0],[0,2,0],1.01,7);k.pick(jacket,'t','Jacket temperature');const particles=Array.from({length:30},(_,i)=>k.ball(.065,[0,1,0],i%2?'rose':'cyan'));k.text('Arrhenius · reaction rate',[0,3.5,0],.2);return(p,v,t)=>{rotor.rotation.z=t*(p.t-260)*.07;reactor.liquid.material.color.setHSL(.02+clamp(v[1]/p.c)*.5,.6,.55);particles.forEach((m,i)=>{const a=i*2.4+t*(p.t-270)*.02;m.position.set(Math.sin(a)*.65,.5+(Math.cos(a*.7)+1)*.65,Math.cos(a)*.65);});};
- },
- equilibrium(k,c){
-  k.plate();const a=k.vessel([-1.45,.2,0],.75,2.1,.5,'blue'),b=k.vessel([1.45,.2,0],.75,2.1,.5,'rose');k.pick(a.group,'c','Total concentration');k.pick(b.group,'k','Equilibrium constant');k.tube([[-1.45,1.5,0],[-.8,2.8,0],[.8,2.8,0],[1.45,1.5,0]],.07,'metal');k.tube([[1.45,.55,0],[.8,.35,.7],[-.8,.35,.7],[-1.45,.55,0]],.06,'metal');k.arrow([-.4,2.85,0],[.4,2.85,0],'cyan');k.arrow([.4,.45,.7],[-.4,.45,.7],'rose');k.text('A ⇌ B',[0,3.6,0],.26);return(p,v)=>{a.set(.1+v[1]/3*.65);b.set(.1+v[0]/3*.65);};
- },
- titration(k,c){
-  k.plate();k.stand(-1.6,3.9);k.rod([-1.6,3.4,0],[0,3.4,0]);k.cyl(.12,2.2,[0,2.8,0],'glass');const reagent=k.cyl(.09,1.9,[0,2.8,0],'cyan');reagent.name='burette-reagent';for(let ml=0;ml<=50;ml+=5){const y=3.75-ml*.038;k.rod([.13,y,.04],[ml%10===0?.3:.23,y,.04],.008,'navy');if(ml%10===0)k.text(ml,[.43,y,.04],.09);}k.text('mL',[.43,4.02,.04],.11);const valve=k.pick(k.knob([.2,1.85,.1],'v','Burette volume'),'v','Burette volume');k.rod([0,1.4,0],[0,1.8,0],.025);const cup=k.vessel([0,.2,0],.65,1.1,.6);k.pick(cup.group,'a','Acid concentration');const drop=k.ball(.055,[0,1.3,0],'cyan');k.text('H⁺ + OH⁻ → H₂O',[1.4,3.3,0],.19);return(p,v,t)=>{reagent.scale.y=Math.max(.03,1-p.v/50);reagent.position.y=1.85+.95*reagent.scale.y;cup.liquid.material.color.setHSL(v[0]>7?.9:.55,.65,.65);drop.position.y=.9+((1-t*.6)%1+1)%1*.5;valve.rotation.z=p.v/50*Math.PI;};
- },
- electrolysis(k,c){
-  k.plate();const cup=k.vessel([0,.2,0],1.1,1.8,.7,'blue');const electrodes=[];for(const x of[-.5,.5]){const e=k.box([.12,1.6,.65],[x,1.4,0],x<0?'gold':'metal');electrodes.push(e);}k.pick(electrodes[0],'i','Current');k.pick(electrodes[1],'t','Duration');k.instrument([-2,.2,0],'DC','i','Current');k.tube([[-2,.9,0],[-1.6,2.7,0],[-.5,2.7,0],[-.5,2.1,0]],.03,'rose');k.tube([[-1.7,.5,0],[1.5,2.7,-.5],[.5,2.7,0],[.5,2.1,0]],.03,'navy');const coat=k.box([.05,1.3,.68],[.58,1.25,0],'gold');k.text('m = MIt / (zF)',[0,3.2,0],.23);return(p,v)=>{coat.scale.x=.3+v[0]*4;coat.position.x=.56+coat.scale.x*.025;};
- },
  microscope(k,c){
   k.plate();const scope=microscopeBody(k,[-1.25,.2,0]);k.pick(scope.focus,'m','Magnification');
   const projection=k.group('calibrated-optical-image'),cell=k.pick(plantCell(k,projection),'s','Cell size');

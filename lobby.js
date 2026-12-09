@@ -57,6 +57,16 @@ const i18n = {
         collapseAll: 'Свернуть все',
         labsUnit: 'лаб',
         dockHome: 'Главная',
+        mobileAnnouncement: 'Новые опыты: фотосинтез, реакции, алгоритмы',
+        mobileHeroTitle: 'Исследуй науку',
+        mobileHeroIntro: 'Выбери предмет и начни эксперимент.',
+        mobileQuickAccess: 'Быстрый доступ',
+        mobileDocs: 'Документы',
+        openLabs: 'Открыть лаборатории',
+        menuLabel: 'Меню',
+        closeMenu: 'Закрыть меню',
+        closeAnnouncement: 'Закрыть объявление',
+        mainNavigation: 'Основная навигация',
         dockSubjects: 'Предметы',
         dockAI: 'ИИ Чат',
         dockStudio: 'Игры',
@@ -139,6 +149,16 @@ const i18n = {
         collapseAll: 'Барлығын жабу',
         labsUnit: 'зерт.',
         dockHome: 'Басты',
+        mobileAnnouncement: 'Жаңа тәжірибелер: фотосинтез, реакциялар, алгоритмдер',
+        mobileHeroTitle: 'Ғылымды зертте',
+        mobileHeroIntro: 'Пәнді таңда да, тәжірибе жаса.',
+        mobileQuickAccess: 'Жылдам өту',
+        mobileDocs: 'Құжаттар',
+        openLabs: 'Зертханаларды ашу',
+        menuLabel: 'Мәзір',
+        closeMenu: 'Мәзірді жабу',
+        closeAnnouncement: 'Хабарландыруды жабу',
+        mainNavigation: 'Негізгі навигация',
         dockSubjects: 'Пәндер',
         dockAI: 'ИИ Чат',
         dockStudio: 'Ойындар',
@@ -221,6 +241,16 @@ const i18n = {
         collapseAll: 'Collapse all',
         labsUnit: 'labs',
         dockHome: 'Home',
+        mobileAnnouncement: 'New labs: photosynthesis, reactions, algorithms',
+        mobileHeroTitle: 'Explore science',
+        mobileHeroIntro: 'Choose a subject and start an experiment.',
+        mobileQuickAccess: 'Quick access',
+        mobileDocs: 'Documents',
+        openLabs: 'Explore labs',
+        menuLabel: 'Menu',
+        closeMenu: 'Close menu',
+        closeAnnouncement: 'Dismiss announcement',
+        mainNavigation: 'Main navigation',
         dockSubjects: 'Subjects',
         dockAI: 'AI Chat',
         dockStudio: 'Games',
@@ -329,10 +359,15 @@ let recentList = JSON.parse(localStorage.getItem('vsh-recent') || '[]').filter(i
 // ══════════════════════════════════════════
 // ══════════════════════════════════════════
 //  CLEAN MINIMAL HIGH-TECH BACKGROUND ENGINE
-//  Features: Smooth Aurora Ambient Glow, Minimal Stars & Robot Holo-Pedestal
+//  Features: Smooth Aurora Ambient Glow & Minimal Stars
 // ══════════════════════════════════════════
-const canvas = document.getElementById('bg-canvas');
-const ctx = canvas ? canvas.getContext('2d') : null;
+const homeEffects = matchMedia('(min-width: 769px) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
+function homeEffectsAllowed() {
+    return homeEffects.matches && !navigator.connection?.saveData;
+}
+
+const canvas = homeEffectsAllowed() ? document.getElementById('bg-canvas') : null;
+const ctx = canvas?.getContext('2d');
 let width, height;
 let particles = [];
 let scienceSymbols = [];
@@ -439,52 +474,6 @@ if (canvas) {
     for (let i = 0; i < 5; i++) scienceSymbols.push(new ScienceSymbol());
 }
 
-// Holographic Pedestal beneath 3D Robot
-let holoRingRot = 0;
-function drawRobotHoloPedestal() {
-    if (width < 768) return; // Skip on mobile
-    const isLight = document.documentElement.getAttribute('data-theme') === 'light';
-
-    // Robot screen position on desktop (centered-right)
-    const rx = width * 0.72;
-    const ry = height * 0.62;
-
-    holoRingRot += 0.008;
-
-    ctx.save();
-    ctx.translate(rx, ry);
-
-    // Glowing base ellipse
-    const baseGlow = ctx.createRadialGradient(0, 0, 10, 0, 0, 240);
-    baseGlow.addColorStop(0, isLight ? 'rgba(59, 130, 246, 0.1)' : 'rgba(0, 243, 255, 0.12)');
-    baseGlow.addColorStop(0.6, isLight ? 'rgba(168, 85, 247, 0.04)' : 'rgba(188, 19, 254, 0.05)');
-    baseGlow.addColorStop(1, 'transparent');
-
-    ctx.fillStyle = baseGlow;
-    ctx.beginPath();
-    ctx.ellipse(0, 0, 240, 70, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Outer Rotating Dashed Ring
-    ctx.strokeStyle = isLight ? 'rgba(59, 130, 246, 0.28)' : 'rgba(0, 243, 255, 0.28)';
-    ctx.lineWidth = 1.2;
-    ctx.setLineDash([8, 6]);
-    ctx.beginPath();
-    ctx.ellipse(0, 0, 210, 58, holoRingRot, 0, Math.PI * 2);
-    ctx.stroke();
-
-    // Inner Counter-Rotating Dashed Ring
-    ctx.strokeStyle = isLight ? 'rgba(168, 85, 247, 0.3)' : 'rgba(188, 19, 254, 0.3)';
-    ctx.lineWidth = 1;
-    ctx.setLineDash([4, 8]);
-    ctx.beginPath();
-    ctx.ellipse(0, 0, 150, 42, -holoRingRot * 1.4, 0, Math.PI * 2);
-    ctx.stroke();
-
-    ctx.setLineDash([]);
-    ctx.restore();
-}
-
 // Aurora Glow Mesh (3 Smooth Soft Ambient Gradient Orbs)
 let auroraAngle = 0;
 function drawAuroraGlow() {
@@ -523,14 +512,13 @@ function drawAuroraGlow() {
 }
 
 function animateBg() {
-    if (!canvas || !ctx) return;
+    if (!ctx) return;
+    requestAnimationFrame(animateBg);
+    if (!homeEffectsAllowed()) return;
     ctx.clearRect(0, 0, width, height);
     ctx.globalAlpha = 1;
 
-    // 1. Subtle Holographic Pedestal under 3D Robot
-    drawRobotHoloPedestal();
-
-    // 3. Sparse, faint Science Symbols (5 symbols)
+    // Sparse, faint Science Symbols (5 symbols)
     scienceSymbols.forEach(sym => { sym.update(); sym.draw(); });
 
     // 4. Subtle Star Particles & gentle constellation lines
@@ -554,7 +542,6 @@ function animateBg() {
         }
     }
 
-    requestAnimationFrame(animateBg);
 }
 if (canvas) animateBg();
 
@@ -810,12 +797,21 @@ function toggleMobileDrawer(forceState) {
     const hamburger = document.getElementById('navHamburgerBtn');
     if (!drawer || !backdrop) return;
 
-    const shouldOpen = typeof forceState === 'boolean' ? forceState : !drawer.classList.contains('active');
+    const wasOpen = drawer.classList.contains('active');
+    const shouldOpen = typeof forceState === 'boolean' ? forceState : !wasOpen;
+    if (shouldOpen === wasOpen) return;
+    const restoreFocus = drawer.contains(document.activeElement);
 
     drawer.classList.toggle('active', shouldOpen);
     backdrop.classList.toggle('active', shouldOpen);
-    if (hamburger) hamburger.classList.toggle('active', shouldOpen);
+    if (hamburger) {
+        hamburger.classList.toggle('active', shouldOpen);
+        hamburger.setAttribute('aria-expanded', String(shouldOpen));
+    }
+    drawer.inert = !shouldOpen;
     drawer.setAttribute('aria-hidden', !shouldOpen);
+    if (shouldOpen) drawer.querySelector('.drawer-close-btn')?.focus({preventScroll: true});
+    else if (restoreFocus) hamburger?.focus({preventScroll: true});
 
     // Prevent body scroll when drawer is open
     document.body.style.overflow = shouldOpen ? 'hidden' : '';
@@ -886,6 +882,7 @@ function setLang(lang) {
     // Sync all language buttons (both desktop and mobile drawer)
     document.querySelectorAll('.lang-btn, .lang-segment').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.lang === currentLang);
+        btn.setAttribute('aria-pressed', String(btn.dataset.lang === currentLang));
     });
     
     const t = i18n[currentLang] || i18n.kk;
@@ -923,6 +920,10 @@ function setLang(lang) {
         if (t[key] !== undefined) {
             el.innerHTML = t[key];
         }
+    });
+    document.querySelectorAll('[data-i18n-aria]').forEach(el => {
+        const label = t[el.dataset.i18nAria];
+        if (label) el.setAttribute('aria-label', label);
     });
     
     // Translate data-i18n-placeholder elements

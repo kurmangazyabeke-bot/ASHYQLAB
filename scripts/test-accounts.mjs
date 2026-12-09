@@ -3,12 +3,28 @@ import { randomUUID } from 'node:crypto';
 import dotenv from 'dotenv';
 dotenv.config({path:'.env.local',quiet:true});dotenv.config({path:'.env.vercel.local',quiet:true});
 const {query}=await import('../server/db.js');
+const {ADMIN_LOGIN}=await import('../server/local-admin.js');
 const base=process.env.LAB_BASE_URL||'http://localhost:3000',users=[],ids=[];
 async function call(route,body,cookie='',extra={}){const response=await fetch(base+'/api/'+route,{method:'POST',headers:{'Content-Type':'application/json',...(cookie?{Cookie:cookie}:{}),...extra},body:JSON.stringify(body)});return {status:response.status,data:await response.json(),cookie:response.headers.get('set-cookie')};}
 try{
  assert.equal((await call('documents',{action:'list',userId:'guessed'})).status,401);
  assert.equal((await call('generate',{request:{contents:[]}})).status,401);
- for(let i=0;i<2;i++){const email='ashyq-test-'+randomUUID()+'@example.test',password=randomUUID()+'!';const result=await call('auth',{action:'register',name:'Cloud QA '+i,email,password});assert.equal(result.status,201);assert.ok(result.cookie.includes('HttpOnly'));assert.ok(result.cookie.includes('SameSite=Lax'));assert.ok(!('password_hash' in result.data.user));users.push({id:result.data.user.id,email,password,cookie:result.cookie.split(';')[0]});}
+ for(let i=0;i<2;i++){
+  const email='ashyq-test-'+randomUUID()+'@example.test',password=randomUUID()+'!';
+  const result=await call('auth',{action:'register',name:'Cloud QA '+i,email,password});
+  assert.equal(result.status,200);
+  assert.equal(result.data.requiresOtp,true);
+  assert.ok(result.data.challengeId);
+  assert.ok(!result.cookie);
+  assert.ok(result.data.devCode);
+  assert.equal((await call('auth',{action:'verify_otp',challengeId:result.data.challengeId,code:'000000'})).status,400);
+  const verified=await call('auth',{action:'verify_otp',challengeId:result.data.challengeId,code:result.data.devCode});
+  assert.equal(verified.status,201);
+  assert.ok(verified.cookie.includes('HttpOnly'));
+  assert.ok(verified.cookie.includes('SameSite=Lax'));
+  assert.ok(!('password_hash' in verified.data.user));
+  users.push({id:verified.data.user.id,email,password,cookie:verified.cookie.split(';')[0]});
+ }
  const [a,b]=users;
  assert.equal((await call('admin',{action:'list'},b.cookie)).status,403);
  assert.equal((await call('auth',{action:'profile',name:'  '},a.cookie)).status,400);
@@ -29,7 +45,7 @@ try{
  assert.equal((await call('games',{action:'get',gameId})).status,404);
  const shared=await call('games',{action:'share',gameId},a.cookie);assert.equal(shared.status,200);assert.equal((await call('games',{action:'get',gameId,shareToken:shared.data.shareToken})).data.game.title,'Cloud quiz');
  assert.equal((await call('records',{action:'save',key:'lab:test',value:{completed:true}},a.cookie)).status,200);assert.equal((await call('records',{action:'list'},b.cookie)).data.records.length,0);
- const login=await call('auth',{action:'login',email:a.email,password:a.password});assert.equal(login.status,200);const newCookie=login.cookie.split(';')[0],loaded=await call('documents',{action:'get',docId},newCookie);assert.equal(loaded.data.doc.data.slides[0].points[0],'Persisted data');assert.equal((await call('games',{action:'list'},newCookie)).data.games.length,1);
+ const loginChallenge=await call('auth',{action:'login',email:a.email,password:a.password});assert.equal(loginChallenge.status,200);assert.equal(loginChallenge.data.requiresOtp,true);assert.ok(loginChallenge.data.challengeId);assert.ok(!loginChallenge.cookie);assert.ok(loginChallenge.data.devCode);const login=await call('auth',{action:'verify_otp',challengeId:loginChallenge.data.challengeId,code:loginChallenge.data.devCode});assert.equal(login.status,200);const newCookie=login.cookie.split(';')[0],loaded=await call('documents',{action:'get',docId},newCookie);assert.equal(loaded.data.doc.data.slides[0].points[0],'Persisted data');assert.equal((await call('games',{action:'list'},newCookie)).data.games.length,1);
  assert.equal((await call('documents',{action:'list'},newCookie,{Origin:'https://untrusted.example'})).status,403);
  await query(`INSERT INTO ashyq_works(id,owner_id,kind,title,payload,created_at,updated_at)
    SELECT $1 || '-' || seq::text,$1,'document','Archive ' || seq::text,'{}'::jsonb,$2,$2
@@ -43,14 +59,15 @@ try{
  assert.equal((await call('documents',{action:'list',after:firstPage.next},b.cookie)).data.docs.length,0);
  await call('auth',{action:'logout'},newCookie);assert.equal((await call('documents',{action:'list'},newCookie)).status,401);
  if (process.env.ASHYQ_LOCAL_ADMIN_PASSWORD && ['localhost', '127.0.0.1'].includes(new URL(base).hostname)) {
-  const adminLogin = await call('auth', {action:'login', email:'AYALI', password:process.env.ASHYQ_LOCAL_ADMIN_PASSWORD});
+  const adminLogin = await call('auth', {action:'login', email:ADMIN_LOGIN.toUpperCase(), password:process.env.ASHYQ_LOCAL_ADMIN_PASSWORD});
   assert.equal(adminLogin.status,200);
   assert.equal(adminLogin.data.user.isAdmin,true);
+  assert.equal(adminLogin.data.user.email,ADMIN_LOGIN);
   const adminCookie = adminLogin.cookie.split(';')[0];
   try {
    assert.equal((await call('admin',{action:'list'},adminCookie,{'X-Forwarded-For':'127.0.0.1'})).status,403);
    const {sections} = (await call('admin', {action:'maintenance'}, adminCookie)).data;
-   if (sections.find(section=>section.id==='presentations')?.closed === false) {
+   if (!process.env.ASHYQ_TEST_SKIP_MAINTENANCE && sections.find(section=>section.id==='presentations')?.closed === false) {
     try {
      assert.equal((await call('admin',{action:'maintenance-save',section:'presentations',closed:true,minutes:30},b.cookie)).status,403);
      assert.equal((await call('admin',{action:'maintenance-save',section:'presentations',closed:true,minutes:-1},adminCookie)).status,400);
@@ -85,7 +102,10 @@ try{
    assert.equal((await call('documents',{action:'list'},a.cookie)).status,401);
    assert.equal((await call('auth',{action:'login',email:a.email,password:a.password})).status,403);
    assert.equal((await call('admin',{action:'status',userId:a.id,blocked:false},adminCookie)).status,200);
-   assert.equal((await call('auth',{action:'login',email:a.email,password:a.password})).status,200);
+   const unblockedLogin=await call('auth',{action:'login',email:a.email,password:a.password});
+   assert.equal(unblockedLogin.status,200);
+   assert.equal(unblockedLogin.data.requiresOtp,true);
+   assert.equal((await call('auth',{action:'verify_otp',challengeId:unblockedLogin.data.challengeId,code:unblockedLogin.data.devCode})).status,200);
    console.log('PASS: local admin authorization, user analytics, private works, profile changes and session revocation');
   } finally {
    await call('auth',{action:'logout'},adminCookie);

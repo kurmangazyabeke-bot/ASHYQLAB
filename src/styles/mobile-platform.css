@@ -1,0 +1,42 @@
+@media screen and (max-width: 768px) {
+  :root {
+    --mobile-paper: #fffaf8;
+    --mobile-border: #eadfe5;
+    --mobile-surface: #fffdfc;
+    --mobile-shadow: 0 8px 26px #38263e0a;
+    --mobile-backdrop:
+      radial-gradient(ellipse 38rem 29rem at 100% 0%, #f7e5ef, transparent 78%),
+      radial-gradient(ellipse 28rem 34rem at 0% 30rem, #efedf8, transparent 76%);
+  }
+
+  body.mobile-platform {
+    background: var(--mobile-backdrop) var(--mobile-paper);
+    background-repeat: no-repeat;
+  }
+
+  .mobile-platform :is(.platform-header, .slideai-header, .account-header) {
+    border-color: var(--mobile-border);
+    box-shadow: var(--mobile-shadow);
+  }
+
+  .mobile-platform :is(.platform-header .header-link, .platform-header #subjects-link, .slideai-header nav a, .account-platform-nav a) {
+    min-height: 44px;
+  }
+
+  .mobile-platform .slideai-header nav a {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .slideai-page #slideai-root > main:has(> .slideai-welcome) {
+    padding-top: clamp(24px, 8vw, 42px);
+  }
+
+  .slideai-page .slideai-welcome {
+    padding: clamp(24px, 7vw, 42px);
+  }
+
+  .mobile-platform .cloud-dialog :is(input, select, textarea) {
+    font-size: 16px;
+  }
+}

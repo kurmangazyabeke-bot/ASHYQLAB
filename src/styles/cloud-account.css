@@ -96,8 +96,8 @@ html.cloud-auth-open { overflow: hidden; }
   position: absolute; inset: 0 4px 0 auto; width: 40px; border: 0;
   display: grid; place-items: center; border-radius: 8px; background: transparent; color: var(--auth-muted); cursor: pointer;
 }
-#cloud-password-note { color: var(--auth-muted); font-size: 11px; }
-.cloud-form-error { margin: 0; color: #be123c; font-size: 12px; }
+#cloud-password-note, .cloud-field-note { color: var(--auth-muted); font-size: 11px; line-height: 1.45; }
+.cloud-form-error { margin: 0; color: #be123c; font-size: 12px; line-height: 1.45; }
 .cloud-form-error:empty, #cloud-google-button:empty { display: none; }
 :root[data-theme="dark"] .cloud-form-error { color: #fda4af; }
 .cloud-primary {
@@ -108,8 +108,72 @@ html.cloud-auth-open { overflow: hidden; }
 }
 .cloud-primary:hover { color: #fff; background: linear-gradient(125deg, #202655, #44338c 70%, #8e316f); }
 .cloud-primary:disabled { opacity: .6; cursor: wait; }
-#cloud-auth-form .cloud-primary { justify-content: space-between; margin-top: 4px; }
-#cloud-google-button { margin-top: 12px; }
+#cloud-auth-form .cloud-primary, #cloud-otp-form .cloud-primary { justify-content: space-between; margin-top: 4px; width: 100%; }
+
+.cloud-google-wrap { margin: 0 0 14px; }
+#cloud-google-button { display: flex; justify-content: center; min-height: 44px; }
+.cloud-google-fallback {
+  box-sizing: border-box; width: 100%; min-height: 44px; padding: 9px 14px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  border: 1px solid var(--auth-line); border-radius: 10px;
+  background: var(--platform-bg, #fff); color: var(--auth-text);
+  font: 600 13px/1.3 var(--platform-font, 'Segoe UI', sans-serif); cursor: pointer;
+  transition: border-color 140ms ease, background 140ms ease;
+}
+.cloud-google-fallback:hover { border-color: #94a3b8; background: var(--auth-soft); }
+.cloud-auth-divider {
+  display: flex; align-items: center; gap: 10px; margin: 14px 0;
+  color: var(--auth-muted); font-size: 11px; font-weight: 600;
+}
+.cloud-auth-divider::before, .cloud-auth-divider::after {
+  content: ""; flex: 1; height: 1px; background: var(--auth-line);
+}
+
+#cloud-otp-form { display: grid; gap: 12px; margin: 0; }
+.cloud-otp-target {
+  display: inline-flex; align-items: center; gap: 8px; max-width: 100%;
+  padding: 8px 12px; margin: 0 0 14px; border-radius: 10px;
+  background: var(--auth-soft); border: 1px solid var(--auth-line);
+  color: var(--auth-text); font-size: 13px; font-weight: 700; word-break: break-all;
+}
+.cloud-otp-input {
+  box-sizing: border-box; width: 100%; min-height: 56px; padding: 10px 14px;
+  border: 1.5px solid var(--auth-line); border-radius: 12px;
+  background: var(--auth-soft); color: var(--auth-text);
+  font: 800 26px/1.2 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  letter-spacing: 0.34em; text-align: center; padding-left: calc(14px + 0.34em);
+}
+.cloud-otp-input:focus { border-color: #6d5ed4; outline: none; box-shadow: 0 0 0 3px #6d5ed429; }
+.cloud-otp-actions {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  margin-top: 2px;
+}
+.cloud-link-button {
+  padding: 6px 2px; border: 0; background: transparent; color: #4f46e5;
+  font: 700 12px/1.35 var(--platform-font, 'Segoe UI', sans-serif); cursor: pointer;
+}
+.cloud-link-button:hover:not(:disabled) { text-decoration: underline; }
+.cloud-link-button:disabled { color: var(--auth-muted); cursor: default; opacity: .8; }
+:root[data-theme="dark"] .cloud-link-button { color: #a5b4fc; }
+.cloud-otp-dev {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  padding: 10px 12px; margin: 0 0 12px; border-radius: 10px;
+  background: #fef9c3; border: 1px solid #facc15; color: #713f12; font-size: 12px; line-height: 1.45;
+}
+.cloud-otp-dev strong {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 15px; letter-spacing: 0.14em;
+}
+.cloud-otp-dev button {
+  padding: 5px 10px; border: 1px solid #ca8a04; border-radius: 7px;
+  background: #fffbeb; color: #713f12; font: 700 11px/1.2 var(--platform-font, 'Segoe UI', sans-serif); cursor: pointer;
+}
+:root[data-theme="dark"] .cloud-otp-dev {
+  background: #3f3107; border-color: #854d0e; color: #fef08a;
+}
+:root[data-theme="dark"] .cloud-otp-dev button {
+  background: #574309; border-color: #a16207; color: #fef9c3;
+}
 .cloud-dialog :focus-visible, .cloud-account-button:focus-visible { outline: 2px solid #7770d5; outline-offset: 3px; }
 #cloud-account-toast {
   position: fixed; z-index: 2147483647; bottom: 20px; left: 50%; transform: translate(-50%, 12px);

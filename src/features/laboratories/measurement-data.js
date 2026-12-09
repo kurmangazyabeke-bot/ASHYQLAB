@@ -3,6 +3,7 @@ import { models,calculate } from './models.js';
 import { lessonSetups } from './lesson-setups.js';
 import { timeLimit,observablesFor } from './execution.js';
 import { dynamicModels } from './run-engine.js';
+import { isWeighingLab } from './chemistry-protocol.js';
 
 export const modelVersion=lab=>lessonSetups[lab.id].modelVersion;
 export function measurement(lab,parameters,time,source='manual'){
@@ -20,5 +21,8 @@ export function restoreMeasurements(lab,raw=[]){
   return {samples,archived};
 }
 export const assessedSamples=state=>state.samples.filter(s=>['manual','sensor'].includes(s.source));
-export const assessmentConditions=(lab,state)=>new Set(assessedSamples(state).filter(s=>!practicalModels.has(lab.model)||s.protocol==='instrument-v1'&&s.verified===true).map(s=>JSON.stringify([s.parameters,dynamicModels.has(lab.model)?s.time:0]))).size;
+export const assessmentConditions=(lab,state)=>new Set(assessedSamples(state).filter(s=>{
+  if(isWeighingLab(lab))return s.protocol==='weighing-v1'&&s.verified===true;
+  return !practicalModels.has(lab.model)||s.protocol==='instrument-v1'&&s.verified===true;
+}).map(s=>JSON.stringify([s.parameters,dynamicModels.has(lab.model)?s.time:0]))).size;
 export const sourceName=(source,lang='ru')=>({manual:{kk:'Қолмен',ru:'Ручное измерение',en:'Manual measurement'},sensor:{kk:'Датчик',ru:'Датчик',en:'Sensor'},demonstration:{kk:'Демонстрация',ru:'Демонстрация',en:'Demonstration'},calculated:{kk:'Есептік қатар',ru:'Расчётная серия',en:'Calculated series'},legacy:{kk:'Бұрынғы нұсқа',ru:'Прежняя версия',en:'Legacy version'}}[source]||{kk:source,ru:source,en:source})[lang];

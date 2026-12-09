@@ -3,11 +3,17 @@ import { text,tr } from './i18n.js';
 import { labUrl,esc } from './ui.js';
 import { searchLabs } from './search.js';
 
-export function installHomeSearch(){
+export function installHomeSearch(compact){
   const input=document.querySelector('#searchInput'),results=document.querySelector('#searchResults');
   if(!input||!results)return ()=>{};
   let lang='kk',selected=-1;
   const t=(kk,ru,en)=>text(tr(kk,ru,en),lang);
+  const updatePlaceholder = () => {
+    input.placeholder = compact.matches
+      ? t('Тақырып, пән немесе сынып…', 'Тема, предмет или класс…', 'Topic, subject or grade…')
+      : t(`${labs.length} жұмыс бойынша іздеу: пән, тақырып, сынып…`, `Поиск по ${labs.length} работам: предмет, тема, класс…`, `Search ${labs.length} experiments: subject, topic, grade…`);
+  };
+  compact.addEventListener('change', updatePlaceholder);
   input.setAttribute('role','combobox');input.setAttribute('aria-autocomplete','list');input.setAttribute('aria-controls','searchResults');input.setAttribute('aria-expanded','false');input.setAttribute('autocomplete','off');results.setAttribute('role','listbox');
   input.maxLength=250;
   function hide(){results.style.display='none';input.setAttribute('aria-expanded','false');input.removeAttribute('aria-activedescendant');selected=-1;}
@@ -43,7 +49,7 @@ export function installHomeSearch(){
   document.addEventListener('click',event=>{if(!event.target.closest('.search-wrapper'))hide();});
   return currentLang=>{
     lang=['kk','ru','en'].includes(currentLang)?currentLang:'kk';
-    input.placeholder=t(`${labs.length} жұмыс бойынша іздеу: пән, тақырып, сынып…`,`Поиск по ${labs.length} работам: предмет, тема, класс…`,`Search ${labs.length} experiments: subject, topic, grade…`);
+    updatePlaceholder();
     input.setAttribute('aria-label',t('Зертханаларды іздеу','Поиск лабораторий','Search laboratories'));
     document.querySelector('#searchClear')?.setAttribute('aria-label',t('Іздеуді тазалау','Очистить поиск','Clear search'));
     if(input.value.trim())render(true);

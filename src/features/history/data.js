@@ -1,6 +1,9 @@
+import { chronicleEvents, chronicleSources } from './chronicle.js';
+
 // Original editorial summaries; sources support each date and event.
 const t=(kk,ru,en)=>({kk,ru,en});
 export const sources={
+ ...chronicleSources,
  tanbaly:['UNESCO · Tanbaly','https://whc.unesco.org/en/list/1145/'],
  silk:['UNESCO · Silk Roads','https://whc.unesco.org/en/list/1442/'],
  yasawi:['UNESCO · Yasawi','https://whc.unesco.org/en/list/1103/'],
@@ -41,6 +44,7 @@ export const eras=[
 ];
 const e=(id,year,end,lon,lat,category,place,title,body,source,precision='city')=>({id,year,end,lon,lat,category,place,title,body,source,precision});
 export const events=[
+ ...chronicleEvents,
  e('tanbaly',-1500,-1000,75.535,43.803,'culture','Таңбалы / Танбалы',t('Таңбалыдағы жартас өнері','Наскальное искусство Танбалы','Tanbaly rock art'),t('Кешеннің ерте суреттері б.з.д. II мыңжылдықтың екінші жартысына жатады. Бір күнмен даталанбайды.','Ранние изображения комплекса относятся ко второй половине II тысячелетия до н. э.; это период, а не отдельная дата.','The earliest carvings date to the second half of the second millennium BCE: a period, not a single dated event.'),'tanbaly','site'),
  e('saka',-500,-401,77.49,43.36,'culture','Есік / Иссык',t('Сақ дәуірінің Есік қорғаны','Иссыкский курган сакской эпохи','The Saka burial at Issyk'),t('Алтын киімді адам табылған жерлеу сақ мәдениетіне жатады. Датасы шамамен берілген.','Захоронение, где найден «Золотой человек», принадлежит сакской культуре. Датировка приблизительная.','The burial containing the Golden Man belongs to Saka culture. Its ancient date is approximate.'),'gold','site'),
  e('silk',-100,1600,80.25,45.65,'culture','Жетісу / Жетысу',t('Жібек жолының Жетісу торабы','Жетысуский узел Шёлковых путей','Zhetysu and the Silk Roads'),t('Дәуірлер бойы сауда жолдары тауарлармен бірге білім мен мәдениеттерді байланыстырды.','На протяжении столетий торговые пути связывали товары, знания и культуры.','Over centuries, trading networks carried goods, knowledge and cultural exchange.'),'silk','region'),
@@ -73,8 +77,30 @@ export const events=[
  e('silk-unesco',2014,2014,77.24,43.30,'culture','Талғар / Талгар',t('Жібек жолы мұрасының танылуы','Признание наследия Шёлковых путей','Recognition of Silk Roads heritage'),t('Чанъань–Тянь-Шань дәлізі, оның ішінде Қазақстандағы нысандар, ЮНЕСКО тізіміне енді.','Коридор Чанъань–Тянь-Шань, включая объекты Казахстана, включён в список ЮНЕСКО.','The Chang’an–Tianshan corridor, including sites in Kazakhstan, entered the UNESCO list.'),'silk','site')
 ].sort((a,b)=>a.year-b.year||a.id.localeCompare(b.id));
 export const eraFor=year=>eras.find(e=>year>=e.from&&year<=e.to)||eras.at(-1);
+
+export function matchingEvents({category='all',query=''}={}){
+ const q=query.toLocaleLowerCase().trim();
+ return events.filter(event=>{
+  if(category!=='all'&&event.category!==category)return false;
+  if(!q)return true;
+  const places=typeof event.place==='string'?[event.place]:Object.values(event.place);
+  return [...places,...Object.values(event.title),...Object.values(event.body)].join(' ').toLocaleLowerCase().includes(q);
+ });
+}
+
 export function visibleEvents(year,{scope='era',category='all',query=''}={}){
- const era=eraFor(year),q=query.toLocaleLowerCase().trim();return events.filter(e=>e.year<=year&&(scope==='all'||scope==='year'?scope==='all'||year<=e.end:e.end>=era.from)&&(category==='all'||e.category===category)&&(!q||[e.place,...Object.values(e.title),...Object.values(e.body)].join(' ').toLocaleLowerCase().includes(q)));
+ const era=eraFor(year);
+ return matchingEvents({category,query}).filter(event=>event.year<=year&&(scope==='all'||event.end>=(scope==='year'?year:era.from)));
+}
+
+export function nearbyEvents(year){
+ let previous;
+ for(const event of events){
+  if(event.year>year)return {previous,next:event};
+  if(event.end<year&&(!previous||event.end>=previous.end))previous=event;
+ }
+ return {previous};
 }
 export const validYear=value=>{const n=Number(value);return Number.isFinite(n)?Math.max(-1500,Math.min(2026,Math.round(n)||1)):2026;};
 export const yearLabel=(year,lang='ru')=>year<0?`${Math.abs(year)} ${t('б.з.д.','до н. э.','BCE')[lang]}`:String(year);
+export const eventPeriod=(event,lang)=>(event.approximate?'≈ ':'')+yearLabel(event.year,lang)+(event.end===event.year?'':' — '+yearLabel(event.end,lang));

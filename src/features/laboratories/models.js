@@ -1,5 +1,6 @@
 import { tr } from './i18n.js';
 import { distinctModels } from './distinct-models.js';
+import { acidReading, copperMass, equilibriumState, gasConstant, molarVolume, particleAmounts, rateState, reactionAmounts } from './chemistry.js';
 
 const c = (key, label, min, max, step, value, unit = '') => ({ key, label, min, max, step, value, unit });
 const out = (label, unit = '') => ({ label, unit });
@@ -90,7 +91,10 @@ export const models = {
     L('f пен λ тәуелсіз берілген толқын генераторы. Бір ортада жылдамдық тұрақты болғанда f артса, λ кемиді.', 'Генератор с независимыми f и λ. В одной среде при постоянной скорости рост f уменьшает λ.', 'Generator with independently set f and λ. In a fixed medium at constant speed, higher f means shorter λ.'),p=>[p.f*p.l,1/p.f]),
   gas: model('gas',[c('t',temp,200,500,10,300,'K'),c('v',volume,1,20,.5,10,'L'),c('n',L('Зат мөлшері','Количество вещества','Amount'),.1,2,.1,1,'mol')],
     [out(L('Қысым','Давление','Pressure'),'kPa'),out(L('Ішкі энергия','Внутренняя энергия','Internal energy'),'J')], 'pV = nRT; U = 3nRT/2; R = 8.314 J/(mol·K)',
-    L('Бір атомды идеал газ. Зат мөлшерін тұрақты ұстап, температура немесе көлемді өзгертіңіз.', 'Одноатомный идеальный газ. При постоянном количестве вещества меняйте температуру или объём.', 'Monatomic ideal gas. Keep amount fixed and vary temperature or volume.'),p=>[p.n*8.314*p.t/p.v,1.5*p.n*8.314*p.t]),
+    L('Бір атомды идеал газ. Зат мөлшерін тұрақты ұстап, температура немесе көлемді өзгертіңіз.', 'Одноатомный идеальный газ. При постоянном количестве вещества меняйте температуру или объём.', 'Monatomic ideal gas. Keep amount fixed and vary temperature or volume.'),p=>[p.n*gasConstant*p.t/p.v,1.5*p.n*gasConstant*p.t]),
+  molarGas: model('gas',[c('t',temp,200,500,10,300,'K'),c('n',L('Зат мөлшері','Количество вещества','Amount'),.1,2,.1,.5,'mol')],
+    [out(volume,'L'),out(L('Молярлық көлем','Молярный объём','Molar volume'),'L/mol')], 'V = nRT/p; V/n = RT/p; p = 100 kPa',
+    L('Үлгіде поршень қысымды 100 кПа деңгейінде ұстайды.','Поршень модели удерживает давление на уровне 100 кПа.','The model piston holds pressure at 100 kPa.'),p=>[p.n*molarVolume(p.t),molarVolume(p.t)]),
   coulomb: model('charges',[c('q',L('Бірінші заряд','Первый заряд','First charge'),1,10,.5,2,'μC'),c('r',L('Арақашықтық','Расстояние','Distance'),.1,2,.05,.5,'m')],
     [out(force,'N'),out(L('Өріс кернеулігі','Напряжённость поля','Electric field'),'N/C')], 'F = kq₁q₂/r²; E = kq₁/r²; q₂ = 1 μC',
     L('Оң нүктелік зарядтар вакуумда. Арақашықтықты екі есе арттырып, күшті салыстырыңыз.', 'Положительные точечные заряды в вакууме. Удвойте расстояние и сравните силу.', 'Positive point charges in vacuum. Double the distance and compare force.'),p=>[8.9875517923e9*p.q*1e-12/(p.r*p.r),8.9875517923e9*p.q*1e-6/(p.r*p.r)]),
@@ -108,22 +112,25 @@ export const models = {
     L('Бір элементтің изотоптарын салыстыру үшін протон санын тұрақты ұстаңыз. Сурет — шартты қабықша моделі.', 'Для сравнения изотопов одного элемента сохраняйте число протонов. Изображение — условная оболочечная модель.', 'Keep proton count fixed to compare isotopes of one element. The drawing is a schematic shell model.'),p=>[p.z+p.n,p.z]),
   ph: model('beaker',[c('e',L('log₁₀(C₀)','log₁₀(C₀)','log₁₀(C₀)'),-6,-1,.25,-2,'mol/L'),c('d',L('Сұйылту еселігі','Кратность разбавления','Dilution factor'),1,100,1,10)],
     [out(L('pH','pH','pH')),out(L('H⁺ концентрациясы','Концентрация H⁺','H⁺ concentration'),'mol/L')], 'C = 10ᵉ/d; [H⁺] = (C + √(C² + 4Kw))/2; pH = −log₁₀[H⁺]',
-    L('Күшті бірнегізді қышқыл, 25 °C; Kw = 10⁻¹⁴. Сұйылтудың pH-қа әсерін зерттеңіз.', 'Сильная одноосновная кислота, 25 °C; Kw = 10⁻¹⁴. Исследуйте влияние разбавления на pH.', 'Strong monoprotic acid at 25 °C; Kw = 10⁻¹⁴. Study how dilution affects pH.'),p=>{const q=10**p.e/p.d,h=(q+Math.sqrt(q*q+4e-14))/2;return[-Math.log10(h),h];}),
+    L('Күшті бірнегізді қышқыл, 25 °C; Kw = 10⁻¹⁴. Сұйылтудың pH-қа әсерін зерттеңіз.', 'Сильная одноосновная кислота, 25 °C; Kw = 10⁻¹⁴. Исследуйте влияние разбавления на pH.', 'Strong monoprotic acid at 25 °C; Kw = 10⁻¹⁴. Study how dilution affects pH.'),p=>acidReading(p.e,p.d)),
   stoichiometry: model('molecules',[c('h',L('H₂ мөлшері','Количество H₂','H₂ amount'),.5,10,.5,4,'mol'),c('o',L('O₂ мөлшері','Количество O₂','O₂ amount'),.5,5,.5,1,'mol')],
     [out(L('Түзілген су','Полученная вода','Water formed'),'mol'),out(L('Артық H₂','Избыток H₂','Excess H₂'),'mol')], '2H₂ + O₂ → 2H₂O; n(H₂O) = min(n(H₂), 2n(O₂))',
-    L('Стехиометриялық модель: реакция толық жүреді. Шектеуші реагентті анықтаңыз.', 'Стехиометрическая модель: реакция идёт полностью. Определите ограничивающий реагент.', 'Stoichiometric model with complete conversion. Identify the limiting reagent.'),p=>[Math.min(p.h,2*p.o),Math.max(0,p.h-2*p.o)]),
+    L('Бөлшектердің қайта топтасуы шартты қадамдармен көрсетілген. Шектеуші реагентті анықтаңыз.', 'Перегруппировка частиц показана в условном времени. Определите ограничивающий реагент.', 'The animation uses illustrative time. Identify the limiting reagent.'),(p,t)=>{const r=reactionAmounts(p,t);return [r.water,r.hydrogenLeft];}),
+  particleReaction: model('molecules',[c('h',L('H₂ бөлшектері','Частицы H₂','H₂ particles'),1,16,1,2),c('o',L('O₂ бөлшектері','Частицы O₂','O₂ particles'),1,8,1,1)],
+    [out(L('H₂O бөлшектері','Частицы H₂O','H₂O particles')),out(L('Қалған H₂','Остаток H₂','H₂ left')),out(L('Қалған O₂','Остаток O₂','O₂ left'))],'2H₂ + O₂ → 2H₂O',
+    L('Әр қадамда екі H₂ және бір O₂ қайта топтасады.','За один шаг перегруппируются две частицы H₂ и одна O₂.','Each step rearranges two H₂ particles and one O₂ particle.'),particleAmounts),
   rate: model('reactor',[c('t',temp,280,360,5,300,'K'),c('c',concentration,.1,2,.1,1,'mol/L')],
     [out(L('Бастапқы жылдамдық','Начальная скорость','Initial rate'),'mol/(L·s)'),out(L('Қалған концентрация','Оставшаяся концентрация','Remaining concentration'),'mol/L')], 'k = 0.05·exp[−40000/R·(1/T−1/300)]; C(t) = C₀e⁻ᵏᵗ',
-    L('Бірінші ретті реакцияның оқу үлгісі. Белсендіру энергиясы 40 кДж/моль. Температураның жылдамдыққа әсерін салыстырыңыз.', 'Учебная реакция первого порядка с энергией активации 40 кДж/моль. Сравните влияние температуры на скорость.', 'Illustrative first-order reaction, activation energy 40 kJ/mol. Compare the effect of temperature on rate.'),(p,t)=>{const k=.05*Math.exp(-40000/8.314*(1/p.t-1/300));return[k*p.c,p.c*Math.exp(-k*t)];}),
+    L('Бірінші ретті реакцияның оқу үлгісі. Белсендіру энергиясы 40 кДж/моль. Температураның жылдамдыққа әсерін салыстырыңыз.', 'Учебная реакция первого порядка с энергией активации 40 кДж/моль. Сравните влияние температуры на скорость.', 'Illustrative first-order reaction, activation energy 40 kJ/mol. Compare the effect of temperature on rate.'),(p,t)=>{const r=rateState(p,t);return [r.initialRate,r.remaining];}),
   equilibrium: model('reactor',[c('k',L('Тепе-теңдік тұрақтысы','Константа равновесия','Equilibrium constant'),.1,10,.1,2),c('c',L('Жалпы концентрация','Общая концентрация','Total concentration'),.1,3,.1,1,'mol/L')],
-    [out(L('[B] тепе-теңдікте','[B] в равновесии','Equilibrium [B]'),'mol/L'),out(L('[A] тепе-теңдікте','[A] в равновесии','Equilibrium [A]'),'mol/L')], 'A ⇌ B; K = [B]/[A]; [A]+[B] = C',
-    L('A ⇌ B идеал жүйесінің тепе-теңдік күйі. K мәнін өзгертіп, өнім үлесін салыстырыңыз.', 'Равновесное состояние идеальной системы A ⇌ B. Меняйте K и сравнивайте долю продукта.', 'Equilibrium state of an ideal A ⇌ B system. Change K and compare product fraction.'),p=>[p.c*p.k/(1+p.k),p.c/(1+p.k)]),
+    [out(L('[B] ағымдағы','Текущая [B]','Current [B]'),'mol/L'),out(L('[A] ағымдағы','Текущая [A]','Current [A]'),'mol/L')], 'K = k₊/k₋; k₊ + k₋ = 0.55 s⁻¹; [A]+[B] = C',
+    L('Бастапқыда тек A бар. Екі бағыттағы ауысу тепе-теңдікте де жалғасады.', 'В начале есть только A. Прямое и обратное превращения продолжаются и в равновесии.', 'Start with A only. Both conversions continue at equilibrium.'),(p,t)=>{const r=equilibriumState(p,t);return [r.product,r.reactant];}),
   titration: model('burette',[c('v',L('NaOH көлемі','Объём NaOH','NaOH volume'),0,50,.1,10,'mL'),c('a',L('HCl концентрациясы','Концентрация HCl','HCl concentration'),.05,.2,.01,.1,'mol/L')],
     [out(L('Ерітінді pH','pH раствора','Solution pH')),out(L('Эквиваленттік көлем','Эквивалентный объём','Equivalence volume'),'mL')], 'HCl + NaOH → NaCl + H₂O; V(HCl)=25 mL; C(NaOH)=0.1 mol/L',
     L('25 °C, күшті қышқыл мен күшті негіз. Эквиваленттік нүктеге дейінгі және кейінгі pH-ты өлшеңіз.', '25 °C, сильная кислота и сильное основание. Измерьте pH до и после точки эквивалентности.', '25 °C, strong acid and strong base. Measure pH before and after equivalence.'),p=>{const d=(p.a*25-.1*p.v)/(25+p.v),q=Math.abs(d),h=(q+Math.sqrt(q*q+4e-14))/2;return[d>=0?-Math.log10(h):14+Math.log10(h),250*p.a];}),
   electrolysis: model('circuit',[c('i',L('Ток күші','Сила тока','Current'),.1,5,.1,1,'A'),c('t',L('Электролиз уақыты','Время электролиза','Electrolysis duration'),60,1800,60,600,'s')],
     [out(L('Мыс массасы','Масса меди','Copper mass'),'g'),out(L('Электр заряды','Электрический заряд','Charge'),'C')], 'm = MIt/(zF); M(Cu)=63.546 g/mol; z=2; F=96485 C/mol',
-    L('Cu²⁺ + 2e⁻ → Cu, ток бойынша шығым 100%. Ток пен уақыттың тұнба массасына әсерін зерттеңіз.', 'Cu²⁺ + 2e⁻ → Cu, выход по току 100%. Изучите влияние тока и времени на массу осадка.', 'Cu²⁺ + 2e⁻ → Cu at 100% current efficiency. Study how current and duration affect deposited mass.'),p=>[63.546*p.i*p.t/(2*96485),p.i*p.t]),
+    L('Cu²⁺ + 2e⁻ → Cu, ток бойынша шығым 100%. Модель уақыты 60 есе жылдам өтеді.', 'Cu²⁺ + 2e⁻ → Cu, выход по току 100%. Модельное время идёт в 60 раз быстрее.', 'Cu²⁺ + 2e⁻ → Cu at 100% efficiency. Model time runs 60 times faster.'),(p,t=p.t)=>{const charge=p.i*Math.min(t,p.t);return [copperMass(charge),charge];}),
   microscope: model('cell',[c('s',L('Жасуша өлшемі','Размер клетки','Cell size'),10,100,5,40,'μm'),c('m',L('Үлкейту','Увеличение','Magnification'),40,400,20,100,'×')],
     [out(L('Кескін өлшемі','Размер изображения','Image size'),'mm'),out(L('Нақты өлшем','Истинный размер','Actual size'),'μm')], 'image size = actual size × magnification',
     L('Өсімдік жасушасының сұлбасы. Нақты өлшем өзгермегенде үлкейтудің кескінге әсерін зерттеңіз.', 'Схематическая растительная клетка. Изучите влияние увеличения на изображение при неизменном размере клетки.', 'Schematic plant cell. Study magnification while the actual cell size remains fixed.'),p=>[p.s*p.m/1000,p.s]),
@@ -216,6 +223,14 @@ export const models = {
     L('w мен b-ны қолмен өзгертіп, оқыту деректеріндегі қатені азайтыңыз. Ең жақсы параметрді өлшеммен негіздеңіз.', 'Вручную меняйте w и b, уменьшая ошибку на обучающих данных. Обоснуйте лучшие параметры измерениями.', 'Manually adjust w and b to minimize training error. Support your best parameters with measurements.'),p=>[[1,2,3,4].reduce((s,x)=>s+(p.w*x+p.b-(2*x+1))**2,0)/4,p.w*5+p.b]),
 };
 
+models.copperCell={
+  ...models.electrolysis,
+  controls:[
+    {...models.electrolysis.controls[0],min:0},
+    models.electrolysis.controls[1],
+    c('side',L('Катод: 0 — солда · 1 — оңда','Катод: 0 — слева · 1 — справа','Cathode: 0 left · 1 right'),0,1,1,1)
+  ]
+};
 Object.assign(models,distinctModels(models));
 
 export function parametersFor(lab) {

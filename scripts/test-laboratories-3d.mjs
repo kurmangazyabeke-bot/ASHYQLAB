@@ -57,6 +57,23 @@ try{
   await page.locator('[data-view=explode]').click();assert.equal(await page.locator('[data-view=explode]').getAttribute('aria-pressed'),'true');
   const view=await canvas.getAttribute('data-yaw');await page.locator('[data-lang=en]').click();await page.locator('#scene[data-ready=true]').waitFor();assert.equal(await page.locator('#scene').getAttribute('data-yaw'),view,'Translation must preserve the camera view');assert.equal(await page.locator('[data-view=explode]').getAttribute('aria-pressed'),'true');
   const download=page.waitForEvent('download');await page.locator('#snapshot').click();const image=await download;await image.saveAs(path.join(out,'snapshot.png'));assert.ok(fs.statSync(path.join(out,'snapshot.png')).size>10000);
+  await go('chemistry-8-1');
+  assert.ok(await page.evaluate(()=>{
+    const scene=document.querySelector('.stage3d').getBoundingClientRect();
+    const console=document.querySelector('#stage-console').getBoundingClientRect();
+    return Math.abs(scene.right-console.left)<2&&Math.abs(scene.top-console.top)<2;
+  }),'The parameter console sits beside the scene without covering the canvas');
+  await page.locator('#fullscreen').click();
+  await page.waitForFunction(()=>document.fullscreenElement?.classList.contains('stage-panel'));
+  await page.locator('#execution-mode').selectOption('manual');
+  await page.locator('#step').click();
+  await page.locator('#record').click();
+  assert.equal(await page.locator('#samples tbody tr').count(),1);
+  await page.locator('#fullscreen').click();
+  await page.waitForFunction(()=>!document.fullscreenElement);
+  await page.setViewportSize({width:390,height:844});
+  await page.locator('#stage-console-jump').click();
+  await page.waitForFunction(()=>document.activeElement?.id==='stage-console-title');
   for(const width of[320,390,768]){await page.setViewportSize({width,height:900});await go('physics-8-7');assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);}
-  assert.deepEqual(errors,[]);console.log('Orbit, zoom, apparatus dragging, exploded view, snapshots and mobile layouts passed.');
+  assert.deepEqual(errors,[]);console.log('Orbit, zoom, apparatus dragging, exploded view, snapshots, full-screen controls and mobile layouts passed.');
 }catch(error){console.error('3D failure:',page.url());await page.screenshot({path:path.join(out,'failure.png'),fullPage:true}).catch(()=>{});throw error;}finally{await browser.close();}

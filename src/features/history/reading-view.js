@@ -1,16 +1,29 @@
-import { events, eras, sources, categories, categoryColors, eraFor, yearLabel } from './data.js';
+import { events, eras, sources, categories, categoryColors, eraFor, yearLabel, eventPeriod, nearbyEvents } from './data.js';
 import { eventStories,eventPlaceLabel } from './event-stories.js';
 import { copy } from './copy.js';
+import { eraNotes } from './chronicle.js';
 
 const t=(lang,kk,ru,en)=>({kk,ru,en})[lang];
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const period=(item,lang)=>yearLabel(item.year,lang)+(item.end!==item.year?' — '+yearLabel(item.end,lang):'');
+const period=eventPeriod;
 const date=(event,lang)=>eventStories[event.id]?.date?new Intl.DateTimeFormat({kk:'kk-KZ',ru:'ru-RU',en:'en-GB'}[lang],{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(eventStories[event.id].date+'T12:00:00Z')):period(event,lang);
 
 export function relatedEvents(event){return (eventStories[event.id]?.related||[]).map(id=>events.find(item=>item.id===id)).filter(Boolean);}
 
 function linkedEvent(event,lang){
  return `<button data-read-event="${event.id}" aria-controls="event-detail"><time>${esc(period(event,lang))}</time><span>${esc(event.title[lang])}<small>${esc(eventPlaceLabel(event,lang))}</small></span><b aria-hidden="true">↗</b></button>`;
+}
+
+export function yearContextMarkup(year,era,lang){
+ const {previous,next}=nearbyEvents(year);
+ const links=[
+  [previous,t(lang,'Осы жылға дейін','До выбранного года','Before this year')],
+  [next,t(lang,'Осы жылдан кейін','После выбранного года','After this year')]
+ ].filter(([event])=>event);
+ return `<div class="year-context-copy"><p>${esc(era.name[lang])}</p>
+ <h3 id="year-context-title">${esc(yearLabel(year,lang))} · ${t(lang,'Дәуір аясында','Контекст года','Year in context')}</h3>
+ <p>${t(lang,'Бұл жылға атласта жеке жазба жоқ.','В атласе нет отдельной записи за этот год.','The atlas has no separate record for this year.')} ${esc(eraNotes[era.id][lang])}</p></div>
+ <div class="year-context-links chronicle-links">${links.map(([event,heading])=>`<div><small>${esc(heading)}</small>${linkedEvent(event,lang)}</div>`).join('')}</div>`;
 }
 
 export function eventDetailMarkup(event,year,lang){
@@ -22,7 +35,7 @@ export function eventDetailMarkup(event,year,lang){
 
 export function eraDetailMarkup(era,year,lang){
  const items=events.filter(event=>event.year<=era.to&&event.end>=era.from),refs=[...new Set(items.map(item=>item.source))];
- return `<header class="reader-hero era-reader-hero" style="--fact-accent:${era.color}"><div class="reader-hero-content"><div class="detail-kicker">${t(lang,'ДӘУІРГЕ ШОЛУ','ОБЗОР ЭПОХИ','ERA OVERVIEW')}</div><div class="detail-year">${yearLabel(era.from,lang)} — ${yearLabel(era.to,lang)}</div><h2>${esc(era.name[lang])}</h2><p class="detail-body reader-lead">${esc(era.summary[lang])}</p></div><div class="reader-date-art" aria-hidden="true"><span>${String(eras.indexOf(era)+1).padStart(2,'0')}</span><i></i><small>ASHYQLAB / ATLAS</small></div></header><div class="reader-columns"><div class="reader-prose"><section><div class="reader-section-label">${t(lang,'ДӘУІРДІ ЗЕРТТЕУ','ИССЛЕДУЙТЕ ЭПОХУ','EXPLORE THIS ERA')}</div><h3>${esc(era.subtitle[lang])}</h3><p>${t(lang,'Төмендегі оқиғаны таңдаңыз: карта оның жылына ауысып, толық карточка ашылады. Шкаладағы кезеңдер — оқу кезеңдеуі; олар мемлекет шекараларының өзгеруімен әрдайым сәйкес келмейді.','Выберите событие ниже: карта перейдёт к его году и откроет подробный материал. Границы эпох обозначают учебную периодизацию и не всегда совпадают с изменениями государственных границ.','Choose an event below to move the map to its year and open its detailed record. Era boundaries are a teaching framework and do not always coincide with changes in political borders.')}</p></section><div class="chronicle-links">${items.map(item=>linkedEvent(item,lang)).join('')}</div></div><aside class="reader-evidence"><h3>${t(lang,'Дереккөздер','Источники эпохи','Era sources')}</h3><div class="era-reader-sources">${refs.map(id=>`<a href="${esc(sources[id][1])}" target="_blank" rel="noopener">${esc(sources[id][0])} ↗</a>`).join('')}</div><p class="reader-era-note">${t(lang,'Кейбір оқиғалар бірнеше дәуірді қамтитын ұзақ үдерістерді көрсетеді.','Некоторые карточки описывают длительные процессы, охватывающие несколько эпох.','Some records describe long processes that span more than one era.')}</p></aside></div>`;
+ return `<header class="reader-hero era-reader-hero" style="--fact-accent:${era.color}"><div class="reader-hero-content"><div class="detail-kicker">${t(lang,'ДӘУІРГЕ ШОЛУ','ОБЗОР ЭПОХИ','ERA OVERVIEW')}</div><div class="detail-year">${yearLabel(era.from,lang)} — ${yearLabel(era.to,lang)}</div><h2>${esc(era.name[lang])}</h2><p class="detail-body reader-lead">${esc(era.summary[lang])}</p></div><div class="reader-date-art" aria-hidden="true"><span>${String(eras.indexOf(era)+1).padStart(2,'0')}</span><i></i><small>ASHYQLAB / ATLAS</small></div></header><div class="reader-columns"><div class="reader-prose"><section><div class="reader-section-label">${t(lang,'ДӘУІРДІ ЗЕРТТЕУ','ИССЛЕДУЙТЕ ЭПОХУ','EXPLORE THIS ERA')}</div><h3>${esc(era.subtitle[lang])}</h3><p>${esc(eraNotes[era.id][lang])}</p><p>${t(lang,'Төмендегі оқиғаны таңдаңыз: карта оның жылына ауысып, толық карточка ашылады. Шкаладағы кезеңдер — оқу кезеңдеуі; олар мемлекет шекараларының өзгеруімен әрдайым сәйкес келмейді.','Выберите событие ниже: карта перейдёт к его году и откроет подробный материал. Границы эпох обозначают учебную периодизацию и не всегда совпадают с изменениями государственных границ.','Choose an event below to move the map to its year and open its detailed record. Era boundaries are a teaching framework and do not always coincide with changes in political borders.')}</p></section><div class="chronicle-links">${items.map(item=>linkedEvent(item,lang)).join('')}</div></div><aside class="reader-evidence"><h3>${t(lang,'Дереккөздер','Источники эпохи','Era sources')}</h3><div class="era-reader-sources">${refs.map(id=>`<a href="${esc(sources[id][1])}" target="_blank" rel="noopener">${esc(sources[id][0])} ↗</a>`).join('')}</div><p class="reader-era-note">${t(lang,'Кейбір оқиғалар бірнеше дәуірді қамтитын ұзақ үдерістерді көрсетеді.','Некоторые карточки описывают длительные процессы, охватывающие несколько эпох.','Some records describe long processes that span more than one era.')}</p></aside></div>`;
 }
 
 export function eventTimelineMarkup(visible,selected,lang){

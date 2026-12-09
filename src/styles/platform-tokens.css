@@ -1,4 +1,36 @@
-/* AshyqLab identity shared with the home page and presentation generator. */
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;650;700;750;800;900&family=Urbanist:wght@600;700;800;900&display=swap');
-:root{--platform-navy:#0f172a;--platform-indigo:#1e1b4b;--platform-rose:#e11d48;--platform-text:#0f172a;--platform-muted:#64748b;--platform-bg:#fff;--platform-surface:rgba(255,255,255,.96);--platform-soft:#f8fafc;--platform-line:#e2e8f0;--platform-gradient:linear-gradient(135deg,#0f172a 0%,#1e1b4b 55%,#e11d48 100%);--platform-shadow:0 12px 36px #0f172a08,0 2px 5px #0f172a04;--platform-font:'Inter','Segoe UI',Arial,sans-serif;--platform-heading:'Urbanist','Inter','Segoe UI',Arial,sans-serif;--platform-width:1160px}
-:root[data-theme=dark]{--platform-text:#f8fafc;--platform-muted:#a5b4cc;--platform-bg:#0b1020;--platform-surface:rgba(19,27,48,.96);--platform-soft:#1a243a;--platform-line:#2b3954;--platform-shadow:0 12px 36px #0002,0 2px 5px #0001}
+/* AshyqLab unified identity tokens — Obsidian Dark & Pearl Light editorial system */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;650;700;750;800;900&family=Pixelify+Sans:wght@400;600;700&family=Urbanist:wght@600;700;800;900&display=swap');
+@import url('https://db.onlinewebfonts.com/c/8cb707a9b8a73f8a7403336b861c3074?family=BubbledotICG-FinePos');
+
+:root,
+:root[data-theme="light"] {
+  --platform-navy: #09090b;
+  --platform-indigo: #18181b;
+  --platform-rose: #e11d48;
+  --platform-text: #09090b;
+  --platform-muted: #64748b;
+  --platform-bg: #fafafa;
+  --platform-surface: rgba(255, 255, 255, 0.96);
+  --platform-soft: #f4f4f6;
+  --platform-line: rgba(15, 23, 42, 0.10);
+  --platform-gradient: linear-gradient(135deg, #09090b 0%, #18181b 65%, #27272a 100%);
+  --platform-shadow: 0 10px 30px rgba(15, 23, 42, 0.06), 0 2px 6px rgba(15, 23, 42, 0.03);
+  --platform-font: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --platform-heading: 'Inter', 'Urbanist', 'Segoe UI', system-ui, sans-serif;
+  --platform-display: 'BubbledotICG-FinePos', 'Pixelify Sans', ui-monospace, monospace;
+  --platform-width: 1160px;
+}
+
+:root[data-theme="dark"] {
+  --platform-navy: #ffffff;
+  --platform-indigo: #e4e4e7;
+  --platform-rose: #fb7185;
+  --platform-text: #ffffff;
+  --platform-muted: #8e8e8e;
+  --platform-bg: #000000;
+  --platform-surface: rgba(17, 17, 21, 0.96);
+  --platform-soft: #18181e;
+  --platform-line: rgba(255, 255, 255, 0.11);
+  --platform-gradient: linear-gradient(135deg, #ffffff 0%, #f4f4f5 100%);
+  --platform-shadow: 0 18px 46px rgba(0, 0, 0, 0.55), 0 2px 8px rgba(0, 0, 0, 0.35);
+}

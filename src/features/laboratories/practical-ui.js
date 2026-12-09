@@ -1,8 +1,9 @@
 import { text } from './i18n.js';
 import { esc } from './ui.js';
-import { practicalModels,practicalActive,hiddenParameter,checkPractical } from './practical.js';
-import { format } from './scene.js';
+import { practicalModels,practicalActive,hiddenParameter,checkPractical,titrationSamples } from './practical.js';
+import { drawPlot, format } from './scene.js';
 import { models } from './models.js';
+import { titrationDoseSteps } from './chemistry-investigations.js';
 const t=(lang,kk,ru,en)=>text({kk,ru,en},lang);
 const titles={lever:['Иінтіректі теңгеріңіз','Уравновесьте рычаг','Balance the lever'],spring:['Динамометрді калибрлеңіз','Откалибруйте динамометр','Calibrate the spring'],pendulum:['Маятникпен g анықтаңыз','Определите g маятником','Measure g with a pendulum'],microscope:['Жасуша өлшемін өлшеңіз','Измерьте размер клетки','Measure the cell size'],titration:['Белгісіз қышқылды титрлеңіз','Титруйте неизвестную кислоту','Titrate an unknown acid']};
 const instructions={lever:['Оң жүкті таңдаңыз. Иінтірек көлденең болғанда нәтижені тексеріп, жазыңыз.','Выберите правый груз. Когда балка станет горизонтальной, проверьте равенство моментов и запишите результат.','Choose the right load. When the beam is level, check the moments and record the result.'],spring:['Жүкті алыңыз (F=0), бастапқы ұзындықты өлшеңіз. Күш беріп, екінші ұзындықты оқыңыз. k=100F/(L−L₀), ұзындықтар cm.','Снимите нагрузку (F=0) и отметьте начальную длину. Нагрузите пружину, снимите второй отсчёт. Рассчитайте k=100F/(L−L₀), длины в cm.','Unload (F=0) and mark the initial length. Apply force and read the loaded length. Calculate k=100F/(L−L₀), with lengths in cm.'],pendulum:['L таңдаңыз, N толық тербелісті бақылаңыз. T=t/N, g=4π²L/T². Таймердің дәлдігі 0.01 s.','Выберите L и число полных колебаний N. Запустите опыт и дождитесь счётчика. Снимите время t, рассчитайте T=t/N и g=4π²L/T². Разрешение таймера 0.01 s.','Choose L and N complete oscillations. Run until the counter finishes. Read t, calculate T=t/N and g=4π²L/T². Timer resolution: 0.01 s.'],microscope:['Объективті таңдаңыз, кескін енін шкаламен өлшеңіз. Нақты өлшем = 1000·кескін(mm)/үлкейту.','Выберите увеличение, измерьте ширину изображения по шкале. Истинный размер (μm) = 1000·размер изображения (mm)/увеличение.','Choose magnification and measure image width against the scale. True size (μm) = 1000·image size (mm)/magnification.'],titration:['25 mL қышқыл. NaOH: 0.1 mol/L. Бюретканы нөлге қойып, pH≈7 болғанша негіз қосыңыз. C=0.1·ΔV/25.','Проба кислоты: 25 mL. NaOH: 0.1 mol/L. Начните с нулевого отсчёта бюретки и добавляйте основание до pH≈7. Рассчитайте C=0.1·ΔV/25.','Acid sample: 25 mL. NaOH: 0.1 mol/L. Set the initial burette reading and add base until pH≈7. Calculate C=0.1·ΔV/25.']};
@@ -12,7 +13,15 @@ export function practicalMarkup(lab,state,lang){
   if(!practicalModels.has(lab.model))return '';
   const pr=state.practical,index=['kk','ru','en'].indexOf(lang),field=(key,label,value,min,max,step,unit)=>`<label>${label}<span><input id="practical-${key}" data-practical="${key}" type="number" min="${min}" max="${max}" step="${step}" value="${esc(value)}"> ${unit}</span></label>`;
   const answerLabel={spring:t(lang,'k бағасы','Оценка k','Estimated k'),pendulum:t(lang,'g бағасы','Оценка g','Estimated g'),microscope:t(lang,'Нақты өлшем','Истинный размер','Actual size'),titration:t(lang,'Қышқыл концентрациясы','Концентрация кислоты','Acid concentration')}[lab.model];
-  return `<section id="practical-panel" class="practical-panel" ${practicalActive(lab,state)?'':'hidden'}><span class="practical-kicker">${t(lang,'ӨЛШЕУ ПРАКТИКУМЫ','ИЗМЕРИТЕЛЬНЫЙ ПРАКТИКУМ','MEASUREMENT WORKSHOP')}</span><h3>${titles[lab.model][index]}</h3><p>${instructions[lab.model][index]}</p><p class="practical-note">${t(lang,'Бұл — идеал аспаптары бар оқу моделі. Белгісіз шама есептен кейін тексеріледі.','Учебная модель с идеальными приборами. Неизвестная величина проверяется после вашего расчёта.','Educational model with ideal instruments. The unknown is checked after your calculation.')}</p><div class="practical-fields">${lab.model==='lever'?field('counterMass',t(lang,'Оң жүк','Правый груз','Right load'),pr.counterMass,0,10000,5,'g'):''}${lab.model==='pendulum'?field('cycles',t(lang,'Толық тербелістер N','Полных колебаний N','Full oscillations N'),pr.cycles,1,10,1,''):''}${lab.model!=='lever'?field('answer',answerLabel,pr.answer,0,lab.model==='microscope'?1000:10000,lab.model==='titration'?.001:.01,{spring:'N/m',pendulum:'m/s²',microscope:'μm',titration:'mol/L'}[lab.model]):''}</div><div class="practical-actions">${['spring','titration'].includes(lab.model)?`<button data-practical-action="zero">${t(lang,'Бастапқы отсчёт','Начальный отсчёт','Initial reading')}</button>`:''}${lab.model==='titration'?`<button data-practical-dose="1">+1 mL</button><button data-practical-dose=".1">+0.1 mL</button>`:''}${lab.model!=='lever'?`<button data-practical-action="read">${t(lang,'Показанияны алу','Снять показания','Take reading')}</button>`:''}<button class="primary" data-practical-action="check">${t(lang,'Нәтижені тексеру','Проверить результат','Check result')}</button></div><output id="practical-reading"></output><p id="practical-feedback" role="status"></p></section>`;
+  const titration=lab.model==='titration';
+  const specimens=titration?titrationSamples(lab):[];
+  const sampleSelector=titration?`<label>${t(lang,'Үлгі','Образец','Sample')}<select id="titration-specimen">${specimens.map((value,i)=>`<option value="${i}" ${state.parameters.a===value?'selected':''}>${'ABCD'[i]}</option>`).join('')}</select></label>`:'';
+  const curve=titration?`<div class="titration-curve" id="titration-curve" hidden>
+    <label class="curve-scale"><input id="titration-closeup" type="checkbox">${t(lang,'Ағымдағы көлем маңы','Увеличить область у мениска','Zoom near the meniscus')}</label>
+    <canvas id="titration-plot" role="img" aria-label="${t(lang,'Титрлеу қисығы','Кривая титрования','Titration curve')}"></canvas>
+    <output id="titration-slope"></output>
+  </div>`:'';
+  return `<section id="practical-panel" class="practical-panel" ${practicalActive(lab,state)?'':'hidden'}><span class="practical-kicker">${t(lang,'ӨЛШЕУ ПРАКТИКУМЫ','ИЗМЕРИТЕЛЬНЫЙ ПРАКТИКУМ','MEASUREMENT WORKSHOP')}</span><h3>${titles[lab.model][index]}</h3><p>${instructions[lab.model][index]}</p><p class="practical-note">${t(lang,'Бұл — идеал аспаптары бар оқу моделі. Белгісіз шама есептен кейін тексеріледі.','Учебная модель с идеальными приборами. Неизвестная величина проверяется после вашего расчёта.','Educational model with ideal instruments. The unknown is checked after your calculation.')}</p><div class="practical-fields">${sampleSelector}${lab.model==='lever'?field('counterMass',t(lang,'Оң жүк','Правый груз','Right load'),pr.counterMass,0,10000,5,'g'):''}${lab.model==='pendulum'?field('cycles',t(lang,'Толық тербелістер N','Полных колебаний N','Full oscillations N'),pr.cycles,1,10,1,''):''}${lab.model!=='lever'?field('answer',answerLabel,pr.answer,0,lab.model==='microscope'?1000:10000,lab.model==='titration'?.001:.01,{spring:'N/m',pendulum:'m/s²',microscope:'μm',titration:'mol/L'}[lab.model]):''}</div><div class="practical-actions">${['spring','titration'].includes(lab.model)?`<button data-practical-action="zero">${t(lang,'Бастапқы отсчёт','Начальный отсчёт','Initial reading')}</button>`:''}${titration?titrationDoseSteps(lab).map(step=>`<button data-practical-dose="${String(step).replace(/^0\./,'.')}">+${step} mL</button>`).join(''):''}${lab.model!=='lever'?`<button data-practical-action="read">${t(lang,'Показанияны алу','Снять показания','Take reading')}</button>`:''}<button class="primary" data-practical-action="check">${t(lang,'Нәтижені тексеру','Проверить результат','Check result')}</button></div><output id="practical-reading"></output>${curve}<p id="practical-feedback" role="status"></p></section>`;
 }
 export function syncPracticalUI(lab,state,lang){
   const panel=document.querySelector('#practical-panel');if(!panel)return;
@@ -22,8 +31,27 @@ export function syncPracticalUI(lab,state,lang){
   const time=document.querySelector('#time-control');if(time){time.disabled=active;time.closest('.parameter-control').hidden=active;}
   const scenarios=document.querySelector('.scenario-bar');if(scenarios)scenarios.hidden=active;
   const sweep=document.querySelector('#sweep');if(sweep)sweep.disabled=active;
-  const guide=document.querySelector('.experiment-run-guide > span');if(guide)guide.hidden=active;
   const reading=document.querySelector('#practical-reading'),c=pr.capture;
+  if(lab.model==='titration'){
+    document.querySelector('#titration-specimen').value=titrationSamples(lab).indexOf(state.parameters.a);
+    const curve=document.querySelector('#titration-curve');
+    curve.hidden=!active||!pr.series.length;
+    if(!curve.hidden){
+      const canvas=document.querySelector('#titration-plot'),points=[...pr.series].sort((a,b)=>a.v-b.v);
+      const current=state.parameters.v,closeup=document.querySelector('#titration-closeup').checked;
+      const visiblePoints=closeup?points.filter(point=>Math.abs(point.v-current)<=2):points;
+      const signature=JSON.stringify([points,current,closeup,canvas.clientWidth,lang]);
+      if(canvas.dataset.signature!==signature){
+        canvas.dataset.signature=signature;
+        drawPlot(canvas,lab,visiblePoints,'v',lang,true,0,{height:155,xLabel:'V(NaOH) · mL',xValue:p=>p.v,yValue:p=>p.ph,numbered:false,highlight:p=>p.v===current});
+      }
+      const intervals=points.slice(1).map((point,i)=>({start:points[i].v,end:point.v,slope:Math.abs(point.ph-points[i].ph)/(point.v-points[i].v)}));
+      const smallest=Math.min(...intervals.map(point=>point.end-point.start));
+      const best=intervals.filter(point=>point.end-point.start<=smallest+1e-7).sort((a,b)=>b.slope-a.slope)[0];
+      document.querySelector('#titration-slope').textContent=best?`${t(lang,'Ең тік өлшенген аралық','Наибольший наклон при минимальном шаге','Steepest interval at the smallest measured step')} · ${format(best.start)}–${format(best.end)} mL · ${format(best.slope)} ΔpH/mL`:'';
+    }
+  }
+
   reading.textContent=c?.condition===JSON.stringify(state.parameters)?({spring:()=>`L₀=${format(c.initialLength)} cm · L=${format(c.finalLength)} cm · F=${format(c.force)} N`,pendulum:()=>`N=${c.cycles} · t=${format(c.elapsed)} s · L=${format(c.length)} m`,microscope:()=>`${t(lang,'Кескін ені','Ширина изображения','Image width')}: ${format(c.imageLength)} mm · ${c.magnification}×`,titration:()=>`V₀=${format(c.initialVolume)} mL · V=${format(c.finalVolume)} mL · pH=${format(c.ph)}`}[lab.model]?.()||''):pr.zeroed&&lab.model==='spring'?'L₀=10 cm':pr.zeroed&&lab.model==='titration'?'V₀=0 mL':'';
   const feedback=document.querySelector('#practical-feedback');if(pr.verified){feedback.textContent=practicalMessage(checkPractical(lab,state.parameters,pr).code,lang);feedback.className='feedback good';}else if(feedback.classList.contains('good')){feedback.textContent='';feedback.className='feedback';}
   for(const [name,value]of Object.entries({counterMass:pr.counterMass,cycles:pr.cycles,answer:pr.answer})){const input=document.querySelector('#practical-'+name);if(input&&document.activeElement!==input)input.value=value;}

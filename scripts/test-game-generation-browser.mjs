@@ -1,0 +1,102 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {createRequire} from 'node:module';
+import dotenv from 'dotenv';
+dotenv.config({path: '.env.local', quiet: true});
+const {chromium} = createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE || 'playwright');
+const base = process.env.LAB_BASE_URL || 'http://localhost:3000';
+const browser = await chromium.launch({headless: true, args: ['--enable-unsafe-swiftshader']});
+const context = await browser.newContext({viewport: {width: 1440, height: 1000}});
+const page = await context.newPage();
+const errors = [], ids = [], dialogs = [];
+page.on('pageerror', error => errors.push(error.message));
+page.on('dialog', dialog => { dialogs.push(dialog.type()); dialog.dismiss(); });
+const buttons = page.locator('[onclick="aiOpenGenerator(event)"]');
+const notice = page.locator('#studio-ai-feedback');
+const topicInput = page.locator('#studio-ai-topic');
+const submit = page.locator('#studio-ai-generate');
+async function generate(topic, opener = buttons.first()) {
+  await opener.click();
+  await topicInput.fill(topic);
+  await submit.click();
+}
+try {
+  const login = await context.request.post(base + '/api/auth', {data: {action: 'login', email: 'ayali@ashyqlab.kz', password: process.env.ASHYQ_LOCAL_ADMIN_PASSWORD}});
+  assert.equal(login.status(), 200, 'local admin session');
+  await page.goto(base + '/studio.html', {waitUntil: 'domcontentloaded'});
+  await page.waitForFunction(() => window.AshyqAuth?.currentUser);
+  await page.evaluate(() => navigate('editor', 'balloon'));
+  await buttons.last().click();
+  await topicInput.waitFor({state: 'visible'});
+  await page.waitForFunction(() => document.activeElement.id === 'studio-ai-topic');
+  assert.equal(await topicInput.evaluate(input => input === document.activeElement), true);
+  await page.locator('.studio-ai-examples button').first().click();
+  assert.match(await topicInput.inputValue(), /Химия, 7-сынып/);
+  await page.keyboard.press('Escape');
+  assert.equal(await page.locator('#studio-ai-form').isVisible(), false);
+  assert.equal(await buttons.last().evaluate(button => button === document.activeElement), true);
+  await buttons.last().click();
+  await topicInput.waitFor({state: 'visible'});
+  assert.match(await topicInput.inputValue(), /Химия, 7-сынып/);
+  await page.locator('.studio-ai-cancel').click();
+  for (const template of ['balloon', 'quiz']) {
+    await page.evaluate(template => navigate('editor', template), template);
+    const generated = page.waitForResponse(response => response.url().endsWith('/api/generate'), {timeout: 75000}).catch(error => error);
+    await generate('Химия, 7-сынып: химиялық элементтер мен олардың таңбалары');
+    await page.waitForFunction(() => document.querySelector('[onclick="aiOpenGenerator(event)"]')?.disabled);
+    assert.equal(await buttons.first().isDisabled(), true);
+    assert.equal((await generated).status(), 200);
+    await page.locator('.studio-ai-notice[data-kind="success"]').waitFor({timeout: 75000});
+    const game = await page.evaluate(() => structuredClone(state.editorData));
+    assert.equal(game.items.length, 4);
+    assert.ok(game.id);
+    assert.match(await topicInput.inputValue(), /Химия, 7-сынып/);
+    fs.mkdirSync('test-results/games', {recursive: true});
+    await page.screenshot({path: `test-results/games/${template}-inline-generation.png`, fullPage: true});
+    ids.push(game.id);
+    const saved = await context.request.post(base + '/api/games', {data: {action: 'get', gameId: game.id}});
+    assert.equal(saved.status(), 200);
+    assert.deepEqual((await saved.json()).game.items, game.items);
+    await page.reload({waitUntil: 'domcontentloaded'});
+    await page.waitForFunction(() => window.AshyqAuth?.currentUser);
+    await page.evaluate(async ({id, template}) => {
+      const {game} = await AshyqAuth.api('games', {action: 'get', gameId: id});
+      state.activeTemplate = template;
+      state.editorData = game;
+      state.view = 'game';
+      render();
+    }, {id: game.id, template});
+    await page.locator('#game-canvas').waitFor();
+    assert.ok((await page.locator('#game-canvas').innerHTML()).length > 100);
+    console.log(template + ': real AI generation, persistence after reload, game launch passed');
+  }
+  await page.evaluate(() => navigate('editor', 'balloon'));
+  const before = await page.evaluate(() => JSON.stringify(state.editorData));
+  await page.route('**/api/generate', route => route.fulfill({status: 429, contentType: 'application/json', body: JSON.stringify({error: 'Лимит генерации временно исчерпан. Попробуйте позже.'})}));
+  await generate('Химия');
+  await page.locator('.studio-ai-notice[data-kind="error"]').waitFor();
+  assert.match(await notice.textContent(), /Лимит генерации/);
+  assert.equal(await page.evaluate(() => JSON.stringify(state.editorData)), before);
+  assert.equal(await buttons.first().isEnabled(), true);
+  assert.equal(await topicInput.inputValue(), 'Химия');
+  await page.unroute('**/api/generate');
+  await page.route('**/api/generate', route => route.fulfill({contentType: 'application/json', body: JSON.stringify({candidates: [{content: {parts: [{text: '[{"q":"invalid"}]'}]}}]})}));
+  await generate('Химия', buttons.last());
+  await page.waitForFunction(() => document.getElementById('studio-ai-feedback').textContent.includes('неполные данные'));
+  assert.equal(await page.evaluate(() => JSON.stringify(state.editorData)), before);
+  await page.unroute('**/api/generate');
+  await page.setViewportSize({width: 390, height: 844});
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), true);
+  fs.mkdirSync('test-results/games', {recursive: true});
+  await page.screenshot({path: 'test-results/games/generation-error-mobile.png', fullPage: true});
+  await page.locator('#studio-ai-form').screenshot({path: 'test-results/games/inline-form-mobile.png'});
+  assert.deepEqual(errors, []);
+  assert.deepEqual(dialogs, [], 'no native browser dialogs');
+  console.log('Inline form: examples, keyboard focus, cancel, retained topic, no browser dialogs, error recovery and mobile layout passed');
+} catch (error) {
+  console.error('Browser diagnostics:', JSON.stringify({errors, notice: await notice.textContent().catch(() => '')}));
+  throw error;
+} finally {
+  for (const gameId of ids) await context.request.post(base + '/api/games', {data: {action: 'delete', gameId}});
+  await browser.close();
+}

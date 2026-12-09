@@ -21,6 +21,18 @@ try {
  await page.goto(base+'/history.html?year=1991&layers=1110');await ready();await page.locator('[data-timeline-event=independence]').focus();await page.keyboard.press('Enter');await revealed();assert.equal(await page.locator('#event-detail h2').textContent(),'Независимость Казахстана');assert.equal(await page.locator('[data-timeline-event=independence]').getAttribute('aria-pressed'),'true');
  for(const lang of ['kk','en','ru']){await page.locator('[data-lang='+lang+']').click();assert.ok((await page.locator('.reader-prose').textContent()).length>100);assert.ok((await page.locator('#back-to-map').textContent()).length>5);}
  for(const width of [320,390,768]){await page.setViewportSize({width,height:900});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Overflow at '+width);await page.locator('[data-timeline-event=independence]').click();await revealed();if(width===390)await page.locator('#history-reading').screenshot({path:out+'/mobile.png'});}
+ await page.setViewportSize({width:390,height:900});
+ await page.goto(base+'/history.html?year=2006&scope=year');await ready();
+ const contextCard=page.locator('#year-context');
+ await contextCard.waitFor({state:'visible'});
+ assert.match(await page.locator('#year-context-title').textContent(),/2006/);
+ assert.equal(await page.locator('#map-events [data-event=saryarka]').count(),0);
+ assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Overflow in year context');
+ await contextCard.screenshot({path:out+'/year-context-mobile.png'});
+ await contextCard.locator('[data-read-event=saryarka]').click();await revealed();
+ assert.equal(await page.locator('#year-number').inputValue(),'2008');
+ assert.equal(await page.locator('#map-events [data-event=saryarka]').count(),1);
+ assert.equal(await contextCard.isVisible(),false);
  assert.equal(await page.locator('#theme-toggle').count(),0);await page.locator('#history-reading').screenshot({path:out+'/light.png'});assert.deepEqual(errors,[]);
- console.log('PASS: map and timeline facts open full-width details below the map; scroll/focus, era records, linked dates, translations, mobile and dark theme');
+ console.log('PASS: map and timeline facts open full-width details; era records, linked dates, year context, translations and mobile layout');
 }catch(error){await page.screenshot({path:out+'/failure.png',fullPage:true});throw error;}finally{await browser.close();}

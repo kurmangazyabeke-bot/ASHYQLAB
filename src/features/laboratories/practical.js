@@ -1,18 +1,30 @@
 import { calculate } from './models.js';
+import { weighingActive, weighingInstruction } from './chemistry-protocol.js';
 export const practicalModels=new Set(['lever','spring','pendulum','microscope','titration']);
 export const practicalActive=(lab,state)=>practicalModels.has(lab.model)&&state?.executionMode==='manual';
 export const hiddenParameter=lab=>({spring:'k',pendulum:'g',microscope:'s',titration:'a'}[lab.model]);
+export const titrationStarts = lab => lab.model==='titration'?{v:0}:{};
+export const titrationSamples = lab => [lab.initial.a,...[.08,.12,.18].filter(value=>value!==lab.initial.a)];
 export const practicalCondition=p=>JSON.stringify(p);
 const round=(value,step)=>Math.round(value/step)*step;
 export function practicalState(raw={}){
-  return {counterMass:Number.isFinite(raw.counterMass)?Math.max(0,Math.min(10000,raw.counterMass)):200,cycles:Number.isInteger(raw.cycles)?Math.max(1,Math.min(10,raw.cycles)):10,answer:typeof raw.answer==='string'?raw.answer.slice(0,40):'',zeroed:raw.zeroed===true,capture:raw.capture&&typeof raw.capture==='object'?{...raw.capture}:null,verified:false};
+  return {counterMass:Number.isFinite(raw.counterMass)?Math.max(0,Math.min(10000,raw.counterMass)):200,cycles:Number.isInteger(raw.cycles)?Math.max(1,Math.min(10,raw.cycles)):10,answer:typeof raw.answer==='string'?raw.answer.slice(0,40):'',zeroed:raw.zeroed===true,capture:raw.capture&&typeof raw.capture==='object'?{...raw.capture}:null,series:Array.isArray(raw.series)?raw.series.filter(point=>point&&Number.isFinite(point.v)&&point.v>=0&&point.v<=50&&Number.isFinite(point.ph)&&point.ph>=0&&point.ph<=14).slice(-101):[],verified:false};
+}
+export function updateTitrationSeries(lab,p,pr){
+  if(!pr.zeroed)return;
+  const point={v:p.v,ph:calculate(lab,p)[0]};
+  const prior=pr.series.findIndex(item=>item.v===p.v);
+  if(prior>=0)pr.series[prior]=point;
+  else pr.series=[...pr.series,point].slice(-101);
 }
 export function pendulumDuration(p,pr){return pr.cycles*2*Math.PI*Math.sqrt(p.l/p.g);}
 export function capturePractical(lab,p,time,pr,action='read'){
   if(action==='zero'){
     if(lab.model==='spring'&&p.f!==0)return 'unload';
     if(lab.model==='titration'&&p.v!==0)return 'empty';
-    pr.zeroed=true;pr.capture=null;pr.verified=false;return 'zeroed';
+    pr.zeroed=true;pr.capture=null;pr.verified=false;
+    if(lab.model==='titration'){pr.series=[];updateTitrationSeries(lab,p,pr);}
+    return 'zeroed';
   }
   let reading;
   if(lab.model==='spring'){
@@ -24,7 +36,7 @@ export function capturePractical(lab,p,time,pr,action='read'){
   }else if(lab.model==='microscope')reading={imageLength:round(p.s*p.m/1000,.1),magnification:p.m};
   else if(lab.model==='titration'){
     if(!pr.zeroed)return 'zeroFirst';const ph=calculate(lab,p,0)[0];if(p.v<=0||ph<6||ph>8)return 'endpoint';
-    reading={initialVolume:0,finalVolume:round(p.v,.1),titrantConcentration:.1,acidVolume:25,ph};
+    reading={initialVolume:0,finalVolume:round(p.v,.1),deliveredVolume:round(p.v,.1),titrantConcentration:.1,acidVolume:25,ph};
   }else return 'balance';
   pr.capture={...reading,condition:practicalCondition(p),kind:lab.model};pr.verified=false;return 'captured';
 }
@@ -53,6 +65,7 @@ export function checkPractical(lab,p,pr){
   return {passed:Math.abs(value-estimate)<=tolerance,code:Math.abs(value-estimate)<=tolerance?'correct':'recalculate',estimate,tolerance};
 }
 export function practicalReadings(lab,p,values,state){
+  if(weighingActive(lab,state)&&weighingInstruction(lab,state,{record:true}))return values.map(()=>null);
   if(!practicalActive(lab,state))return values;
   const pr=state.practical||practicalState(),c=pr.capture?.condition===practicalCondition(p)?pr.capture:null,verified=pr.verified&&checkPractical(lab,p,pr).passed;
   if(lab.model==='lever')return [pr.counterMass,values[1]];

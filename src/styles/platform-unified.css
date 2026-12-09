@@ -1,0 +1,1072 @@
+/* ==========================================================================
+   AshyqLab — Unified Editorial Design System (All Platform Pages)
+   Matches index.html: Obsidian Dark (#000000) & Pearl Light (#fafafa),
+   retro dot-matrix page titles (white in dark / milky-pink-white gradient in light),
+   ambient silk/orbital canvas backdrop, three-dot pill nav, & glowing pill CTAs.
+   ========================================================================== */
+
+@import url('./platform-tokens.css');
+
+:root {
+  --u-bg: #fafafa;
+  --u-surface: rgba(255, 255, 255, 0.92);
+  --u-surface-solid: #ffffff;
+  --u-surface-2: #f4f4f6;
+  --u-border: rgba(15, 23, 42, 0.10);
+  --u-border-strong: rgba(15, 23, 42, 0.20);
+  --u-text: #09090b;
+  --u-muted: #52525b;
+  --u-pill-dark: #18181b;
+  --u-pill-dark-hover: #27272a;
+  --u-pill-dark-text: #ffffff;
+  --u-nav-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
+  --u-display: 'BubbledotICG-FinePos', 'Pixelify Sans', ui-monospace, monospace;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --u-bg: #000000;
+  --u-surface: rgba(17, 17, 21, 0.88);
+  --u-surface-solid: #111115;
+  --u-surface-2: #18181e;
+  --u-border: rgba(255, 255, 255, 0.11);
+  --u-border-strong: rgba(255, 255, 255, 0.22);
+  --u-text: #ffffff;
+  --u-muted: #9a9aa4;
+  --u-pill-dark: #28282a;
+  --u-pill-dark-hover: #323234;
+  --u-pill-dark-text: #c8c8c8;
+  --u-nav-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+
+  --bg: #000000;
+  --surface: rgba(17, 17, 21, 0.90);
+  --raised: #18181e;
+  --line: rgba(255, 255, 255, 0.11);
+  --line-strong: rgba(255, 255, 255, 0.22);
+  --text: #ffffff;
+  --muted: #9a9aa4;
+  --accent: #ffffff;
+  --accent-soft: rgba(255, 255, 255, 0.10);
+  --shadow: 0 18px 46px rgba(0, 0, 0, 0.55);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #fafafa;
+  --surface: rgba(255, 255, 255, 0.92);
+  --raised: #f4f4f6;
+  --line: rgba(15, 23, 42, 0.10);
+  --line-strong: rgba(15, 23, 42, 0.20);
+  --text: #09090b;
+  --muted: #52525b;
+  --accent: #09090b;
+  --accent-soft: #f4f4f5;
+  --shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+}
+
+html:not(.ashyq-home-html) {
+  background: var(--u-bg);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body:not(.ashyq-home-v3) {
+  position: relative;
+  font-family: var(--platform-font);
+  color: var(--u-text);
+  background: #fafafa !important;
+}
+
+:root[data-theme="dark"] body:not(.ashyq-home-v3) {
+  background: #000000 !important;
+  color: #ffffff;
+}
+
+/* Live Ambient Background Canvas (matches index.html waves, orbits, bokeh & motes) */
+#ashyq-ambient-bg-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 0;
+  pointer-events: none;
+  display: block;
+}
+
+body:not(.ashyq-home-v3) > main,
+body:not(.ashyq-home-v3) > footer,
+body:not(.ashyq-home-v3) > #slideai-root,
+body:not(.ashyq-home-v3) > .docs-main-container,
+body:not(.ashyq-home-v3) > .app-container,
+body:not(.ashyq-home-v3) > .account-main,
+body:not(.ashyq-home-v3) > .dashboard-container,
+body:not(.ashyq-home-v3) > .lab-container {
+  position: relative;
+  z-index: 1;
+}
+
+body:not(.ashyq-home-v3) > header,
+body:not(.ashyq-home-v3) > nav {
+  position: relative;
+  z-index: 40;
+}
+
+/* ==========================================================================
+   SIGNATURE HOME-STYLE PAGE TITLES (Dot-Matrix Display + Milky-Pink Gradient in Light)
+   Excludes printable A4 sheets, 16:9 SlideAI canvases, and dark-background hero cards
+   ========================================================================== */
+
+body:not(.ashyq-home-v3) .subjects-hero h1,
+body:not(.ashyq-home-v3) .catalog-hero h1,
+body:not(.ashyq-home-v3) .experiment-topbar .experiment-title,
+body:not(.ashyq-home-v3) .atlas-heading h1,
+body:not(.ashyq-home-v3) .slideai-welcome h1,
+body:not(.ashyq-home-v3) .account-hero h1,
+body:not(.ashyq-home-v3) .account-welcome h1,
+body:not(.ashyq-home-v3) .glass-header h1,
+body:not(.ashyq-home-v3) .physics-hero h1,
+body:not(.ashyq-home-v3) .photo-credits-hero h1,
+body:not(.ashyq-home-v3):has(#save-studio-game) h1,
+body:not(.ashyq-home-v3) main > h1,
+body:not(.ashyq-home-v3) main > header h1,
+body:not(.ashyq-home-v3) .hero h1,
+body:not(.ashyq-home-v3) .lab-title {
+  font-family: var(--u-display) !important;
+  font-weight: 400 !important;
+  letter-spacing: -0.04em !important;
+  line-height: 1.08 !important;
+  color: #ffffff;
+}
+
+/* Dark Mode: Solid crisp white dot-matrix headline (identical to index.html) */
+:root[data-theme="dark"] body:not(.ashyq-home-v3) .subjects-hero h1,
+:root[data-theme="dark"] body:not(.ashyq-home-v3) .catalog-hero h1,
+:root[data-theme="dark"] body:not(.ashyq-home-v3) .experiment-topbar .experiment-title,
+:root[data-theme="dark"] body:not(.ashyq-home-v3) .atlas-heading h1,
+:root[data-theme="dark"] body:not(.ashyq-home-v3) .slideai-welcome h1,
+:root[data-theme="dark"] body:not(.ashyq-home-v3) .account-hero h1,
+:root[data-theme="dark"] body:not(.ashyq-home-v3) .account-welcome h1,
+:root[data-theme="dark"] body:not(.ashyq-home-v3) .glass-header h1,
+:root[data-theme="dark"] body:not(.ashyq-home-v3) .physics-hero h1,
+:root[data-theme="dark"] body:not(.ashyq-home-v3) .photo-credits-hero h1,
+:root[data-theme="dark"] body:not(.ashyq-home-v3):has(#save-studio-game) h1,
+:root[data-theme="dark"] body:not(.ashyq-home-v3) main > h1,
+:root[data-theme="dark"] body:not(.ashyq-home-v3) main > header h1,
+:root[data-theme="dark"] body:not(.ashyq-home-v3) .hero h1 {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  background: none !important;
+  -webkit-text-stroke: 0 !important;
+  filter: none !important;
+}
+
+/* Light Mode: High-contrast milky-pink & milky-white gradient headline (identical to index.html) */
+:root[data-theme="light"] body:not(.ashyq-home-v3) .subjects-hero h1,
+:root[data-theme="light"] body:not(.ashyq-home-v3) .catalog-hero h1,
+:root[data-theme="light"] body:not(.ashyq-home-v3) .experiment-topbar .experiment-title,
+:root[data-theme="light"] body:not(.ashyq-home-v3) .atlas-heading h1,
+:root[data-theme="light"] body:not(.ashyq-home-v3) .slideai-welcome h1,
+:root[data-theme="light"] body:not(.ashyq-home-v3) .glass-header h1,
+:root[data-theme="light"] body:not(.ashyq-home-v3) .physics-hero h1,
+:root[data-theme="light"] body:not(.ashyq-home-v3) .photo-credits-hero h1,
+:root[data-theme="light"] body:not(.ashyq-home-v3):has(#save-studio-game) h1,
+:root[data-theme="light"] body:not(.ashyq-home-v3) main > h1,
+:root[data-theme="light"] body:not(.ashyq-home-v3) main > header h1,
+:root[data-theme="light"] body:not(.ashyq-home-v3) .hero h1,
+:root[data-theme="light"] body[data-account-page] .account-hero h1,
+:root[data-theme="light"] body[data-account-page] .account-welcome h1 {
+  background-image: linear-gradient(
+    115deg,
+    #fff7fa 0%,
+    #f490b8 24%,
+    #d94b89 50%,
+    #ffeaf2 74%,
+    #e66da2 100%
+  ) !important;
+  background-size: 200% auto !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  color: transparent !important;
+  -webkit-text-stroke: 1.15px rgba(131, 24, 67, 0.62) !important;
+  filter:
+    drop-shadow(0 1px 0 rgba(131, 24, 67, 0.55))
+    drop-shadow(0 2px 6px rgba(157, 23, 77, 0.34))
+    drop-shadow(0 4px 16px rgba(190, 24, 93, 0.22)) !important;
+}
+
+/* Light Mode: Crisp pure black page descriptions right under page titles */
+:root[data-theme="light"] body:not(.ashyq-home-v3) .subjects-hero p,
+:root[data-theme="light"] body:not(.ashyq-home-v3) .catalog-hero p,
+:root[data-theme="light"] body:not(.ashyq-home-v3) .atlas-intro p,
+:root[data-theme="light"] body:not(.ashyq-home-v3) .slideai-welcome p,
+:root[data-theme="light"] body:not(.ashyq-home-v3):has(#save-studio-game) main p,
+:root[data-theme="light"] body:not(.ashyq-home-v3) .photo-credits-hero p {
+  color: #000000 !important;
+  font-weight: 500;
+}
+
+/* Retro dot-matrix accent on section headings & key stats */
+body:not(.ashyq-home-v3) .subjects-stats .stat b,
+body:not(.ashyq-home-v3) .catalog-hero .stat b,
+body:not(.ashyq-home-v3) .section-index {
+  font-family: var(--u-display) !important;
+  font-weight: 400 !important;
+}
+
+/* ==========================================================================
+   SIGNATURE DESIGN ELEMENTS FROM INDEX.HTML (3-Ring Pill, Floating Logo, 3-Dot Nav)
+   ========================================================================== */
+
+/* Signature 3 overlapping mini science rings injected beside page kickers */
+.ashyq-kicker-row {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0;
+  margin-bottom: 14px;
+}
+
+.ashyq-mini-rings {
+  --ring-sz: 30px;
+  display: inline-flex;
+  align-items: center;
+  margin-right: -12px;
+  position: relative;
+  z-index: 2;
+}
+
+.ashyq-mini-ring {
+  width: var(--ring-sz);
+  height: var(--ring-sz);
+  border-radius: 50%;
+  padding: 3.5px;
+  background: #f1f5f9;
+  border: 1px solid rgba(15, 23, 42, 0.16);
+  display: grid;
+  place-items: center;
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.08);
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ashyq-mini-ring:nth-child(2),
+.ashyq-mini-ring:nth-child(3) {
+  margin-left: -11px;
+}
+
+.ashyq-mini-ring:nth-child(1) { z-index: 1; }
+.ashyq-mini-ring:nth-child(2) { z-index: 2; }
+.ashyq-mini-ring:nth-child(3) { z-index: 3; }
+
+.ashyq-kicker-row:hover .ashyq-mini-ring:nth-child(1) { transform: translateY(-2px); }
+.ashyq-kicker-row:hover .ashyq-mini-ring:nth-child(2) { transform: translateY(-4px); }
+.ashyq-kicker-row:hover .ashyq-mini-ring:nth-child(3) { transform: translateY(-2px); }
+
+.ashyq-mini-core {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: #18181b;
+  color: #ffffff;
+  display: grid;
+  place-items: center;
+}
+
+.ashyq-mini-core svg {
+  width: 12px;
+  height: 12px;
+  display: block;
+}
+
+:root[data-theme="dark"] .ashyq-mini-ring {
+  background: #28282a;
+  border-color: rgba(255, 255, 255, 0.38);
+  box-shadow: none;
+}
+
+:root[data-theme="dark"] .ashyq-mini-core {
+  background: #ffffff;
+  color: #111111;
+}
+
+.ashyq-kicker-pill {
+  position: relative;
+  z-index: 1;
+  height: 30px;
+  padding: 0 14px 0 22px !important;
+  border-radius: 999px !important;
+  background: rgba(255, 255, 255, 0.90) !important;
+  border: 1px solid rgba(15, 23, 42, 0.14) !important;
+  color: #27272a !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.04em !important;
+  display: inline-flex !important;
+  align-items: center;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+}
+
+.ashyq-kicker-pill::before {
+  display: none !important;
+}
+
+:root[data-theme="dark"] .ashyq-kicker-pill {
+  background: #28282a !important;
+  border-color: rgba(255, 255, 255, 0.36) !important;
+  color: #d4d4d8 !important;
+  box-shadow: none;
+}
+
+/* Signature floating transparent brand emblem animation */
+@keyframes ashyqEmblemFloat {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-5px) rotate(1.5deg);
+  }
+}
+
+body.slideai-page .slideai-welcome img,
+.ashyq-page-emblem {
+  animation: ashyqEmblemFloat 4.6s ease-in-out infinite;
+  filter: drop-shadow(0 8px 18px rgba(168, 85, 247, 0.24)) drop-shadow(0 4px 10px rgba(244, 114, 182, 0.18));
+}
+
+/* ==========================================================================
+   UNIVERSAL THEME TOGGLE BUTTON (SUN / MOON)
+   ========================================================================== */
+
+.ashyq-theme-toggle {
+  flex: 0 0 auto;
+  width: 38px;
+  height: 38px;
+  min-width: 38px;
+  min-height: 38px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--u-border);
+  background: var(--u-surface-solid);
+  color: var(--u-text);
+  box-shadow: var(--u-nav-shadow);
+  display: inline-grid;
+  place-items: center;
+  cursor: pointer;
+  transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.ashyq-theme-toggle:hover {
+  transform: translateY(-1px);
+  border-color: var(--u-border-strong);
+  background: var(--u-surface-2);
+}
+
+:root[data-theme="dark"] .ashyq-theme-toggle {
+  background: #28282a;
+  color: #e4e4e7;
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+:root[data-theme="dark"] .ashyq-theme-toggle:hover {
+  background: #323234;
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.22);
+}
+
+.ashyq-theme-toggle svg {
+  width: 17px;
+  height: 17px;
+  display: block;
+}
+
+.ashyq-theme-fab {
+  position: fixed !important;
+  right: 18px;
+  bottom: 18px;
+  z-index: 9990;
+  width: 46px;
+  height: 46px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+}
+
+/* ==========================================================================
+   SHARED FLOATING PILL HEADERS WITH THREE-DOT ACTIVE INDICATOR
+   ========================================================================== */
+
+.platform-header,
+.account-header,
+.slideai-header {
+  background: rgba(255, 255, 255, 0.94) !important;
+  border: 1px solid rgba(15, 23, 42, 0.09) !important;
+  border-radius: 999px !important;
+  box-shadow: 0 6px 22px rgba(15, 23, 42, 0.08) !important;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+:root[data-theme="dark"] .platform-header,
+:root[data-theme="dark"] .account-header,
+:root[data-theme="dark"] .slideai-header {
+  background: rgba(17, 17, 21, 0.86) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55) !important;
+}
+
+.platform-header .brand,
+.account-brand,
+.slideai-brand {
+  color: var(--u-text) !important;
+  font-family: var(--platform-font);
+  letter-spacing: -0.04em;
+}
+
+.platform-header .brand img,
+.account-brand img,
+.slideai-brand img {
+  background: #ffffff;
+  border-radius: 50%;
+  padding: 4px;
+  width: 36px;
+  height: 36px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
+  transition: transform 0.22s ease;
+}
+
+.platform-header .brand:hover img,
+.account-brand:hover img,
+.slideai-brand:hover img {
+  transform: scale(1.06);
+}
+
+.platform-header .brand b,
+.account-brand b,
+.slideai-brand b {
+  color: #e11d48;
+}
+
+:root[data-theme="dark"] .platform-header .brand b,
+:root[data-theme="dark"] .account-brand b,
+:root[data-theme="dark"] .slideai-brand b {
+  color: #f9bfd8;
+}
+
+.platform-header .header-link,
+.platform-header #subjects-link,
+.account-platform-nav a,
+.slideai-header nav a {
+  position: relative;
+  color: var(--u-muted) !important;
+  border-radius: 999px !important;
+  font-weight: 550 !important;
+  transition: color 0.18s ease, background 0.18s ease;
+}
+
+.platform-header .header-link:hover,
+.platform-header .header-link.active,
+.account-platform-nav a:hover,
+.account-platform-nav a[aria-current="page"],
+.slideai-header nav a:hover,
+.slideai-header nav a[aria-current="page"] {
+  color: #09090b !important;
+  background: var(--u-surface-2) !important;
+}
+
+:root[data-theme="dark"] .platform-header .header-link:hover,
+:root[data-theme="dark"] .platform-header .header-link.active,
+:root[data-theme="dark"] .account-platform-nav a:hover,
+:root[data-theme="dark"] .account-platform-nav a[aria-current="page"],
+:root[data-theme="dark"] .slideai-header nav a:hover,
+:root[data-theme="dark"] .slideai-header nav a[aria-current="page"] {
+  color: #ffffff !important;
+  background: var(--u-surface-2) !important;
+}
+
+/* Signature three 3×3px dots under active nav link (matching index.html!) */
+.platform-header .header-link.active::after,
+.account-platform-nav a[aria-current="page"]::after,
+.slideai-header nav a[aria-current="page"]::after {
+  content: "" !important;
+  display: block !important;
+  position: absolute;
+  left: 50%;
+  bottom: 3px;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: currentColor;
+  transform: translateX(-50%);
+  box-shadow: -5px 0 0 currentColor, 5px 0 0 currentColor;
+  opacity: 0.9;
+}
+
+/* Language switcher pills */
+.platform-header .languages {
+  background: var(--u-surface-2) !important;
+  border: 1px solid var(--u-border) !important;
+  border-radius: 999px !important;
+  padding: 3px !important;
+}
+
+.platform-header .languages button {
+  color: var(--u-muted) !important;
+  background: transparent !important;
+  border-radius: 999px !important;
+}
+
+.platform-header .languages button.active {
+  background: #09090b !important;
+  color: #ffffff !important;
+  box-shadow: none !important;
+}
+
+:root[data-theme="dark"] .platform-header .languages button.active {
+  background: rgba(255, 255, 255, 0.16) !important;
+  color: #ffffff !important;
+}
+
+/* Account / Sign-in pill across all pages */
+body:not(.ashyq-home-v3) #ashyqAuthNavSlot .cloud-account-button {
+  background: #18181b;
+  color: #ffffff;
+  border-color: #18181b;
+  border-radius: 999px;
+  font-weight: 550;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+body:not(.ashyq-home-v3) #ashyqAuthNavSlot .cloud-account-button:hover {
+  background: #27272a;
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+:root[data-theme="dark"] body:not(.ashyq-home-v3) #ashyqAuthNavSlot .cloud-account-button {
+  background: #28282a;
+  color: #e4e4e7;
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+:root[data-theme="dark"] body:not(.ashyq-home-v3) #ashyqAuthNavSlot .cloud-account-button:hover {
+  background: #323234;
+  color: #ffffff;
+}
+
+/* ==========================================================================
+   PRIMARY BUTTONS & EDITORIAL CARDS (SUBJECTS / LABS / HISTORY / PHOTO-CREDITS)
+   ========================================================================== */
+
+body:not(.ashyq-home-v3) .primary,
+body:not(.ashyq-home-v3) .button.primary {
+  background: #09090b !important;
+  color: #ffffff !important;
+  border: 1px solid #09090b !important;
+  border-radius: 999px !important;
+  box-shadow: 0 8px 22px rgba(9, 9, 11, 0.18) !important;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+body:not(.ashyq-home-v3) .primary:hover,
+body:not(.ashyq-home-v3) .button.primary:hover {
+  background: #18181b !important;
+  color: #ffffff !important;
+  transform: translateY(-1px);
+  box-shadow: 0 12px 26px rgba(9, 9, 11, 0.24) !important;
+}
+
+:root[data-theme="dark"] body:not(.ashyq-home-v3) .primary,
+:root[data-theme="dark"] body:not(.ashyq-home-v3) .button.primary {
+  background: #ffffff !important;
+  color: #000000 !important;
+  border-color: #ffffff !important;
+  box-shadow: 0 0 22px rgba(255, 255, 255, 0.26) !important;
+}
+
+:root[data-theme="dark"] body:not(.ashyq-home-v3) .primary:hover,
+:root[data-theme="dark"] body:not(.ashyq-home-v3) .button.primary:hover {
+  background: #f4f4f5 !important;
+  color: #000000 !important;
+  box-shadow: 0 0 30px rgba(255, 255, 255, 0.40) !important;
+}
+
+/* Frosted glass editorial cards so ambient animation subtly shines around them */
+.subjects-hero,
+.subject-tile,
+.method-grid article,
+.panel,
+.lab-card,
+.filters,
+.notebook,
+.research-progress,
+.next-laboratory,
+.atlas-shell,
+.atlas-card,
+.atlas-panel,
+.history-reading,
+.reading-card,
+.era-overview {
+  background: var(--u-surface) !important;
+  border-color: var(--u-border) !important;
+  color: var(--u-text);
+  box-shadow: var(--platform-shadow);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.class-btn:hover,
+.grade-chip.active,
+.progress-step.done i {
+  background: #09090b !important;
+  border-color: #09090b !important;
+  color: #ffffff !important;
+}
+
+:root[data-theme="dark"] .class-btn:hover,
+:root[data-theme="dark"] .grade-chip.active,
+:root[data-theme="dark"] .progress-step.done i {
+  background: #ffffff !important;
+  border-color: #ffffff !important;
+  color: #000000 !important;
+}
+
+:root[data-theme="dark"] .studio > .panel:first-child > .panel-heading {
+  background: #0b0b0f;
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+:root[data-theme="dark"] .equipment-tray {
+  background: #14141a;
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+:root[data-theme="dark"] .equipment-tray > span {
+  background: #1d1d25;
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+/* ==========================================================================
+   ACCOUNT & ADMIN PAGES (account.html, admin.html)
+   ========================================================================== */
+
+body[data-account-page] .account-skip:not(:focus) {
+  transform: translateY(-220%) !important;
+  opacity: 0;
+  pointer-events: none;
+}
+
+:root[data-theme="light"] body[data-account-page] .account-hero,
+:root[data-theme="light"] body[data-account-page] .account-welcome {
+  background:
+    radial-gradient(ellipse at 92% 16%, rgba(244, 114, 182, 0.14) 0%, transparent 50%),
+    radial-gradient(ellipse at 12% 88%, rgba(167, 139, 250, 0.12) 0%, transparent 52%),
+    rgba(255, 255, 255, 0.88) !important;
+  border: 1px solid rgba(15, 23, 42, 0.10) !important;
+  box-shadow: 0 18px 46px rgba(15, 23, 42, 0.08) !important;
+  color: #09090b !important;
+}
+
+:root[data-theme="light"] body[data-account-page] .account-kicker {
+  color: rgba(15, 23, 42, 0.62) !important;
+}
+
+:root[data-theme="light"] body[data-account-page] .account-welcome-copy > p:not(.account-kicker),
+:root[data-theme="light"] body[data-account-page] .account-hero-email,
+:root[data-theme="light"] body[data-account-page] .account-hero-meta {
+  color: #000000 !important;
+}
+
+:root[data-theme="light"] body[data-account-page] .account-welcome .account-secondary,
+:root[data-theme="light"] body[data-account-page] .account-hero-link {
+  color: #09090b !important;
+  background: rgba(15, 23, 42, 0.05) !important;
+  border-color: rgba(15, 23, 42, 0.15) !important;
+}
+
+:root[data-theme="light"] body[data-account-page] .account-hero::after,
+:root[data-theme="light"] body[data-account-page] .account-welcome::after {
+  border-color: rgba(190, 24, 93, 0.12);
+  box-shadow: 0 0 0 32px rgba(244, 114, 182, 0.06), 0 0 0 66px rgba(167, 139, 250, 0.05), 0 0 0 101px rgba(15, 23, 42, 0.03);
+}
+
+:root[data-theme="dark"] body[data-account-page] .account-hero,
+:root[data-theme="dark"] body[data-account-page] .account-welcome {
+  background:
+    radial-gradient(ellipse at 95% 15%, rgba(219, 39, 119, 0.24) 0%, transparent 48%),
+    radial-gradient(ellipse at 70% 100%, rgba(109, 40, 217, 0.26) 0%, transparent 54%),
+    linear-gradient(135deg, #09090d 0%, #14141c 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.26);
+}
+
+body[data-account-page] .cloud-primary {
+  background: #09090b !important;
+  color: #ffffff !important;
+  border-radius: 999px !important;
+}
+
+:root[data-theme="dark"] body[data-account-page] .cloud-primary {
+  background: #ffffff !important;
+  color: #000000 !important;
+  box-shadow: 0 0 20px rgba(255, 255, 255, 0.22);
+}
+
+:root[data-theme="dark"] body[data-account-page] .account-sidebar,
+:root[data-theme="dark"] body[data-account-page] .account-content,
+:root[data-theme="dark"] body[data-account-page] .account-work-card,
+:root[data-theme="dark"] body[data-account-page] .admin-card,
+:root[data-theme="dark"] body[data-account-page] .admin-table-wrap,
+:root[data-theme="dark"] body[data-account-page] .admin-panel {
+  background: rgba(17, 17, 21, 0.90) !important;
+  border-color: rgba(255, 255, 255, 0.11) !important;
+  color: #ffffff;
+}
+
+/* ==========================================================================
+   SLIDEAI (presentation.html)
+   ========================================================================== */
+
+body.slideai-page .slideai-welcome {
+  background: var(--u-surface) !important;
+  border: 1px solid var(--u-border) !important;
+  color: var(--u-text) !important;
+  box-shadow: var(--platform-shadow) !important;
+  backdrop-filter: blur(14px);
+}
+
+:root[data-theme="dark"] body.slideai-page #slideai-root {
+  color: #ffffff;
+}
+
+:root[data-theme="dark"] body.slideai-page #slideai-root .bg-white,
+:root[data-theme="dark"] body.slideai-page #slideai-root .bg-slate-50,
+:root[data-theme="dark"] body.slideai-page #slideai-root .bg-gray-50,
+:root[data-theme="dark"] body.slideai-page #slideai-root .bg-zinc-50 {
+  background-color: rgba(17, 17, 21, 0.92) !important;
+}
+
+:root[data-theme="dark"] body.slideai-page #slideai-root .bg-slate-100,
+:root[data-theme="dark"] body.slideai-page #slideai-root .bg-gray-100 {
+  background-color: #1a1a20 !important;
+}
+
+:root[data-theme="dark"] body.slideai-page #slideai-root .text-slate-900,
+:root[data-theme="dark"] body.slideai-page #slideai-root .text-slate-800,
+:root[data-theme="dark"] body.slideai-page #slideai-root .text-gray-900,
+:root[data-theme="dark"] body.slideai-page #slideai-root .text-zinc-900 {
+  color: #ffffff !important;
+}
+
+:root[data-theme="dark"] body.slideai-page #slideai-root .text-slate-600,
+:root[data-theme="dark"] body.slideai-page #slideai-root .text-slate-500,
+:root[data-theme="dark"] body.slideai-page #slideai-root .text-gray-600,
+:root[data-theme="dark"] body.slideai-page #slideai-root .text-gray-500 {
+  color: #a1a1aa !important;
+}
+
+:root[data-theme="dark"] body.slideai-page #slideai-root .border-slate-200,
+:root[data-theme="dark"] body.slideai-page #slideai-root .border-gray-200,
+:root[data-theme="dark"] body.slideai-page #slideai-root .border-zinc-200 {
+  border-color: rgba(255, 255, 255, 0.12) !important;
+}
+
+:root[data-theme="dark"] body.slideai-page #slideai-root input,
+:root[data-theme="dark"] body.slideai-page #slideai-root textarea,
+:root[data-theme="dark"] body.slideai-page #slideai-root select {
+  background-color: #18181f !important;
+  color: #ffffff !important;
+  border-color: rgba(255, 255, 255, 0.16) !important;
+}
+
+/* ==========================================================================
+   ASHYQDOC 2.0 (docs.html) — FULL DARK & LIGHT THEME
+   ========================================================================== */
+
+body.docs-app .docs-header .brand-title {
+  font-family: var(--u-display) !important;
+  font-weight: 400 !important;
+  letter-spacing: -0.02em;
+}
+
+:root[data-theme="light"] body.docs-app .docs-header .brand-title {
+  background-image: linear-gradient(115deg, #fff7fa 0%, #f490b8 24%, #d94b89 50%, #ffeaf2 74%, #e66da2 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  -webkit-text-stroke: 0.85px rgba(131, 24, 67, 0.62);
+  filter: drop-shadow(0 1px 0 rgba(131, 24, 67, 0.45)) drop-shadow(0 2px 6px rgba(190, 24, 93, 0.28));
+}
+
+:root[data-theme="dark"] body.docs-app {
+  --doc-bg: #000000;
+  --doc-surface: #111115;
+  --doc-surface-card: #18181f;
+  --doc-surface-hover: #22222c;
+  --doc-border: rgba(255, 255, 255, 0.12);
+  --doc-border-strong: rgba(255, 255, 255, 0.22);
+  --doc-border-focus: #ffffff;
+  --doc-text: #ffffff;
+  --doc-text-muted: #a1a1aa;
+  --doc-text-dim: #71717a;
+  --doc-primary: #ffffff;
+  --doc-primary-hover: #e4e4e7;
+  --doc-navy: #ffffff;
+}
+
+:root[data-theme="dark"] body.docs-app .docs-header,
+:root[data-theme="dark"] body.docs-app .docs-sidebar,
+:root[data-theme="dark"] body.docs-app .sidebar-header-bar,
+:root[data-theme="dark"] body.docs-app .sidebar-scroll-wrapper,
+:root[data-theme="dark"] body.docs-app .sidebar-panel,
+:root[data-theme="dark"] body.docs-app .left-sidebar,
+:root[data-theme="dark"] body.docs-app .control-panel,
+:root[data-theme="dark"] body.docs-app .doc-toolbar,
+:root[data-theme="dark"] body.docs-app .wysiwyg-sub-ribbon,
+:root[data-theme="dark"] body.docs-app .editor-toolbar,
+:root[data-theme="dark"] body.docs-app .editor-header,
+:root[data-theme="dark"] body.docs-app .editor-topbar,
+:root[data-theme="dark"] body.docs-app .formatting-ribbon,
+:root[data-theme="dark"] body.docs-app .ribbon-toolbar,
+:root[data-theme="dark"] body.docs-app .smart-ai-action-bar,
+:root[data-theme="dark"] body.docs-app .preview-toolbar,
+:root[data-theme="dark"] body.docs-app .history-drawer,
+:root[data-theme="dark"] body.docs-app .modal-content {
+  background: rgba(17, 17, 21, 0.94) !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+  color: #ffffff !important;
+}
+
+:root[data-theme="dark"] body.docs-app .brand-title,
+:root[data-theme="dark"] body.docs-app .panel-heading,
+:root[data-theme="dark"] body.docs-app .section-label,
+:root[data-theme="dark"] body.docs-app .doc-title-badge,
+:root[data-theme="dark"] body.docs-app .zoom-text,
+:root[data-theme="dark"] body.docs-app .ai-bar-label {
+  color: #ffffff !important;
+}
+
+:root[data-theme="dark"] body.docs-app .brand-seal,
+:root[data-theme="dark"] body.docs-app .academic-year-badge,
+:root[data-theme="dark"] body.docs-app .header-link-btn,
+:root[data-theme="dark"] body.docs-app .edit-hint-badge,
+:root[data-theme="dark"] body.docs-app .zoom-stepper,
+:root[data-theme="dark"] body.docs-app .zoom-btn,
+:root[data-theme="dark"] body.docs-app .toolbar-pill-btn,
+:root[data-theme="dark"] body.docs-app .tool-btn.print,
+:root[data-theme="dark"] body.docs-app .tool-btn.copy,
+:root[data-theme="dark"] body.docs-app .cat-tab,
+:root[data-theme="dark"] body.docs-app .ribbon-btn,
+:root[data-theme="dark"] body.docs-app .ai-action-chip,
+:root[data-theme="dark"] body.docs-app .value-tag,
+:root[data-theme="dark"] body.docs-app .value-chip,
+:root[data-theme="dark"] body.docs-app .topic-chip,
+:root[data-theme="dark"] body.docs-app .suggested-topic,
+:root[data-theme="dark"] body.docs-app .docs-desktop-lang {
+  background: #181820 !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+  color: #e4e4e7 !important;
+}
+
+:root[data-theme="dark"] body.docs-app .cat-tab.active,
+:root[data-theme="dark"] body.docs-app .value-tag.active,
+:root[data-theme="dark"] body.docs-app .value-chip.active {
+  background: #ffffff !important;
+  border-color: #ffffff !important;
+  color: #09090b !important;
+}
+
+:root[data-theme="dark"] body.docs-app .cat-tab.active i,
+:root[data-theme="dark"] body.docs-app .cat-tab.active svg {
+  color: #09090b !important;
+  background: transparent !important;
+}
+
+:root[data-theme="dark"] body.docs-app .docs-main-container,
+:root[data-theme="dark"] body.docs-app .a4-stage-scroller,
+:root[data-theme="dark"] body.docs-app .workspace-main,
+:root[data-theme="dark"] body.docs-app .preview-area,
+:root[data-theme="dark"] body.docs-app .preview-viewport,
+:root[data-theme="dark"] body.docs-app .docs-workspace {
+  background: rgba(7, 7, 10, 0.78) !important;
+}
+
+:root[data-theme="dark"] body.docs-app input,
+:root[data-theme="dark"] body.docs-app select,
+:root[data-theme="dark"] body.docs-app textarea {
+  background: #181820 !important;
+  color: #ffffff !important;
+  border-color: rgba(255, 255, 255, 0.16) !important;
+}
+
+:root[data-theme="dark"] body.docs-app .doc-status-pill,
+:root[data-theme="dark"] body.docs-app .autosave-badge,
+:root[data-theme="dark"] body.docs-app .tpl-btn,
+:root[data-theme="dark"] body.docs-app .template-btn,
+:root[data-theme="dark"] body.docs-app .btn-tool,
+:root[data-theme="dark"] body.docs-app .btn-secondary {
+  background: #181820 !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+  color: #e4e4e7 !important;
+}
+
+:root[data-theme="dark"] body.docs-app .btn-generate,
+:root[data-theme="dark"] body.docs-app #btn-generate-doc {
+  background: #ffffff !important;
+  color: #000000 !important;
+  box-shadow: 0 0 22px rgba(255, 255, 255, 0.24) !important;
+}
+
+:root[data-theme="dark"] body.docs-app .a4-sheet,
+:root[data-theme="dark"] body.docs-app #a4-document-paper,
+:root[data-theme="dark"] body.docs-app .a4-page,
+:root[data-theme="dark"] body.docs-app .a4-paper,
+:root[data-theme="dark"] body.docs-app .doc-sheet,
+:root[data-theme="dark"] body.docs-app #document-sheet {
+  background: #ffffff !important;
+  color: #0f172a !important;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65) !important;
+}
+
+/* ==========================================================================
+   GAME STUDIO (studio.html) — FULL DARK & LIGHT THEME
+   ========================================================================== */
+
+:root[data-theme="dark"] body:has(#save-studio-game) {
+  --bg-canvas: #000000;
+  --surface-white: rgba(17, 17, 21, 0.90);
+  --surface-card: rgba(17, 17, 21, 0.90);
+  --surface-muted: #18181f;
+  --border-subtle: rgba(255, 255, 255, 0.11);
+  --border-strong: rgba(255, 255, 255, 0.22);
+  --text-main: #ffffff;
+  --text-muted: #a1a1aa;
+  --text-dim: #71717a;
+}
+
+:root[data-theme="dark"] body:has(#save-studio-game) .bg-white,
+:root[data-theme="dark"] body:has(#save-studio-game) .bg-white\/90,
+:root[data-theme="dark"] body:has(#save-studio-game) .bg-white\/80,
+:root[data-theme="dark"] body:has(#save-studio-game) .bg-slate-50,
+:root[data-theme="dark"] body:has(#save-studio-game) .template-card {
+  background-color: rgba(17, 17, 21, 0.90) !important;
+  color: #ffffff !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+}
+
+:root[data-theme="dark"] body:has(#save-studio-game) .bg-slate-100,
+:root[data-theme="dark"] body:has(#save-studio-game) .bg-gray-100 {
+  background-color: #1a1a22 !important;
+}
+
+:root[data-theme="dark"] body:has(#save-studio-game) .text-slate-900,
+:root[data-theme="dark"] body:has(#save-studio-game) .text-slate-800,
+:root[data-theme="dark"] body:has(#save-studio-game) .text-gray-900,
+:root[data-theme="dark"] body:has(#save-studio-game) .text-gray-800 {
+  color: #ffffff !important;
+}
+
+:root[data-theme="dark"] body:has(#save-studio-game) .text-slate-600,
+:root[data-theme="dark"] body:has(#save-studio-game) .text-slate-500,
+:root[data-theme="dark"] body:has(#save-studio-game) .text-gray-600,
+:root[data-theme="dark"] body:has(#save-studio-game) .text-gray-500 {
+  color: #a1a1aa !important;
+}
+
+:root[data-theme="dark"] body:has(#save-studio-game) input,
+:root[data-theme="dark"] body:has(#save-studio-game) textarea,
+:root[data-theme="dark"] body:has(#save-studio-game) select {
+  background-color: #181820 !important;
+  color: #ffffff !important;
+  border-color: rgba(255, 255, 255, 0.16) !important;
+}
+
+/* ==========================================================================
+   CLASSIC STANDALONE LABS, TOOLS & BIO-LABS
+   ========================================================================== */
+
+body:not(.ashyq-home-v3) .glass-header,
+body:not(.ashyq-home-v3) .lab-topbar,
+body:not(.ashyq-home-v3) .top-bar {
+  background: var(--u-surface) !important;
+  border-bottom: 1px solid var(--u-border) !important;
+  color: var(--u-text) !important;
+  backdrop-filter: blur(14px);
+}
+
+body:not(.ashyq-home-v3) .glass-header a,
+body:not(.ashyq-home-v3) .glass-header .stat-item {
+  color: var(--u-text) !important;
+}
+
+body:not(.ashyq-home-v3) .glass-panel,
+body:not(.ashyq-home-v3) .controls-panel,
+body:not(.ashyq-home-v3) .control-panel,
+body:not(.ashyq-home-v3) .info-panel,
+body:not(.ashyq-home-v3) .tool-card,
+body:not(.ashyq-home-v3) .calc-container,
+body:not(.ashyq-home-v3) .converter-card,
+body:not(.ashyq-home-v3) .bio-card,
+body:not(.ashyq-home-v3) .lab-container > section,
+body:not(.ashyq-home-v3) .sidebar {
+  background: var(--u-surface) !important;
+  border-color: var(--u-border) !important;
+  color: var(--u-text) !important;
+  backdrop-filter: blur(14px);
+}
+
+:root[data-theme="dark"] body:not(.ashyq-home-v3) .glass-panel select,
+:root[data-theme="dark"] body:not(.ashyq-home-v3) .controls-panel select,
+:root[data-theme="dark"] body:not(.ashyq-home-v3) .glass-panel input:not([type="range"]):not([type="checkbox"]),
+:root[data-theme="dark"] body:not(.ashyq-home-v3) .controls-panel input:not([type="range"]):not([type="checkbox"]) {
+  background: #181820 !important;
+  color: #ffffff !important;
+  border-color: rgba(255, 255, 255, 0.18) !important;
+}
+
+:root[data-theme="light"] body:not(.ashyq-home-v3) .glass-panel h2,
+:root[data-theme="light"] body:not(.ashyq-home-v3) .glass-panel h3,
+:root[data-theme="light"] body:not(.ashyq-home-v3) .glass-panel label,
+:root[data-theme="light"] body:not(.ashyq-home-v3) .glass-panel span,
+:root[data-theme="light"] body:not(.ashyq-home-v3) .glass-panel p {
+  color: #18181b;
+}
+
+body:not(.ashyq-home-v3) .btn-back {
+  background: var(--u-surface-2) !important;
+  color: var(--u-text) !important;
+  border: 1px solid var(--u-border) !important;
+  border-radius: 999px !important;
+}
+
+:root[data-theme="light"] #ashyq-global-nav {
+  background: rgba(255, 255, 255, 0.94) !important;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.09) !important;
+  color: #09090b !important;
+}
+
+:root[data-theme="light"] #ashyq-global-nav a {
+  color: #27272a !important;
+}
+
+:root[data-theme="dark"] #ashyq-global-nav {
+  background: rgba(10, 10, 14, 0.92) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.10) !important;
+}
+
+/* Monochrome language pills across all pages */
+body:not(.ashyq-home-v3) .lang-segment.active {
+  background: #09090b !important;
+  color: #ffffff !important;
+  box-shadow: none !important;
+}
+
+:root[data-theme="dark"] body:not(.ashyq-home-v3) .lang-segment.active {
+  background: rgba(255, 255, 255, 0.16) !important;
+  color: #ffffff !important;
+  box-shadow: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.slideai-page .slideai-welcome img,
+  .ashyq-page-emblem {
+    animation: none !important;
+  }
+}

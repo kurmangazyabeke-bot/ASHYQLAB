@@ -1,959 +1,567 @@
 <!DOCTYPE html>
-<html lang="kk" data-theme="light">
+<html lang="kk" data-theme="dark" class="ashyq-home-html">
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>AshyqLab — Интерактивті виртуалды зертханалар</title>
     <meta name="description"
-        content="AshyqLab — Интерактивті виртуалды зертханалар орталығы. Физика, химия, биология, информатика және тілдер.">
+        content="AshyqLab — 237 интерактивті 3D зертхана, Қазақстан тарихының атласы, AI презентациялар, оқу құжаттары және ойын студиясы.">
     <link rel="icon" type="image/png" href="assets/favicon-book-32.png">
-    <link rel="apple-touch-icon" href="assets/apple-touch-book.png">
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;500;700;800&display=swap" rel="stylesheet">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet" href="src/styles/cloud-account.css?v=3">
-    <link rel="stylesheet" href="src/styles/home-platform.css">
-    <style>
-        /* AI Assistant Widget styles adapted for index.html */
-        .ai-fab { position: fixed; bottom: 2rem; right: 2rem; width: 60px; height: 60px; background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 55%, #e11d48 100%); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 24px; color: white; box-shadow: 0 10px 25px rgba(15,23,42,0.35), 0 4px 14px rgba(225,29,72,0.3); cursor: pointer; z-index: 9999; border: 2px solid rgba(255,255,255,0.8); transition: all 0.3s; }
-        .ai-fab:hover { transform: scale(1.1) rotate(5deg); box-shadow: 0 15px 35px rgba(15,23,42,0.45), 0 6px 18px rgba(225,29,72,0.4); }
-        .ai-modal { position: fixed; bottom: 90px; right: 2rem; width: 360px; height: 520px; background: #ffffff; backdrop-filter: blur(20px); border: 1px solid #e2e8f0; border-radius: 24px; z-index: 9998; display: flex; flex-direction: column; box-shadow: 0 25px 60px rgba(15,23,42,0.18), 0 0 1px rgba(15,23,42,0.1); transform: translateY(20px); opacity: 0; pointer-events: none; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); font-family: 'Roboto', sans-serif;}
-        .ai-modal.active { transform: translateY(0); opacity: 1; pointer-events: auto; }
-        .ai-header { background: #f8fafc; padding: 16px 20px; border-bottom: 1px solid #e2e8f0; border-radius: 24px 24px 0 0; display: flex; justify-content: space-between; align-items: center; }
-        .ai-messages { flex: 1; overflow-y: auto; padding: 15px; display: flex; flex-direction: column; gap: 10px; background: #ffffff; }
-        .msg { max-width: 85%; padding: 11px 15px; border-radius: 14px; font-size: 14px; line-height: 1.45; animation: pop 0.3s ease-out; }
-        .msg.bot { background: #f1f5f9; border: 1px solid #e2e8f0; align-self: flex-start; border-bottom-left-radius: 4px; color: #0f172a; font-weight: 500; }
-        .msg.user { background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 55%, #e11d48 100%); align-self: flex-end; border-bottom-right-radius: 4px; color: white; font-weight: 500; box-shadow: 0 4px 12px rgba(15,23,42,0.15); }
-        .ai-input-area { padding: 14px 16px; border-top: 1px solid #e2e8f0; display: flex; gap: 10px; background: #f8fafc; border-radius: 0 0 24px 24px; }
-        .ai-input { flex: 1; background: #ffffff; border: 1.5px solid #cbd5e1; border-radius: 12px; padding: 10px 15px; color: #0f172a; outline: none; transition: all 0.25s; font-size: 14px; font-family: inherit; }
-        .ai-input:focus { border-color: #0f172a; box-shadow: 0 0 0 3px rgba(15,23,42,0.08); }
-        .ai-send { background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 55%, #e11d48 100%); border: none; width: 42px; height: 42px; border-radius: 12px; color: white; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: transform 0.2s, box-shadow 0.2s; box-shadow: 0 4px 12px rgba(15,23,42,0.2); }
-        .ai-send:hover { transform: scale(1.05); }
-        .ai-send:active { transform: scale(0.95); }
-        @keyframes pop { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-        /* Reset button styles inside modal */
-        .ai-modal button { padding: 0; margin: 0; font-family: inherit; }
-        .ai-header button { background: #f1f5f9; border: none; font-size: 16px; cursor: pointer; color: #64748b; transition: all 0.2s; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
-        .ai-header button:hover { color: #0f172a; background: #e2e8f0; }
 
-        /* ══════════════════════════════════════════ */
-        /*  FULLSCREEN PRELOADER (PURE WHITE THEME)  */
-        /* ══════════════════════════════════════════ */
-        .site-preloader {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100vw;
-            height: 100vh;
-            background: #ffffff !important;
-            z-index: 99999999;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            flex-direction: column;
-            opacity: 1;
-            visibility: visible;
-            transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.6s ease;
-            user-select: none;
-            overflow: hidden;
-        }
+    <!-- Fonts: Inter (UI), Pixelify Sans (Cyrillic/Kazakh pixel display), BubbledotICG-FinePos (retro dot-matrix display) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Pixelify+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+    <link href="https://db.onlinewebfonts.com/c/8cb707a9b8a73f8a7403336b861c3074?family=BubbledotICG-FinePos" rel="stylesheet">
 
-        .site-preloader.preloader-hidden {
-            opacity: 0 !important;
-            visibility: hidden !important;
-            pointer-events: none !important;
-        }
+    <!-- Font Awesome 6.5.2 -->
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+        integrity="sha512-SnH5WK+bZxgPHs44uWIX+LLJAJ9/2PkPKZ5QiAj6Ta86w+fsb2TkcmfRyVX3pBnMFcV7oQPJkl9QevSCWr3W6A=="
+        crossorigin="anonymous" referrerpolicy="no-referrer">
 
-        .preloader-content {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            text-align: center;
-            padding: 24px;
-            max-width: 420px;
-            width: 90%;
-        }
+    <!-- Styles -->
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('vsh-theme');
+          if (saved === 'light' || saved === 'dark') document.documentElement.setAttribute('data-theme', saved);
+        } catch (e) {}
+      })();
+    </script>
+    <link rel="stylesheet" href="src/styles/cloud-account.css?v=5">
+    <link rel="stylesheet" href="src/styles/home-redesign.css?v=12">
+    <link rel="stylesheet" href="/src/styles/app-install.css">
 
-        .preloader-logo-wrapper {
-            position: relative;
-            width: 110px;
-            height: 110px;
-            margin-bottom: 22px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .preloader-pulse-ring {
-            position: absolute;
-            inset: -14px;
-            border-radius: 50%;
-            background: radial-gradient(circle, rgba(6, 182, 212, 0.22) 0%, rgba(59, 130, 246, 0.06) 65%, transparent 100%);
-            animation: preloaderPulseRing 2.2s ease-in-out infinite;
-        }
-
-        @keyframes preloaderPulseRing {
-            0%, 100% {
-                transform: scale(0.92);
-                opacity: 0.5;
-            }
-            50% {
-                transform: scale(1.18);
-                opacity: 1;
-            }
-        }
-
-        .preloader-logo-img {
-            width: 92px;
-            height: 92px;
-            object-fit: contain;
-            position: relative;
-            z-index: 2;
-            filter: drop-shadow(0 12px 24px rgba(6, 182, 212, 0.35));
-            animation: preloaderFloat 3s ease-in-out infinite;
-        }
-
-        @keyframes preloaderFloat {
-            0%, 100% {
-                transform: translateY(0px) rotate(0deg);
-            }
-            50% {
-                transform: translateY(-8px) rotate(2deg);
-            }
-        }
-
-        .preloader-brand {
-            font-family: 'Roboto', 'Plus Jakarta Sans', sans-serif;
-            font-size: 42px;
-            font-weight: 900;
-            letter-spacing: -0.5px;
-            margin-bottom: 8px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .preloader-title-main {
-            color: #0f172a;
-            background: linear-gradient(135deg, #0f172a 0%, #334155 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-
-        .preloader-title-accent {
-            background: linear-gradient(135deg, #0284c7 0%, #06b6d4 50%, #3b82f6 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-size: 200% auto;
-            animation: preloaderShimmer 2.2s infinite linear;
-            margin-left: 2px;
-        }
-
-        @keyframes preloaderShimmer {
-            0% {
-                background-position: 0% center;
-            }
-            100% {
-                background-position: 200% center;
-            }
-        }
-
-        .preloader-tagline {
-            font-family: 'Roboto', sans-serif;
-            font-size: 13.5px;
-            font-weight: 500;
-            color: #64748b;
-            margin-bottom: 24px;
-            letter-spacing: 0.2px;
-            transition: opacity 0.3s ease;
-        }
-
-        .preloader-progress-track {
-            width: 240px;
-            max-width: 100%;
-            height: 6px;
-            background: #e2e8f0;
-            border-radius: 9999px;
-            overflow: hidden;
-            position: relative;
-            box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.06);
-        }
-
-        .preloader-progress-bar {
-            height: 100%;
-            width: 0%;
-            background: linear-gradient(90deg, #06b6d4, #3b82f6, #a855f7);
-            background-size: 200% 100%;
-            border-radius: 9999px;
-            transition: width 0.2s ease-out;
-            animation: preloaderGradientMove 1.5s linear infinite;
-        }
-
-        @keyframes preloaderGradientMove {
-            0% {
-                background-position: 0% 0%;
-            }
-            100% {
-                background-position: 200% 0%;
-            }
-        }
-
-        .preloader-percent {
-            margin-top: 10px;
-            font-family: monospace;
-            font-size: 12px;
-            font-weight: 700;
-            color: #94a3b8;
-        }
-    </style>
-
-
+    <!-- PWA -->
+    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="apple-touch-icon" sizes="180x180" href="/assets/app/icon-180.png">
+    <meta name="theme-color" content="#000000">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="AshyqLab">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <script type="module" src="/src/features/pwa/install.js"></script>
 </head>
 
-<body class="lab-lobby">
+<body class="lab-lobby ashyq-home-v3">
 
-    <!-- ══════════════════════════════════════ -->
-    <!--  FULLSCREEN PRELOADER (WHITE BACKGROUND) -->
-    <!-- ══════════════════════════════════════ -->
-    <div id="sitePreloader" class="site-preloader">
-        <div class="preloader-content">
-            <div class="preloader-logo-wrapper">
-                <div class="preloader-pulse-ring"></div>
-                <img src="assets/logo-book.png" alt="AshyqLab" class="preloader-logo-img">
-            </div>
-
-            <div class="preloader-brand">
-                <span class="preloader-title-main">Ashyq</span><span class="preloader-title-accent">Lab</span>
-            </div>
-
-            <p class="preloader-tagline" id="preloaderStatus">Интерактивті зертханалар жүктелуде...</p>
-
-            <div class="preloader-progress-track">
-                <div class="preloader-progress-bar" id="preloaderProgressBar"></div>
-            </div>
-
-            <div class="preloader-percent" id="preloaderPercent">0%</div>
-        </div>
+    <!-- SINGLE CONTINUOUS FIXED ANIMATED BACKGROUND (DARK + LIGHT) -->
+    <div class="hero-bg" aria-hidden="true">
+        <canvas id="hero-ambient-canvas" class="hero-bg-canvas"></canvas>
+        <div class="hero-bg-vignette"></div>
     </div>
 
-    <!-- Interactive Background (2D Constellation + 3D Robot) -->
-    <canvas id="bg-canvas"></canvas>
-    <canvas id="robot-canvas"></canvas>
+    <!-- ══════════════════════════════════════════════════════════════ -->
+    <!--  SINGLE-VIEWPORT HERO STAGE (100vh / 100dvh, SEAMLESS OVER BG) -->
+    <!-- ══════════════════════════════════════════════════════════════ -->
+    <section class="hero-viewport" aria-label="AshyqLab">
+        <div class="hero-page">
+            <!-- 1) HEADER -->
+            <header class="hero-header" id="topNav">
+                <a href="index.html" class="hero-logo" aria-label="AshyqLab">
+                    <img src="assets/logo-book.png" alt="" width="52" height="52">
+                </a>
 
-    <!-- ══════════════════════════════════════ -->
-    <!-- ══════════════════════════════════════ -->
-    <!--  TOP NAV BAR                           -->
-    <!-- ══════════════════════════════════════ -->
-    <nav class="top-nav" id="topNav">
-        <div class="nav-left">
-            <a href="index.html" class="nav-brand" title="AshyqLab">
-                <span class="nav-logo">
-                    <img src="assets/logo-book.png" alt="AshyqLab" class="nav-logo-img">
-                </span>
-                <div class="nav-brand-text">
-                    <span class="nav-title">Ashyq<span class="nav-title-accent">Lab</span></span>
-                    <span class="nav-tagline" data-i18n="navTagline">435 зертханалық жұмыс</span>
+                <nav class="hero-nav-pill" aria-label="Негізгі навигация">
+                    <a href="index.html" class="hero-nav-link is-active" aria-current="page" data-hero-i18n="navHome">Басты</a>
+                    <a href="laboratories.html" class="hero-nav-link" data-hero-i18n="navLabs">Зертханалар</a>
+                    <a href="subjects.html" class="hero-nav-link" data-hero-i18n="navSubjects">Пәндер</a>
+                    <a href="presentation.html" class="hero-nav-link" data-hero-i18n="navSlides">Слайдтар</a>
+                    <a href="studio.html" class="hero-nav-link" data-hero-i18n="navGames">Ойындар</a>
+                </nav>
+
+                <div class="hero-header-actions">
+                    <div class="hero-lang-pill" role="group" aria-label="Тіл">
+                        <button type="button" class="lang-segment active" data-lang="kk" onclick="setLang('kk')">ҚАЗ</button>
+                        <button type="button" class="lang-segment" data-lang="ru" onclick="setLang('ru')">RU</button>
+                        <button type="button" class="lang-segment" data-lang="en" onclick="setLang('en')">EN</button>
+                    </div>
+                    <button type="button" class="hero-theme-btn" id="heroThemeToggle" data-theme-toggle aria-label="Жарық режим" aria-pressed="false">
+                        <i class="fa-solid fa-sun" aria-hidden="true"></i>
+                    </button>
+                    <div id="ashyqAuthNavSlot"></div>
                 </div>
-            </a>
-        </div>
 
-        <!-- Central Desktop Menu Links -->
-        <div class="nav-links-center">
-            <a href="index.html" class="nav-link-item active">
-                <i class="fa-solid fa-house"></i>
-                <span data-i18n="navHome">Басты</span>
-            </a>
-
-            <!-- Subjects Direct Link with Badge -->
-            <a href="subjects.html" class="nav-link-item">
-                <i class="fa-solid fa-book-open"></i>
-                <span data-i18n="navSubjects">Пәндер</span>
-                <span class="nav-pill-badge badge-subjects" data-i18n="navSubjectsBadge">1–11 сынып</span>
-            </a>
-
-            <a href="laboratories.html" class="nav-link-item"><i class="fa-solid fa-flask"></i><span data-i18n="navLaboratories">Зертханалар</span></a>
-
-            <!-- AI Presentations -->
-            <a href="presentation.html" class="nav-link-item">
-                <i class="fa-solid fa-wand-magic-sparkles"></i>
-                <span data-i18n="presentationTitle">AI Презентациялар</span>
-                <span class="nav-pill-badge badge-ai">AI</span>
-            </a>
-
-            <!-- AI Documentation -->
-            <a href="docs.html" class="nav-link-item">
-                <i class="fa-solid fa-file-signature"></i>
-                <span data-i18n="docsTitle">AI Құжаттар</span>
-                <span class="nav-pill-badge badge-doc">Doc</span>
-            </a>
-
-            <!-- Game Studio -->
-            <a href="studio.html" class="nav-link-item">
-                <i class="fa-solid fa-gamepad"></i>
-                <span data-i18n="studioTitle">Ойындар</span>
-                <span class="nav-pill-badge badge-game">Play</span>
-            </a>
-
-            <!-- Tools Dropdown -->
-            <div class="nav-dropdown">
-                <button type="button" class="nav-link-item nav-dropdown-trigger">
-                    <i class="fa-solid fa-screwdriver-wrench"></i>
-                    <span data-i18n="navTools">Құралдар</span>
-                    <i class="fa-solid fa-chevron-down nav-arrow"></i>
+                <button type="button" class="hero-burger" id="heroBurgerBtn"
+                    aria-label="Мәзір" aria-controls="heroMobileOverlay" aria-expanded="false">
+                    <span></span>
+                    <span></span>
+                    <span></span>
                 </button>
-                <div class="nav-dropdown-menu nav-tools-menu">
-                    <a href="calculator.html" class="dropdown-item">
-                        <span class="dropdown-emoji">🧮</span>
-                        <span class="dropdown-title" data-i18n="calculator">Ғылыми калькулятор</span>
+            </header>
+
+            <!-- 2) HERO CENTER -->
+            <main class="hero-main">
+                <div class="hero-brand-emblem hero-anim" style="--d: 0.02s;" aria-hidden="true">
+                    <img src="assets/logo-book.png" alt="" width="76" height="76">
+                </div>
+
+                <div class="hero-trust hero-anim" style="--d: 0.08s;">
+                    <div class="hero-trust-avatars" aria-hidden="true">
+                        <span class="hero-trust-ring"><span class="hero-trust-core"><i class="fa-solid fa-atom"></i></span></span>
+                        <span class="hero-trust-ring"><span class="hero-trust-core"><i class="fa-solid fa-flask"></i></span></span>
+                        <span class="hero-trust-ring"><span class="hero-trust-core"><i class="fa-solid fa-dna"></i></span></span>
+                    </div>
+                    <div class="hero-trust-pill" data-hero-i18n="trust">237 зертхана · 1–11 сынып · AshyqLab 2.0</div>
+                </div>
+
+                <h1 class="hero-headline">
+                    <span class="hero-headline-line" data-hero-i18n="line1">AshyqLab</span>
+                    <span class="hero-headline-line" data-hero-i18n="line2">Виртуалды Зертхана</span>
+                </h1>
+
+                <p class="hero-subhead" style="--d: 0.28s;" data-hero-i18n="subhead">
+                    3D интерактивті тәжірибелер, Қазақстан тарихының атласы, AI-презентациялар, оқу құжаттары және ойын студиясы — бір платформада.
+                </p>
+
+                <div class="hero-cta-wrap">
+                    <a href="laboratories.html" class="hero-cta" style="--d: 0.4s;">
+                        <span data-hero-i18n="ctaPrimary">Зертханаларды ашу</span>
+                        <span aria-hidden="true">↗</span>
                     </a>
-                    <a href="converter.html" class="dropdown-item">
-                        <span class="dropdown-emoji">⚖️</span>
-                        <span class="dropdown-title" data-i18n="converter">Бірліктер конверторы</span>
-                    </a>
-                    <a href="graphing.html" class="dropdown-item">
-                        <span class="dropdown-emoji">📈</span>
-                        <span class="dropdown-title" data-i18n="graphing">Функция графиктері</span>
-                    </a>
-                    <a href="stopwatch.html" class="dropdown-item">
-                        <span class="dropdown-emoji">⏱️</span>
-                        <span class="dropdown-title" data-i18n="stopwatch">Секундомер</span>
+                    <a href="#exploreWorkspace" class="hero-cta-secondary hero-anim" style="--d: 0.48s;">
+                        <span data-hero-i18n="ctaSecondary">Платформаны шолу</span>
+                        <span aria-hidden="true">↓</span>
                     </a>
                 </div>
+            </main>
+
+            <!-- 3) STATS FOOTER -->
+            <footer class="hero-stats" id="heroStats" aria-label="Платформа көрсеткіштері">
+                <div class="hero-stat hero-anim" style="--d: 0.5s;">
+                    <span class="hero-stat-glyph" aria-hidden="true">&lt;</span>
+                    <span class="hero-stat-value" data-count-target="237" data-count-suffix="+" data-count-decimals="0">237+</span>
+                    <span class="hero-stat-label" data-hero-i18n="statLabs">3D зертхана</span>
+                </div>
+                <div class="hero-stat hero-anim" style="--d: 0.58s;">
+                    <span class="hero-stat-glyph" aria-hidden="true">#</span>
+                    <span class="hero-stat-value" data-count-target="7" data-count-suffix="" data-count-decimals="0">7</span>
+                    <span class="hero-stat-label" data-hero-i18n="statSubjects">Негізгі пән</span>
+                </div>
+                <div class="hero-stat hero-anim" style="--d: 0.66s;">
+                    <span class="hero-stat-glyph" aria-hidden="true">*</span>
+                    <span class="hero-stat-value" data-count-target="22" data-count-suffix="" data-count-decimals="0">22</span>
+                    <span class="hero-stat-label" data-hero-i18n="statGames">Ойын үлгісі</span>
+                </div>
+                <div class="hero-stat hero-anim" style="--d: 0.74s;">
+                    <span class="hero-stat-glyph" aria-hidden="true">%</span>
+                    <span class="hero-stat-value" data-count-target="100" data-count-suffix="%" data-count-decimals="0">100%</span>
+                    <span class="hero-stat-label" data-hero-i18n="statBrowser">Браузерде орнатусыз</span>
+                </div>
+            </footer>
+        </div>
+    </section>
+
+    <!-- MOBILE WHITE-SHEET OVERLAY MENU -->
+    <div class="hero-mobile-overlay" id="heroMobileOverlay" hidden>
+        <div class="hero-mobile-sheet" role="dialog" aria-modal="true" aria-label="Навигация">
+            <nav class="hero-mobile-links">
+                <a href="index.html" class="hero-mobile-link is-active" style="--ld: 0.03s;" data-hero-i18n="navHome">Басты</a>
+                <a href="laboratories.html" class="hero-mobile-link" style="--ld: 0.06s;" data-hero-i18n="navLabs">Зертханалар</a>
+                <a href="subjects.html" class="hero-mobile-link" style="--ld: 0.09s;" data-hero-i18n="navSubjects">Пәндер</a>
+                <a href="history.html" class="hero-mobile-link" style="--ld: 0.12s;" data-hero-i18n="navHistory">Тарих атласы</a>
+                <a href="presentation.html" class="hero-mobile-link" style="--ld: 0.15s;" data-hero-i18n="navSlides">Слайдтар</a>
+                <a href="docs.html" class="hero-mobile-link" style="--ld: 0.18s;" data-hero-i18n="navDocs">Құжаттар</a>
+                <a href="studio.html" class="hero-mobile-link" style="--ld: 0.21s;" data-hero-i18n="navGames">Ойындар</a>
+                <button type="button" class="hero-mobile-link" style="--ld: 0.24s;" onclick="toggleAI();" data-hero-i18n="navAI">Нейро-Көмекші</button>
+                <button type="button" class="hero-mobile-link pwa-menu-button" style="--ld: 0.27s;" data-install-app aria-haspopup="dialog">
+                    <span class="pwa-menu-label">Қосымшаны орнату</span>
+                </button>
+            </nav>
+
+            <div class="hero-mobile-controls">
+                <div class="hero-mobile-lang" role="group" aria-label="Тіл">
+                    <button type="button" class="lang-segment active" data-lang="kk" onclick="setLang('kk')">ҚАЗ</button>
+                    <button type="button" class="lang-segment" data-lang="ru" onclick="setLang('ru')">RU</button>
+                    <button type="button" class="lang-segment" data-lang="en" onclick="setLang('en')">EN</button>
+                </div>
+                <button type="button" class="hero-mobile-theme-btn" id="heroMobileThemeToggle" data-theme-toggle aria-label="Жарық режим" aria-pressed="false">
+                    <i class="fa-solid fa-sun" aria-hidden="true"></i>
+                </button>
             </div>
 
-            <!-- Direct AI Assistant Trigger -->
-            <button type="button" class="nav-link-item nav-ai-trigger-btn" onclick="toggleAI()" title="ИИ Көмекшіні ашу">
-                <i class="fa-solid fa-robot"></i>
-                <span data-i18n="aiTitle">Нейро-Көмекші</span>
+            <button type="button" class="hero-mobile-signin" id="heroMobileSignIn" data-hero-i18n="mobileSignIn">
+                Кіру / Тіркелу
             </button>
         </div>
-
-        <!-- Right Action Controls -->
-        <div class="nav-actions">
-            <!-- Auth / Profile Slot -->
-            <div id="ashyqAuthNavSlot"></div>
-
-            <!-- Instagram Profile Button -->
-            <a href="https://www.instagram.com/abduali__krm?stkn=MW44Y2RsdGhtYXk3OQ%3D%3D&utm_source=qr" target="_blank" rel="noopener noreferrer" class="nav-icon-btn nav-insta-btn" title="Instagram: @abduali__krm">
-                <i class="fa-brands fa-instagram"></i>
-            </a>
-
-
-            <!-- Modern Segmented Language Switcher -->
-            <div class="lang-segmented-control">
-                <button class="lang-segment" data-lang="ru" onclick="setLang('ru')">RU</button>
-                <button class="lang-segment active" data-lang="kk" onclick="setLang('kk')">ҚАЗ</button>
-                <button class="lang-segment" data-lang="en" onclick="setLang('en')">EN</button>
-            </div>
-
-            <!-- Hamburger Button for Mobile Drawer -->
-            <button type="button" class="nav-hamburger-btn" id="navHamburgerBtn" onclick="toggleMobileDrawer()" title="Мәзір">
-                <span class="hamburger-line"></span>
-                <span class="hamburger-line"></span>
-                <span class="hamburger-line"></span>
-            </button>
-        </div>
-    </nav>
-
-    <div class="dashboard-container">
-
-        <!-- ══════════════════════════════════════ -->
-        <!--  ANNOUNCEMENT BANNER                   -->
-        <!-- ══════════════════════════════════════ -->
-        <div class="announce-banner" id="announceBanner">
-            <span class="announce-icon">🚀</span>
-            <span class="announce-text" id="announceText" data-i18n="announceText">Жаңа зертханалар қосылды: Фотосинтез • Реакциялар • Алгоритмдер</span>
-            <button class="announce-close"
-                onclick="document.getElementById('announceBanner').style.display='none'">✕</button>
-        </div>
-
-        <!-- ══════════════════════════════════════ -->
-        <!--  HERO SECTION                          -->
-        <!-- ══════════════════════════════════════ -->
-        <header class="dashboard-header">
-            <div class="hero-badge" id="heroBadge" data-i18n="heroBadge">🔬 Интерактивті зертханалар</div>
-            <h1 id="heroTitle" class="hero-title-designer">
-                <span class="hero-title-main">ASHYQ</span><span class="hero-title-lab">LAB</span>
-            </h1>
-            <p id="heroSubtitle" data-i18n="heroSubtitle">Интерактивті зертханалық зерттеулер орталығы</p>
-
-            <!-- STATS BAR -->
-            <div class="stats-bar">
-                <div class="stat-chip">
-                    <span class="stat-chip-icon">🧪</span>
-                    <span class="stat-chip-value">237</span>
-                    <span class="stat-chip-label" id="statLabsLabel" data-i18n="statLabsLabel">зертхана</span>
-                </div>
-                <div class="stat-chip">
-                    <span class="stat-chip-icon">✅</span>
-                    <span class="stat-chip-value" id="visitedCount">0</span>
-                    <span class="stat-chip-label" id="statVisitedLabel" data-i18n="statVisitedLabel">өтілді</span>
-                </div>
-                <div class="stat-chip">
-                    <span class="stat-chip-icon">🏆</span>
-                    <span class="stat-chip-value" id="progressPct">0%</span>
-                    <span class="stat-chip-label" id="statProgressLabel" data-i18n="statProgressLabel">прогресс</span>
-                </div>
-                <div class="stat-chip">
-                    <span class="stat-chip-icon">📚</span>
-                    <span class="stat-chip-value">7</span>
-                    <span class="stat-chip-label" id="statSubjectsLabel" data-i18n="statSubjectsLabel">пән</span>
-                </div>
-            </div>
-        </header>
-
-        <!-- ══════════════════════════════════════ -->
-        <!--  AI & CREATIVE HUB SHOWCASE            -->
-        <!-- ══════════════════════════════════════ -->
-        <div class="showcase-grid">
-            <a href="presentation.html" class="showcase-card showcase-presentation">
-                <div class="showcase-badge"><i class="fa-solid fa-wand-magic-sparkles"></i> AI Generator</div>
-                <div class="showcase-icon">🖥️</div>
-                <div class="showcase-content">
-                    <h3 data-i18n="showcasePresentationTitle">AI Презентациялар</h3>
-                    <p data-i18n="showcasePresentationDesc">Әдістеме бойынша 15 секундта 20 түрлі дайын дизайнмен слайдтар жасау</p>
-                </div>
-                <span class="showcase-arrow"><i class="fa-solid fa-arrow-right"></i></span>
-            </a>
-
-            <a href="docs.html" class="showcase-card showcase-docs">
-                <div class="showcase-badge"><i class="fa-solid fa-file-signature"></i> AI Docs</div>
-                <div class="showcase-icon">📄</div>
-                <div class="showcase-content">
-                    <h3 data-i18n="showcaseDocsTitle">AI Құжаттар</h3>
-                    <p data-i18n="showcaseDocsDesc">МЖМББС бойынша ҚМЖ, БЖБ, ТЖБ, тесттер құрастыру және Word (.docx) форматына экспорттау</p>
-                </div>
-                <span class="showcase-arrow"><i class="fa-solid fa-arrow-right"></i></span>
-            </a>
-
-            <a href="studio.html" class="showcase-card showcase-studio">
-                <div class="showcase-badge"><i class="fa-solid fa-gamepad"></i> Game Studio</div>
-                <div class="showcase-icon">🎓</div>
-                <div class="showcase-content">
-                    <h3 data-i18n="showcaseStudioTitle">Ойын студиясы</h3>
-                    <p data-i18n="showcaseStudioDesc">Өз интерактивті викториналарыңызды, тесттер мен шағын ойындарыңызды жасаңыз</p>
-                </div>
-                <span class="showcase-arrow"><i class="fa-solid fa-arrow-right"></i></span>
-            </a>
-
-        </div>
-
-        <!-- ══════════════════════════════════════ -->
-        <!--  SEARCH BAR & CATEGORY TABS            -->
-        <!-- ══════════════════════════════════════ -->
-        <div class="search-wrapper">
-            <div class="search-bar">
-                <span class="search-icon">🔍</span>
-                <input type="text" class="search-input" id="searchInput"
-                    placeholder="435 жұмыс бойынша іздеу: пән, тақырып, сынып…"
-                    data-i18n-placeholder="searchPlaceholder"
-                    oninput="handleSearch(this.value)">
-                <button class="search-clear" id="searchClear" onclick="clearSearch()" style="display:none;">✕</button>
-            </div>
-            <div class="search-results" id="searchResults" style="display:none;"></div>
-        </div>
-
-        <!-- SUBJECT CATEGORY TABS -->
-        <div class="subject-filter-tabs" id="subjectFilterTabs">
-            <button class="subj-tab active" data-filter="all" data-i18n="tabAll">🌟 Барлық бөлімдер</button>
-            <button class="subj-tab" data-filter="exact" data-i18n="tabExact">⚛️ Нақты ғылымдар</button>
-            <button class="subj-tab" data-filter="informatics" data-i18n="tabIT">💻 IT & Информатика</button>
-            <button class="subj-tab" data-filter="nature" data-i18n="tabNature">🌿 Жаратылыстану</button>
-
-            <button class="subj-tab" data-filter="tools" data-i18n="tabTools">🛠️ Құралдар</button>
-        </div>
-
-        <!-- MOBILE INTERACTIVE SUBJECTS PROMPT & TOGGLE -->
-        <div class="mobile-subjects-header" id="mobileSubjectsHeader">
-            <div class="mobile-subjects-title">
-                <span class="mobile-pulse-dot"></span>
-                <span id="mobileSubjectPrompt" data-i18n="mobileSubjectPrompt">📚 Оқығыңыз келетін пәнді таңдаңыз:</span>
-            </div>
-            <button type="button" class="mobile-toggle-all-btn" id="mobileToggleAllBtn" onclick="toggleAllSubjects()">
-                <i class="fa-solid fa-layer-group"></i> <span id="toggleAllText" data-i18n="expandAll">Барлығын ашу</span>
-            </button>
-        </div>
-
-        <!-- ══════════════════════════════════════ -->
-        <!--  DASHBOARD GRID                        -->
-        <!-- ══════════════════════════════════════ -->
-        <div class="dashboard-grid" id="dashboardGrid">
-
-            <!-- PHYSICS CARD -->
-            <div class="subject-card card-physics is-collapsed" data-subject="physics">
-                <div class="subject-header-small" onclick="toggleSubjectCard(this.closest('.subject-card'))">
-                    <div class="subject-icon-small">⚛️</div>
-                    <div class="subject-title-small" data-i18n="physics">Физика</div>
-                    <span class="subject-count-badge">5 <span class="badge-unit" data-i18n="labsUnit">зерт.</span></span>
-                    <span class="subject-chevron"><i class="fa-solid fa-chevron-down"></i></span>
-                </div>
-                <div class="experiments-list-wrap">
-                    <div class="experiments-list-inner">
-                        <div class="experiments-list">
-                            <a href="gravity.html" class="exp-link" data-id="gravity" data-name="Гравитация"
-                                onclick="trackVisit('gravity','Гравитация','gravity.html','⚛️')">
-                                <span class="exp-icon">🪐</span>
-                                <span class="exp-name" data-i18n="gravity">Гравитация</span>
-                                <span class="exp-visited-dot" id="dot-gravity"></span>
-                            </a>
-                            <a href="optics.html" class="exp-link" data-id="optics" data-name="Оптика"
-                                onclick="trackVisit('optics','Оптика','optics.html','⚛️')">
-                                <span class="exp-icon">🔦</span>
-                                <span class="exp-name" data-i18n="optics">Оптика</span>
-                                <span class="exp-visited-dot" id="dot-optics"></span>
-                            </a>
-                            <a href="pendulum.html" class="exp-link" data-id="pendulum" data-name="Маятниктер"
-                                onclick="trackVisit('pendulum','Маятниктер','pendulum.html','⚛️')">
-                                <span class="exp-icon">🕰️</span>
-                                <span class="exp-name" data-i18n="pendulum">Маятниктер</span>
-                                <span class="exp-visited-dot" id="dot-pendulum"></span>
-                            </a>
-                            <a href="waves.html" class="exp-link" data-id="waves" data-name="Толқындар"
-                                onclick="trackVisit('waves','Толқындар','waves.html','⚛️')">
-                                <span class="exp-icon">🌊</span>
-                                <span class="exp-name" data-i18n="waves">Толқындар</span>
-                                <span class="exp-visited-dot" id="dot-waves"></span>
-                            </a>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- INFORMATICS CARD -->
-            <div class="subject-card card-informatics is-collapsed" data-subject="informatics">
-                <div class="subject-header-small" onclick="toggleSubjectCard(this.closest('.subject-card'))">
-                    <div class="subject-icon-small">💻</div>
-                    <div class="subject-title-small" data-i18n="informatics">Информатика</div>
-                    <span class="subject-count-badge">4 <span class="badge-unit" data-i18n="labsUnit">зерт.</span></span>
-                    <span class="subject-chevron"><i class="fa-solid fa-chevron-down"></i></span>
-                </div>
-                <div class="experiments-list-wrap">
-                    <div class="experiments-list-inner">
-                        <div class="experiments-list">
-                            <a href="logic.html" class="exp-link" data-id="logic"
-                                onclick="trackVisit('logic','Логикалық Схемалар','logic.html','💻')">
-                                <span class="exp-icon">🔌</span>
-                                <span class="exp-name" data-i18n="logic">Логикалық Схемалар</span>
-                                <span class="exp-visited-dot" id="dot-logic"></span>
-                            </a>
-                            <a href="crypto.html" class="exp-link" data-id="crypto"
-                                onclick="trackVisit('crypto','Шифрлар мен Жұмбақтар','crypto.html','💻')">
-                                <span class="exp-icon">🔐</span>
-                                <span class="exp-name" data-i18n="crypto">Шифрлар мен Жұмбақтар</span>
-                                <span class="exp-visited-dot" id="dot-crypto"></span>
-                            </a>
-                            <a href="algo.html" class="exp-link" data-id="algo"
-                                onclick="trackVisit('algo','Алгоритмдер','algo.html','💻')">
-                                <span class="exp-icon">📊</span>
-                                <span class="exp-name" data-i18n="algo">Алгоритмдер</span>
-                                <span class="exp-visited-dot" id="dot-algo"></span>
-                            </a>
-                            <a href="binary.html" class="exp-link" data-id="binary"
-                                onclick="trackVisit('binary','Екілік код','binary.html','💻')">
-                                <span class="exp-icon">🔢</span>
-                                <span class="exp-name" data-i18n="binary">Екілік код</span>
-                                <span class="exp-visited-dot" id="dot-binary"></span>
-                            </a>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- GEOMETRY CARD -->
-            <div class="subject-card card-geometry is-collapsed" data-subject="geometry">
-                <div class="subject-header-small" onclick="toggleSubjectCard(this.closest('.subject-card'))">
-                    <div class="subject-icon-small">📐</div>
-                    <div class="subject-title-small" data-i18n="geometry">Геометрия</div>
-                    <span class="subject-count-badge">4 <span class="badge-unit" data-i18n="labsUnit">зерт.</span></span>
-                    <span class="subject-chevron"><i class="fa-solid fa-chevron-down"></i></span>
-                </div>
-                <div class="experiments-list-wrap">
-                    <div class="experiments-list-inner">
-                        <div class="experiments-list">
-                            <a href="fractals.html" class="exp-link" data-id="fractals"
-                                onclick="trackVisit('fractals','Фракталдар','fractals.html','📐')">
-                                <span class="exp-icon">❄️</span>
-                                <span class="exp-name" data-i18n="fractals">Фракталдар</span>
-                                <span class="exp-visited-dot" id="dot-fractals"></span>
-                            </a>
-                            <a href="spiro.html" class="exp-link" data-id="spiro"
-                                onclick="trackVisit('spiro','Спирограф','spiro.html','📐')">
-                                <span class="exp-icon">🌀</span>
-                                <span class="exp-name" data-i18n="spiro">Спирограф</span>
-                                <span class="exp-visited-dot" id="dot-spiro"></span>
-                            </a>
-                            <a href="transform.html" class="exp-link" data-id="transform"
-                                onclick="trackVisit('transform','Гео-Шебер','transform.html','📐')">
-                                <span class="exp-icon">💠</span>
-                                <span class="exp-name" data-i18n="transform">Гео-Шебер</span>
-                                <span class="exp-visited-dot" id="dot-transform"></span>
-                            </a>
-                            <a href="pythagoras.html" class="exp-link" data-id="pythagoras"
-                                onclick="trackVisit('pythagoras','Пифагор теоремасы','pythagoras.html','📐')">
-                                <span class="exp-icon">📐</span>
-                                <span class="exp-name" data-i18n="pythagoras">Пифагор теоремасы</span>
-                                <span class="exp-visited-dot" id="dot-pythagoras"></span>
-                            </a>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- KAZAKH CARD -->
-
-
-            <!-- ENGLISH CARD -->
-
-
-            <!-- BIOLOGY CARD -->
-            <div class="subject-card card-biology is-collapsed" style="--theme-color: #28a745;" data-subject="biology">
-                <div class="subject-header-small" onclick="toggleSubjectCard(this.closest('.subject-card'))">
-                    <div class="subject-icon-small">🧬</div>
-                    <div class="subject-title-small" data-i18n="biology">Биология</div>
-                    <span class="subject-count-badge">4 <span class="badge-unit" data-i18n="labsUnit">зерт.</span></span>
-                    <span class="subject-chevron"><i class="fa-solid fa-chevron-down"></i></span>
-                </div>
-                <div class="experiments-list-wrap">
-                    <div class="experiments-list-inner">
-                        <div class="experiments-list">
-                            <a href="biology.html" class="exp-link" data-id="biology"
-                                onclick="trackVisit('biology','Тіршілік Клеткасы','biology.html','🧬')">
-                                <span class="exp-icon">🔬</span>
-                                <span class="exp-name" data-i18n="biolab">Тіршілік Клеткасы</span>
-                                <span class="exp-visited-dot" id="dot-biology"></span>
-                            </a>
-                            <a href="photosynthesis.html" class="exp-link" data-id="photosynthesis"
-                                onclick="trackVisit('photosynthesis','Фотосинтез','photosynthesis.html','🧬')">
-                                <span class="exp-icon">🌱</span>
-                                <span class="exp-name" data-i18n="photosynthesis">Фотосинтез</span>
-                                <span class="exp-visited-dot" id="dot-photosynthesis"></span>
-                            </a>
-                            <a href="genetics.html" class="exp-link" data-id="genetics"
-                                onclick="trackVisit('genetics','Мендель Заңдары','genetics.html','🧬')">
-                                <span class="exp-icon">🫛</span>
-                                <span class="exp-name" data-i18n="genetics">Мендель Заңдары</span>
-                                <span class="exp-visited-dot" id="dot-genetics"></span>
-                            </a>
-                            <a href="anatomy.html" class="exp-link" data-id="anatomy"
-                                onclick="trackVisit('anatomy','Адам анатомиясы (3D)','anatomy.html','🧬')">
-                                <span class="exp-icon">🧍</span>
-                                <span class="exp-name" data-i18n="anatomy">Адам анатомиясы (3D)</span>
-                                <span style="background: linear-gradient(135deg, #00f3ff, #3b82f6); color:#020617; font-size:10px; font-weight:800; padding:2px 6px; border-radius:6px; margin-left:6px; text-transform:uppercase; letter-spacing:0.5px; box-shadow:0 0 10px rgba(0,243,255,0.4);">3D</span>
-                                <span class="exp-visited-dot" id="dot-anatomy"></span>
-                            </a>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- CHEMISTRY CARD -->
-            <div class="subject-card card-chemistry is-collapsed" style="--theme-color: #f0c040;" data-subject="chemistry">
-                <div class="subject-header-small" onclick="toggleSubjectCard(this.closest('.subject-card'))">
-                    <div class="subject-icon-small">⚗️</div>
-                    <div class="subject-title-small" data-i18n="chemistry">Химия</div>
-                    <span class="subject-count-badge">4 <span class="badge-unit" data-i18n="labsUnit">зерт.</span></span>
-                    <span class="subject-chevron"><i class="fa-solid fa-chevron-down"></i></span>
-                </div>
-                <div class="experiments-list-wrap">
-                    <div class="experiments-list-inner">
-                        <div class="experiments-list">
-                            <a href="periodic.html" class="exp-link" data-id="periodic"
-                                onclick="trackVisit('periodic','Менделеев кестесі','periodic.html','⚗️')">
-                                <span class="exp-icon">🧪</span>
-                                <span class="exp-name" data-i18n="periodic">Менделеев кестесі</span>
-                                <span class="exp-visited-dot" id="dot-periodic"></span>
-                            </a>
-                            <a href="reactions.html" class="exp-link" data-id="reactions"
-                                onclick="trackVisit('reactions','Химиялық реакциялар','reactions.html','⚗️')">
-                                <span class="exp-icon">🧫</span>
-                                <span class="exp-name" data-i18n="reactions">Химиялық реакциялар</span>
-                                <span class="exp-visited-dot" id="dot-reactions"></span>
-                            </a>
-                            <a href="molecules.html" class="exp-link" data-id="molecules"
-                                onclick="trackVisit('molecules','Молекулалар конструкторы','molecules.html','⚗️')">
-                                <span class="exp-icon">🔗</span>
-                                <span class="exp-name" data-i18n="molecules">Молекулалар конструкторы</span>
-                                <span class="exp-visited-dot" id="dot-molecules"></span>
-                            </a>
-                            <a href="ph_scale.html" class="exp-link" data-id="ph_scale"
-                                onclick="trackVisit('ph_scale','pH шкаласы','ph_scale.html','⚗️')">
-                                <span class="exp-icon">🍋</span>
-                                <span class="exp-name" data-i18n="ph_scale">pH шкаласы</span>
-                                <span class="exp-visited-dot" id="dot-ph_scale"></span>
-                            </a>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- TOOLS CARD -->
-            <div class="subject-card card-tools is-collapsed" style="--theme-color: #00cba9;" data-subject="tools">
-                <div class="subject-header-small" onclick="toggleSubjectCard(this.closest('.subject-card'))">
-                    <div class="subject-icon-small">🛠️</div>
-                    <div class="subject-title-small" data-i18n="tools">Құралдар</div>
-                    <span class="subject-count-badge">5 <span class="badge-unit" data-i18n="labsUnit">зерт.</span></span>
-                    <span class="subject-chevron"><i class="fa-solid fa-chevron-down"></i></span>
-                </div>
-                <div class="experiments-list-wrap">
-                    <div class="experiments-list-inner">
-                        <div class="experiments-list">
-                            <a href="calculator.html" class="exp-link" data-id="calculator"
-                                onclick="trackVisit('calculator','Ғылыми калькулятор','calculator.html','🧮')">
-                                <span class="exp-icon">🧮</span>
-                                <span class="exp-name" data-i18n="calculator">Ғылыми калькулятор</span>
-                                <span class="exp-visited-dot" id="dot-calculator"></span>
-                            </a>
-                            <a href="converter.html" class="exp-link" data-id="converter"
-                                onclick="trackVisit('converter','Бірліктер конверторы','converter.html','⚖️')">
-                                <span class="exp-icon">⚖️</span>
-                                <span class="exp-name" data-i18n="converter">Бірліктер конверторы</span>
-                                <span class="exp-visited-dot" id="dot-converter"></span>
-                            </a>
-                            <a href="graphing.html" class="exp-link" data-id="graphing"
-                                onclick="trackVisit('graphing','Функция графиктері','graphing.html','🛠️')">
-                                <span class="exp-icon">📈</span>
-                                <span class="exp-name" data-i18n="graphing">Функция графиктері</span>
-                                <span class="exp-visited-dot" id="dot-graphing"></span>
-                            </a>
-                            <a href="stopwatch.html" class="exp-link" data-id="stopwatch"
-                                onclick="trackVisit('stopwatch','Секундомер','stopwatch.html','🛠️')">
-                                <span class="exp-icon">⏱️</span>
-                                <span class="exp-name" data-i18n="stopwatch">Секундомер</span>
-                                <span class="exp-visited-dot" id="dot-stopwatch"></span>
-                            </a>
-                            <a href="presentation.html" class="exp-link" data-id="presentation"
-                                onclick="trackVisit('presentation','Презентация жасау','presentation.html','🖥️')">
-                                <span class="exp-icon">🖥️</span>
-                                <span class="exp-name" data-i18n="createPresentation">Презентация жасау</span>
-                                <span class="exp-visited-dot" id="dot-presentation"></span>
-                            </a>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-        </div>
-
-
-
-        <!-- ══════════════════════════════════════ -->
-        <!--  ABOUT SECTION                         -->
-        <!-- ══════════════════════════════════════ -->
-        <section class="about-section">
-            <h2 class="section-title">
-                <span id="aboutTitle" data-i18n="aboutTitle">ℹ️ Жоба туралы</span>
-            </h2>
-            <div class="about-grid">
-                <div class="about-card">
-                    <div class="about-card-icon">🎯</div>
-                    <h3 id="about1Title" data-i18n="about1Title">Жобаның мақсаты</h3>
-                    <p id="about1Text" data-i18n="about1Text">Интерактивті виртуалды зертханалар оқушыларға күрделі тақырыптарды тәжірибе мен визуализация арқылы түсінуге көмектеседі.</p>
-                </div>
-                <div class="about-card">
-                    <div class="about-card-icon">🖥️</div>
-                    <h3 id="about2Title" data-i18n="about2Title">Қалай пайдалану керек</h3>
-                    <p id="about2Text" data-i18n="about2Text">Пәнді таңдаңыз, зертхананы ашыңыз және эксперимент жасаңыз! Барлық симуляциялар тікелей браузерде орнатусыз жұмыс істейді.</p>
-                </div>
-                <div class="about-card">
-                    <div class="about-card-icon">📱</div>
-                    <h3 id="about3Title" data-i18n="about3Title">Кез келген құрылғы</h3>
-                    <p id="about3Text" data-i18n="about3Text">Сайт компьютерлерге, планшеттерге және смартфондарға толық бейімделген. Кез келген жерде оқыңыз.</p>
-                </div>
-            </div>
-        </section>
-
-        <!-- Footer -->
-        <footer class="site-footer">
-            <div class="footer-card">
-                <div class="footer-main-content">
-                    <div class="footer-brand-section">
-                        <div class="footer-brand-title">
-                            <img src="assets/logo-book.png" alt="AshyqLab" class="footer-logo-img">
-                            <span>Ashyq<span class="footer-brand-accent">Lab</span></span>
-                        </div>
-                        <p class="footer-created-by">
-                            Created with the support of <strong>Kurmangazy Abduali</strong>.
-                        </p>
-                    </div>
-
-                    <div class="footer-contacts-section">
-                        <a href="tel:87773404926" class="footer-contact-link" title="Телефон">
-                            <div class="footer-contact-icon phone-icon">
-                                <i class="fa-solid fa-phone"></i>
-                            </div>
-                            <div class="footer-contact-info">
-                                <span class="footer-contact-label">Телефон</span>
-                                <span class="footer-contact-val">87773404926</span>
-                            </div>
-                        </a>
-
-                        <a href="mailto:kurmangazyabduali@gmail.com" class="footer-contact-link" title="Gmail">
-                            <div class="footer-contact-icon mail-icon">
-                                <i class="fa-solid fa-envelope"></i>
-                            </div>
-                            <div class="footer-contact-info">
-                                <span class="footer-contact-label">Gmail</span>
-                                <span class="footer-contact-val">kurmangazyabduali@gmail.com</span>
-                            </div>
-                        </a>
-
-                        <a href="https://www.instagram.com/abduali__krm?stkn=MW44Y2RsdGhtYXk3OQ%3D%3D&utm_source=qr" target="_blank" rel="noopener noreferrer" class="footer-contact-link" title="Instagram">
-                            <div class="footer-contact-icon insta-icon">
-                                <i class="fa-brands fa-instagram"></i>
-                            </div>
-                            <div class="footer-contact-info">
-                                <span class="footer-contact-label">Instagram</span>
-                                <span class="footer-contact-val">@abduali__krm</span>
-                            </div>
-                        </a>
-                    </div>
-                </div>
-
-                <div class="footer-bottom-bar">
-                    <p id="footerText" data-i18n="footerText">AshyqLab • Интерактивті виртуалды зертханалық жұмыстар • 2025</p>
-                </div>
-            </div>
-        </footer>
-
     </div>
 
-    <!-- 3D Three.js Engine & Scripts -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
-    <script src="robot3d.js"></script>
-    <script src="lobby.js"></script>
-    <script type="module" src="src/features/laboratories/home-preview.js"></script>
-    <script src="translator.js"></script>
+    <!-- ══════════════════════════════════════════════════════════════ -->
+    <!--  INTERACTIVE WORKSPACE BELOW THE FOLD (ALL CORE FUNCTIONS)     -->
+    <!-- ══════════════════════════════════════════════════════════════ -->
+    <section class="home-workspace" id="exploreWorkspace">
+        <div class="dashboard-container">
 
-    <!-- Site Preloader Controller -->
-    <script>
-        (function() {
-            let progress = 0;
-            const bar = document.getElementById('preloaderProgressBar');
-            const percentEl = document.getElementById('preloaderPercent');
-            const statusEl = document.getElementById('preloaderStatus');
-            const preloader = document.getElementById('sitePreloader');
-            let isDone = false;
+            <!-- Workspace heading & user progress (anchor for home-preview.js 3D microscope) -->
+            <div class="workspace-intro dashboard-header">
+                <div>
+                    <span class="workspace-kicker" data-hero-i18n="workspaceKicker">ASHYQLAB 2.0 · ИНТЕРАКТИВТІ КЕҢІСТІК</span>
+                    <h2 class="workspace-title" data-hero-i18n="workspaceTitle">Іздеу және құралдар</h2>
+                </div>
+                <div class="workspace-progress-bar stats-bar">
+                    <span class="workspace-metric-chip">
+                        <span data-i18n="statLabsLabel" id="statLabsLabel">зертхана</span>
+                        <strong class="stat-chip-value">237</strong>
+                    </span>
+                    <span class="workspace-metric-chip">
+                        <span data-i18n="statVisitedLabel" id="statVisitedLabel">өтілді</span>
+                        <strong class="stat-chip-value" id="visitedCount">0</strong>
+                    </span>
+                    <span class="workspace-metric-chip">
+                        <span data-i18n="statProgressLabel" id="statProgressLabel">прогресс</span>
+                        <strong class="stat-chip-value" id="progressPct">0%</strong>
+                    </span>
+                    <span class="workspace-metric-chip">
+                        <span data-i18n="statSubjectsLabel" id="statSubjectsLabel">пән</span>
+                        <strong class="stat-chip-value">7</strong>
+                    </span>
+                </div>
+            </div>
 
-            const currentLang = localStorage.getItem('vsh-lang') || 'kk';
-            const loadingText = currentLang === 'ru' ? 'Загрузка интерактивных лабораторий...' : currentLang === 'en' ? 'Loading interactive labs...' : 'Интерактивті зертханалар жүктелуде...';
-            const robotText = currentLang === 'ru' ? 'Загрузка 3D модели...' : currentLang === 'en' ? 'Loading 3D model...' : '3D модель жүктелуде...';
-            const readyText = currentLang === 'ru' ? 'Готово!' : currentLang === 'en' ? 'Ready!' : 'Дайын!';
+            <!-- Global Search Bar (237 labs + tools across kk/ru/en) -->
+            <div class="search-wrapper">
+                <div class="search-bar">
+                    <span class="search-icon"><i class="fa-solid fa-magnifying-glass"></i></span>
+                    <input type="text" class="search-input" id="searchInput"
+                        placeholder="237 жұмыс бойынша іздеу: пән, тақырып, сынып…"
+                        data-i18n-placeholder="searchPlaceholder"
+                        oninput="handleSearch(this.value)">
+                    <button type="button" class="search-clear" id="searchClear" onclick="clearSearch()" style="display:none;">✕</button>
+                </div>
+                <div class="search-results" id="searchResults" style="display:none;"></div>
+            </div>
 
-            if (statusEl) statusEl.textContent = loadingText;
+            <!-- AI & Creative Hub Showcase -->
+            <div class="showcase-grid">
+                <a href="presentation.html" class="showcase-card showcase-presentation">
+                    <div class="showcase-badge"><i class="fa-solid fa-wand-magic-sparkles"></i> SlideAI</div>
+                    <div class="showcase-icon">🖥️</div>
+                    <div class="showcase-content">
+                        <h3 data-i18n="showcasePresentationTitle">AI Презентациялар</h3>
+                        <p data-i18n="showcasePresentationDesc">Әдістеме бойынша 15 секундта дайын дизайнмен 16:9 слайдтар жасау</p>
+                    </div>
+                    <span class="showcase-arrow"><i class="fa-solid fa-arrow-right"></i></span>
+                </a>
 
-            function setProgress(val, msg) {
-                if (val > progress) {
-                    progress = Math.min(val, 100);
-                    if (bar) bar.style.width = progress + '%';
-                    if (percentEl) percentEl.textContent = progress + '%';
-                    if (msg && statusEl) statusEl.textContent = msg;
-                }
-            }
+                <a href="docs.html" class="showcase-card showcase-docs">
+                    <div class="showcase-badge"><i class="fa-solid fa-file-signature"></i> AI Docs</div>
+                    <div class="showcase-icon">📄</div>
+                    <div class="showcase-content">
+                        <h3 data-i18n="showcaseDocsTitle">AI Құжаттар</h3>
+                        <p data-i18n="showcaseDocsDesc">МЖМББС бойынша ҚМЖ, БЖБ, ТЖБ, тесттер құрастыру және Word (.docx) экспорт</p>
+                    </div>
+                    <span class="showcase-arrow"><i class="fa-solid fa-arrow-right"></i></span>
+                </a>
 
-            // Smooth progress ramp
-            const timer = setInterval(() => {
-                if (!isDone && progress < 85) {
-                    setProgress(progress + Math.floor(Math.random() * 8) + 4);
-                }
-            }, 100);
+                <a href="studio.html" class="showcase-card showcase-studio">
+                    <div class="showcase-badge"><i class="fa-solid fa-gamepad"></i> Game Studio</div>
+                    <div class="showcase-icon">🎮</div>
+                    <div class="showcase-content">
+                        <h3 data-i18n="showcaseStudioTitle">Ойын студиясы</h3>
+                        <p data-i18n="showcaseStudioDesc">Өз интерактивті викториналарыңызды, тесттер мен 22 түрлі ойын жасаңыз</p>
+                    </div>
+                    <span class="showcase-arrow"><i class="fa-solid fa-arrow-right"></i></span>
+                </a>
 
-            // Listen to 3D Robot GLB progress
-            window.addEventListener('ashyqlab:robot-progress', function(e) {
-                if (e.detail && e.detail.percent) {
-                    const scaled = Math.min(Math.round(e.detail.percent * 0.9), 92);
-                    setProgress(scaled, robotText);
-                }
-            });
+                <a href="history.html" class="showcase-card showcase-history">
+                    <div class="showcase-badge"><i class="fa-solid fa-earth-asia"></i> Тарих</div>
+                    <div class="showcase-icon">🗺️</div>
+                    <div class="showcase-content">
+                        <h3 data-hero-i18n="navHistory">Тарих атласы</h3>
+                        <p>Б.з.д. 1500 жылдан 2026 жылға дейінгі Қазақстанның интерактивті уақыт картасы</p>
+                    </div>
+                    <span class="showcase-arrow"><i class="fa-solid fa-arrow-right"></i></span>
+                </a>
+            </div>
 
-            function completePreloader() {
-                if (isDone) return;
-                isDone = true;
-                clearInterval(timer);
-                setProgress(100, readyText);
+            <!-- Subject Category Filter Tabs -->
+            <div class="subject-filter-tabs" id="subjectFilterTabs">
+                <button type="button" class="subj-tab active" data-filter="all" data-i18n="tabAll">🌟 Барлық бөлімдер</button>
+                <button type="button" class="subj-tab" data-filter="exact" data-i18n="tabExact">⚛️ Нақты ғылымдар</button>
+                <button type="button" class="subj-tab" data-filter="informatics" data-i18n="tabIT">💻 IT &amp; Информатика</button>
+                <button type="button" class="subj-tab" data-filter="nature" data-i18n="tabNature">🌿 Жаратылыстану</button>
+                <button type="button" class="subj-tab" data-filter="tools" data-i18n="tabTools">🛠️ Құралдар</button>
+            </div>
 
-                setTimeout(() => {
-                    if (preloader) {
-                        preloader.classList.add('preloader-hidden');
-                        setTimeout(() => {
-                            if (preloader && preloader.parentNode) {
-                                preloader.parentNode.removeChild(preloader);
-                            }
-                        }, 650);
-                    }
-                }, 300);
-            }
+            <div class="mobile-subjects-header" id="mobileSubjectsHeader">
+                <span id="mobileSubjectPrompt" data-i18n="mobileSubjectPrompt">📚 Оқығыңыз келетін пәнді таңдаңыз:</span>
+                <button type="button" class="mobile-toggle-all-btn" id="mobileToggleAllBtn" onclick="toggleAllSubjects()">
+                    <i class="fa-solid fa-layer-group"></i> <span id="toggleAllText" data-i18n="expandAll">Барлығын ашу</span>
+                </button>
+            </div>
 
-            // Finish when robot is loaded or window load
-            window.addEventListener('ashyqlab:robot-loaded', function() {
-                completePreloader();
-            });
+            <!-- Classic Interactive Labs & Tools Grid -->
+            <div class="dashboard-grid" id="dashboardGrid">
+                <!-- PHYSICS -->
+                <div class="subject-card card-physics is-collapsed" data-subject="physics">
+                    <div class="subject-header-small" onclick="toggleSubjectCard(this.closest('.subject-card'))">
+                        <div class="subject-icon-small">⚛️</div>
+                        <div class="subject-title-small" data-i18n="physics">Физика</div>
+                        <span class="subject-count-badge">4 <span class="badge-unit" data-i18n="labsUnit">зерт.</span></span>
+                        <span class="subject-chevron"><i class="fa-solid fa-chevron-down"></i></span>
+                    </div>
+                    <div class="experiments-list-wrap">
+                        <div class="experiments-list">
+                            <a href="gravity.html" class="exp-link" data-id="gravity" onclick="trackVisit('gravity','Гравитация','gravity.html','⚛️')">
+                                <span class="exp-icon">🪐</span><span class="exp-name" data-i18n="gravity">Гравитация</span><span class="exp-visited-dot" id="dot-gravity"></span>
+                            </a>
+                            <a href="optics.html" class="exp-link" data-id="optics" onclick="trackVisit('optics','Оптика','optics.html','⚛️')">
+                                <span class="exp-icon">🔦</span><span class="exp-name" data-i18n="optics">Оптика</span><span class="exp-visited-dot" id="dot-optics"></span>
+                            </a>
+                            <a href="pendulum.html" class="exp-link" data-id="pendulum" onclick="trackVisit('pendulum','Маятниктер','pendulum.html','⚛️')">
+                                <span class="exp-icon">🕰️</span><span class="exp-name" data-i18n="pendulum">Маятниктер</span><span class="exp-visited-dot" id="dot-pendulum"></span>
+                            </a>
+                            <a href="waves.html" class="exp-link" data-id="waves" onclick="trackVisit('waves','Толқындар','waves.html','⚛️')">
+                                <span class="exp-icon">🌊</span><span class="exp-name" data-i18n="waves">Толқындар</span><span class="exp-visited-dot" id="dot-waves"></span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
 
-            window.addEventListener('load', function() {
-                setTimeout(completePreloader, 1200);
-            });
+                <!-- INFORMATICS -->
+                <div class="subject-card card-informatics is-collapsed" data-subject="informatics">
+                    <div class="subject-header-small" onclick="toggleSubjectCard(this.closest('.subject-card'))">
+                        <div class="subject-icon-small">💻</div>
+                        <div class="subject-title-small" data-i18n="informatics">Информатика</div>
+                        <span class="subject-count-badge">4 <span class="badge-unit" data-i18n="labsUnit">зерт.</span></span>
+                        <span class="subject-chevron"><i class="fa-solid fa-chevron-down"></i></span>
+                    </div>
+                    <div class="experiments-list-wrap">
+                        <div class="experiments-list">
+                            <a href="logic.html" class="exp-link" data-id="logic" onclick="trackVisit('logic','Логикалық Схемалар','logic.html','💻')">
+                                <span class="exp-icon">🔌</span><span class="exp-name" data-i18n="logic">Логикалық Схемалар</span><span class="exp-visited-dot" id="dot-logic"></span>
+                            </a>
+                            <a href="crypto.html" class="exp-link" data-id="crypto" onclick="trackVisit('crypto','Шифрлар мен Жұмбақтар','crypto.html','💻')">
+                                <span class="exp-icon">🔐</span><span class="exp-name" data-i18n="crypto">Шифрлар мен Жұмбақтар</span><span class="exp-visited-dot" id="dot-crypto"></span>
+                            </a>
+                            <a href="algo.html" class="exp-link" data-id="algo" onclick="trackVisit('algo','Алгоритмдер','algo.html','💻')">
+                                <span class="exp-icon">📊</span><span class="exp-name" data-i18n="algo">Алгоритмдер</span><span class="exp-visited-dot" id="dot-algo"></span>
+                            </a>
+                            <a href="binary.html" class="exp-link" data-id="binary" onclick="trackVisit('binary','Екілік код','binary.html','💻')">
+                                <span class="exp-icon">🔢</span><span class="exp-name" data-i18n="binary">Екілік код</span><span class="exp-visited-dot" id="dot-binary"></span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
 
-            // Absolute safety timeout
-            setTimeout(completePreloader, 3500);
-        })();
-    </script>
+                <!-- GEOMETRY -->
+                <div class="subject-card card-geometry is-collapsed" data-subject="geometry">
+                    <div class="subject-header-small" onclick="toggleSubjectCard(this.closest('.subject-card'))">
+                        <div class="subject-icon-small">📐</div>
+                        <div class="subject-title-small" data-i18n="geometry">Геометрия</div>
+                        <span class="subject-count-badge">4 <span class="badge-unit" data-i18n="labsUnit">зерт.</span></span>
+                        <span class="subject-chevron"><i class="fa-solid fa-chevron-down"></i></span>
+                    </div>
+                    <div class="experiments-list-wrap">
+                        <div class="experiments-list">
+                            <a href="fractals.html" class="exp-link" data-id="fractals" onclick="trackVisit('fractals','Фракталдар','fractals.html','📐')">
+                                <span class="exp-icon">❄️</span><span class="exp-name" data-i18n="fractals">Фракталдар</span><span class="exp-visited-dot" id="dot-fractals"></span>
+                            </a>
+                            <a href="spiro.html" class="exp-link" data-id="spiro" onclick="trackVisit('spiro','Спирограф','spiro.html','📐')">
+                                <span class="exp-icon">🌀</span><span class="exp-name" data-i18n="spiro">Спирограф</span><span class="exp-visited-dot" id="dot-spiro"></span>
+                            </a>
+                            <a href="transform.html" class="exp-link" data-id="transform" onclick="trackVisit('transform','Гео-Шебер','transform.html','📐')">
+                                <span class="exp-icon">💠</span><span class="exp-name" data-i18n="transform">Гео-Шебер</span><span class="exp-visited-dot" id="dot-transform"></span>
+                            </a>
+                            <a href="pythagoras.html" class="exp-link" data-id="pythagoras" onclick="trackVisit('pythagoras','Пифагор теоремасы','pythagoras.html','📐')">
+                                <span class="exp-icon">📐</span><span class="exp-name" data-i18n="pythagoras">Пифагор теоремасы</span><span class="exp-visited-dot" id="dot-pythagoras"></span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- BIOLOGY -->
+                <div class="subject-card card-biology is-collapsed" data-subject="biology">
+                    <div class="subject-header-small" onclick="toggleSubjectCard(this.closest('.subject-card'))">
+                        <div class="subject-icon-small">🧬</div>
+                        <div class="subject-title-small" data-i18n="biology">Биология</div>
+                        <span class="subject-count-badge">4 <span class="badge-unit" data-i18n="labsUnit">зерт.</span></span>
+                        <span class="subject-chevron"><i class="fa-solid fa-chevron-down"></i></span>
+                    </div>
+                    <div class="experiments-list-wrap">
+                        <div class="experiments-list">
+                            <a href="biology.html" class="exp-link" data-id="biology" onclick="trackVisit('biology','Тіршілік Клеткасы','biology.html','🧬')">
+                                <span class="exp-icon">🔬</span><span class="exp-name" data-i18n="biolab">Тіршілік Клеткасы</span><span class="exp-visited-dot" id="dot-biology"></span>
+                            </a>
+                            <a href="photosynthesis.html" class="exp-link" data-id="photosynthesis" onclick="trackVisit('photosynthesis','Фотосинтез','photosynthesis.html','🧬')">
+                                <span class="exp-icon">🌱</span><span class="exp-name" data-i18n="photosynthesis">Фотосинтез</span><span class="exp-visited-dot" id="dot-photosynthesis"></span>
+                            </a>
+                            <a href="genetics.html" class="exp-link" data-id="genetics" onclick="trackVisit('genetics','Мендель Заңдары','genetics.html','🧬')">
+                                <span class="exp-icon">🫛</span><span class="exp-name" data-i18n="genetics">Мендель Заңдары</span><span class="exp-visited-dot" id="dot-genetics"></span>
+                            </a>
+                            <a href="anatomy.html" class="exp-link" data-id="anatomy" onclick="trackVisit('anatomy','Адам анатомиясы (3D)','anatomy.html','🧬')">
+                                <span class="exp-icon">🧍</span><span class="exp-name" data-i18n="anatomy">Адам анатомиясы (3D)</span><span class="exp-visited-dot" id="dot-anatomy"></span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CHEMISTRY -->
+                <div class="subject-card card-chemistry is-collapsed" data-subject="chemistry">
+                    <div class="subject-header-small" onclick="toggleSubjectCard(this.closest('.subject-card'))">
+                        <div class="subject-icon-small">⚗️</div>
+                        <div class="subject-title-small" data-i18n="chemistry">Химия</div>
+                        <span class="subject-count-badge">4 <span class="badge-unit" data-i18n="labsUnit">зерт.</span></span>
+                        <span class="subject-chevron"><i class="fa-solid fa-chevron-down"></i></span>
+                    </div>
+                    <div class="experiments-list-wrap">
+                        <div class="experiments-list">
+                            <a href="periodic.html" class="exp-link" data-id="periodic" onclick="trackVisit('periodic','Менделеев кестесі','periodic.html','⚗️')">
+                                <span class="exp-icon">🧪</span><span class="exp-name" data-i18n="periodic">Менделеев кестесі</span><span class="exp-visited-dot" id="dot-periodic"></span>
+                            </a>
+                            <a href="reactions.html" class="exp-link" data-id="reactions" onclick="trackVisit('reactions','Химиялық реакциялар','reactions.html','⚗️')">
+                                <span class="exp-icon">🧫</span><span class="exp-name" data-i18n="reactions">Химиялық реакциялар</span><span class="exp-visited-dot" id="dot-reactions"></span>
+                            </a>
+                            <a href="molecules.html" class="exp-link" data-id="molecules" onclick="trackVisit('molecules','Молекулалар конструкторы','molecules.html','⚗️')">
+                                <span class="exp-icon">🔗</span><span class="exp-name" data-i18n="molecules">Молекулалар конструкторы</span><span class="exp-visited-dot" id="dot-molecules"></span>
+                            </a>
+                            <a href="ph_scale.html" class="exp-link" data-id="ph_scale" onclick="trackVisit('ph_scale','pH шкаласы','ph_scale.html','⚗️')">
+                                <span class="exp-icon">🍋</span><span class="exp-name" data-i18n="ph_scale">pH шкаласы</span><span class="exp-visited-dot" id="dot-ph_scale"></span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TOOLS -->
+                <div class="subject-card card-tools is-collapsed" data-subject="tools">
+                    <div class="subject-header-small" onclick="toggleSubjectCard(this.closest('.subject-card'))">
+                        <div class="subject-icon-small">🛠️</div>
+                        <div class="subject-title-small" data-i18n="tools">Құралдар</div>
+                        <span class="subject-count-badge">5 <span class="badge-unit" data-i18n="labsUnit">зерт.</span></span>
+                        <span class="subject-chevron"><i class="fa-solid fa-chevron-down"></i></span>
+                    </div>
+                    <div class="experiments-list-wrap">
+                        <div class="experiments-list">
+                            <a href="calculator.html" class="exp-link" data-id="calculator" onclick="trackVisit('calculator','Ғылыми калькулятор','calculator.html','🧮')">
+                                <span class="exp-icon">🧮</span><span class="exp-name" data-i18n="calculator">Ғылыми калькулятор</span><span class="exp-visited-dot" id="dot-calculator"></span>
+                            </a>
+                            <a href="converter.html" class="exp-link" data-id="converter" onclick="trackVisit('converter','Бірліктер конверторы','converter.html','⚖️')">
+                                <span class="exp-icon">⚖️</span><span class="exp-name" data-i18n="converter">Бірліктер конверторы</span><span class="exp-visited-dot" id="dot-converter"></span>
+                            </a>
+                            <a href="graphing.html" class="exp-link" data-id="graphing" onclick="trackVisit('graphing','Функция графиктері','graphing.html','🛠️')">
+                                <span class="exp-icon">📈</span><span class="exp-name" data-i18n="graphing">Функция графиктері</span><span class="exp-visited-dot" id="dot-graphing"></span>
+                            </a>
+                            <a href="stopwatch.html" class="exp-link" data-id="stopwatch" onclick="trackVisit('stopwatch','Секундомер','stopwatch.html','🛠️')">
+                                <span class="exp-icon">⏱️</span><span class="exp-name" data-i18n="stopwatch">Секундомер</span><span class="exp-visited-dot" id="dot-stopwatch"></span>
+                            </a>
+                            <a href="presentation.html" class="exp-link" data-id="presentation" onclick="trackVisit('presentation','Презентация жасау','presentation.html','🖥️')">
+                                <span class="exp-icon">🖥️</span><span class="exp-name" data-i18n="createPresentation">Презентация жасау</span><span class="exp-visited-dot" id="dot-presentation"></span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- About Section -->
+            <section class="about-section">
+                <h2 class="section-title">
+                    <span id="aboutTitle" data-i18n="aboutTitle">ℹ️ Жоба туралы</span>
+                </h2>
+                <div class="about-grid">
+                    <div class="about-card">
+                        <div class="about-card-icon">🎯</div>
+                        <h3 id="about1Title" data-i18n="about1Title">Жобаның мақсаты</h3>
+                        <p id="about1Text" data-i18n="about1Text">Интерактивті виртуалды зертханалар оқушыларға күрделі тақырыптарды тәжірибе мен визуализация арқылы түсінуге көмектеседі.</p>
+                    </div>
+                    <div class="about-card">
+                        <div class="about-card-icon">🖥️</div>
+                        <h3 id="about2Title" data-i18n="about2Title">Қалай пайдалану керек</h3>
+                        <p id="about2Text" data-i18n="about2Text">Пәнді таңдаңыз, зертхананы ашыңыз және эксперимент жасаңыз! Барлық симуляциялар тікелей браузерде орнатусыз жұмыс істейді.</p>
+                    </div>
+                    <div class="about-card">
+                        <div class="about-card-icon">📱</div>
+                        <h3 id="about3Title" data-i18n="about3Title">Кез келген құрылғы</h3>
+                        <p id="about3Text" data-i18n="about3Text">Сайт компьютерлерге, планшеттерге және смартфондарға толық бейімделген. Кез келген жерде оқыңыз.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Footer -->
+            <footer class="site-footer">
+                <div class="footer-card">
+                    <div class="footer-main-content">
+                        <div class="footer-brand-section">
+                            <div class="footer-brand-title">
+                                <img src="assets/logo-book.png" alt="AshyqLab" class="footer-logo-img">
+                                <span>Ashyq<span class="footer-brand-accent">Lab</span></span>
+                            </div>
+                            <p class="footer-created-by">
+                                Created with the support of <strong>Kurmangazy Abduali</strong>.
+                            </p>
+                        </div>
+
+                        <div class="footer-contacts-section">
+                            <a href="tel:87773404926" class="footer-contact-link" title="Телефон">
+                                <i class="fa-solid fa-phone"></i>
+                                <div>
+                                    <span class="footer-contact-label">Телефон</span>
+                                    <span class="footer-contact-val">87773404926</span>
+                                </div>
+                            </a>
+
+                            <a href="mailto:kurmangazyabduali@gmail.com" class="footer-contact-link" title="Gmail">
+                                <i class="fa-solid fa-envelope"></i>
+                                <div>
+                                    <span class="footer-contact-label">Gmail</span>
+                                    <span class="footer-contact-val">kurmangazyabduali@gmail.com</span>
+                                </div>
+                            </a>
+
+                            <a href="https://www.instagram.com/ashyqlab?srtk=Y3owb205MGZkemNs&amp;utm_source=qr" target="_blank" rel="noopener noreferrer" class="footer-contact-link" title="Instagram">
+                                <i class="fa-brands fa-instagram"></i>
+                                <div>
+                                    <span class="footer-contact-label">Instagram</span>
+                                    <span class="footer-contact-val">@ashyqlab</span>
+                                </div>
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="footer-bottom-bar">
+                        <p id="footerText" data-i18n="footerText">AshyqLab • Интерактивті виртуалды зертханалық жұмыстар • 2026</p>
+                    </div>
+                </div>
+            </footer>
+        </div>
+    </section>
 
     <!-- AI Assistant Widget -->
-    <button class="ai-fab" onclick="toggleAI()"><i class="fa-solid fa-robot"></i></button>
+    <button type="button" class="ai-fab" onclick="toggleAI()" aria-label="Нейро-Көмекші"><i class="fa-solid fa-robot"></i></button>
     <div class="ai-modal" id="ai-modal">
         <div class="ai-header">
-            <div style="display: flex; align-items: center; gap: 10px;">
-                <div style="width: 30px; height: 30px; border-radius: 50%; background: linear-gradient(to right, #a855f7, #3b82f6); display: flex; align-items: center; justify-content: center; box-shadow: 0 0 10px rgba(168,85,247,0.5);"><i class="fa-solid fa-wand-magic-sparkles" style="color: white; font-size: 12px;"></i></div>
-                <div><h3 data-i18n="aiName" style="margin: 0; font-size: 14px; color: #0f172a; font-weight: bold;">Нейро-Көмекші</h3><p data-i18n="aiStatus" style="margin: 0; font-size: 10px; color: #16a34a;">Желіде • Көмекке дайын</p></div>
+            <div style="display:flex;align-items:center;gap:10px;">
+                <div style="width:30px;height:30px;border-radius:50%;background:#28282e;border:1px solid rgba(255,255,255,0.2);display:grid;place-items:center;"><i class="fa-solid fa-wand-magic-sparkles" style="color:#fff;font-size:12px;"></i></div>
+                <div>
+                    <h3 data-i18n="aiName">Нейро-Көмекші</h3>
+                    <p data-i18n="aiStatus">Желіде • Көмекке дайын</p>
+                </div>
             </div>
-            <button onclick="toggleAI()"><i class="fa-solid fa-xmark"></i></button>
+            <button type="button" onclick="toggleAI()" aria-label="Жабу"><i class="fa-solid fa-xmark"></i></button>
         </div>
         <div class="ai-messages" id="ai-msgs">
             <div class="msg bot" data-i18n="aiHello">Сәлем! Мен <b>AshyqLab</b> кіріктірілген ИИ-мын. Оқу бағдарламасы бойынша сұрақтарыңыз болса немесе сайтта навигация жасауға көмек керек болса — менен сұраңыз!</div>
         </div>
         <div class="ai-input-area">
             <input type="text" id="ai-input" class="ai-input" placeholder="Кез келген нәрсені сұраңыз..." data-i18n-placeholder="aiPlaceholder" onkeypress="if(event.key==='Enter') sendAIMsg()">
-            <button class="ai-send" onclick="sendAIMsg()"><i class="fa-solid fa-paper-plane"></i></button>
+            <button type="button" class="ai-send" onclick="sendAIMsg()" aria-label="Жіберу"><i class="fa-solid fa-paper-plane"></i></button>
         </div>
     </div>
+
+    <!-- Scripts -->
+    <script src="lobby.js"></script>
+    <script type="module" src="src/features/laboratories/home-preview.js"></script>
+    <script src="translator.js"></script>
+    <script src="src/features/home/home-redesign.js?v=6"></script>
 
     <script>
         const AI_API_KEY = 'server-managed';
         const PHOTO_API_KEY = 'server-managed';
         const FALLBACK_GEMINI_KEY = 'server-managed';
-        async function fetchAI(prompt, sysPrompt) {
-            // 1. If user provided OpenAI-compatible key (starts with sk-), try OpenAI endpoint
-            if (AI_API_KEY && AI_API_KEY.startsWith('sk-')) {
-                try {
-                    const res = await fetch('https://api.openai.com/v1/chat/completions', {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json',
-                            'Authorization': 'Bearer ' + AI_API_KEY
-                        },
-                        body: JSON.stringify({
-                            model: 'gpt-4o-mini',
-                            messages: [
-                                ...(sysPrompt ? [{ role: 'system', content: sysPrompt }] : []),
-                                { role: 'user', content: prompt }
-                            ],
-                            temperature: 0.7
-                        })
-                    });
-                    const data = await res.json();
-                    if (data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) {
-                        return data.choices[0].message.content;
-                    }
-                } catch(e) {
-                    console.warn('OpenAI request failed, fallback to Gemini...', e);
-                }
-            }
 
-            // 2. Google Gemini Models
-            const activeGeminiKey = (AI_API_KEY && (AI_API_KEY.startsWith('AQ.') || AI_Boolean(window.AshyqCloud))) ? AI_API_KEY : FALLBACK_GEMINI_KEY;
+        async function fetchAI(prompt, sysPrompt) {
+            const activeGeminiKey = (AI_API_KEY && (AI_API_KEY.startsWith('AQ.') || Boolean(window.AshyqCloud))) ? AI_API_KEY : FALLBACK_GEMINI_KEY;
             const models = ['gemini-2.5-flash', 'gemini-1.5-flash-latest'];
             const fullPrompt = sysPrompt ? (sysPrompt + '\n\n' + prompt) : prompt;
 
@@ -968,21 +576,24 @@
                         })
                     });
                     const data = await res.json();
-                    if (data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text) {
+                    if (data.candidates?.[0]?.content?.parts?.[0]?.text) {
                         return data.candidates[0].content.parts[0].text;
                     }
-                } catch(e) {
+                } catch (e) {
                     console.warn(`Model ${model} failed, trying next...`, e);
                 }
             }
-            return "Сұранысты өңдеу кезінде ақаулық орын алды. Қайталап көріңіз.";
+            return 'Сұранысты өңдеу кезінде ақаулық орын алды. Қайталап көріңіз.';
         }
 
-        async function fetchGemini(prompt) {
-            return fetchAI(prompt);
-        }
+        async function fetchGemini(prompt) { return fetchAI(prompt); }
 
-        function toggleAI() { document.getElementById('ai-modal').classList.toggle('active'); document.getElementById('ai-input').focus(); }
+        function toggleAI() {
+            const modal = document.getElementById('ai-modal');
+            if (!modal) return;
+            modal.classList.toggle('active');
+            if (modal.classList.contains('active')) document.getElementById('ai-input')?.focus();
+        }
 
         function appendAIMsg(text, sender) {
             const m = document.createElement('div');
@@ -996,173 +607,26 @@
         async function sendAIMsg() {
             const inp = document.getElementById('ai-input');
             const txt = inp.value.trim();
-            if(!txt) return;
+            if (!txt) return;
             appendAIMsg(txt, 'user');
             inp.value = '';
 
             const msgObj = document.createElement('div');
             msgObj.className = 'msg bot';
-            msgObj.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin" style="color:#38bdf8;"></i> <span data-i18n="aiThinking">Сұрауды талдаудамын...</span>';
+            msgObj.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin" style="color:#a1a1aa;"></i> <span data-i18n="aiThinking">Сұрауды талдаудамын...</span>';
             document.getElementById('ai-msgs').appendChild(msgObj);
             document.getElementById('ai-msgs').scrollTop = document.getElementById('ai-msgs').scrollHeight;
 
             const sysPrompt = "Сенің есімің Нейро-Көмекші. Сен 'AshyqLab' сайтындағы ақылды білім беруші ИИ-көмекшісің. Оқушының сұрағына: достық ниетпен, өте қысқа (2-3 сөйлем) және негізгі ойды ерекшелеу үшін HTML <b> тегтерін қолданып жауап бер.";
-            let ans = await fetchAI(txt, sysPrompt);
+            const ans = await fetchAI(txt, sysPrompt);
 
             msgObj.innerHTML = ans.replace(/\*\*(.*?)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>');
             document.getElementById('ai-msgs').scrollTop = document.getElementById('ai-msgs').scrollHeight;
         }
     </script>
 
-    <!-- ══════════════════════════════════════ -->
-    <!--  MOBILE SLIDE-OUT DRAWER               -->
-    <!-- ══════════════════════════════════════ -->
-    <div class="mobile-drawer-backdrop" id="drawerBackdrop" onclick="toggleMobileDrawer(false)"></div>
-    <aside class="mobile-drawer" id="mobileDrawer" aria-hidden="true">
-        <div class="drawer-header">
-            <div class="drawer-brand">
-                <img src="assets/logo-book.png" alt="AshyqLab" class="drawer-logo-img">
-                <div class="drawer-brand-text">
-                    <span class="drawer-title">Ashyq<span class="nav-title-accent">Lab</span></span>
-                    <span class="drawer-subtitle" data-i18n="drawerSub">Платформа мәзірі</span>
-                </div>
-            </div>
-            <button type="button" class="drawer-close-btn" onclick="toggleMobileDrawer(false)" title="Жабу">
-                <i class="fa-solid fa-xmark"></i>
-            </button>
-        </div>
-
-        <div class="drawer-body">
-            <!-- Navigation Links Section -->
-            <div class="drawer-section-title" data-i18n="drawerNavTitle">Навигация</div>
-            <nav class="drawer-nav">
-                <a href="index.html" class="drawer-link active" onclick="toggleMobileDrawer(false)">
-                    <span class="drawer-link-icon"><i class="fa-solid fa-house"></i></span>
-                    <span class="drawer-link-text" data-i18n="navHome">Басты</span>
-                </a>
-
-                <!-- Expandable Subject Section in Drawer -->
-                <a href="laboratories.html" class="drawer-link" onclick="toggleMobileDrawer(false)"><span class="drawer-link-icon"><i class="fa-solid fa-flask"></i></span><span class="drawer-link-text" data-i18n="navLaboratories">Зертханалар</span></a>
-
-                <div class="drawer-accordion" id="drawerAccordion">
-                    <button type="button" class="drawer-link drawer-accordion-trigger" onclick="toggleDrawerSubmenu(this)">
-                        <span class="drawer-link-icon"><i class="fa-solid fa-book-open"></i></span>
-                        <span class="drawer-link-text" data-i18n="navSubjects">Пәндер (9)</span>
-                        <i class="fa-solid fa-chevron-down drawer-accordion-arrow"></i>
-                    </button>
-                    <div class="drawer-submenu">
-                        <a href="subjects.html" class="drawer-sublink" onclick="toggleMobileDrawer(false)">
-                            <span data-i18n="viewAllClasses">🎓 Барлық сыныптар (1–11) →</span>
-                        </a>
-                        <a href="#dashboardGrid" class="drawer-sublink" onclick="scrollToSubject('physics'); toggleMobileDrawer(false);">
-                            <span>⚛️ <span data-i18n="physics">Физика</span></span>
-                        </a>
-                        <a href="#dashboardGrid" class="drawer-sublink" onclick="scrollToSubject('informatics'); toggleMobileDrawer(false);">
-                            <span>💻 <span data-i18n="informatics">Информатика</span></span>
-                        </a>
-                        <a href="#dashboardGrid" class="drawer-sublink" onclick="scrollToSubject('geometry'); toggleMobileDrawer(false);">
-                            <span>📐 <span data-i18n="geometry">Геометрия</span></span>
-                        </a>
-                        <a href="#dashboardGrid" class="drawer-sublink" onclick="scrollToSubject('biology'); toggleMobileDrawer(false);">
-                            <span>🧬 <span data-i18n="biology">Биология</span></span>
-                        </a>
-                        <a href="#dashboardGrid" class="drawer-sublink" onclick="scrollToSubject('chemistry'); toggleMobileDrawer(false);">
-                            <span>⚗️ <span data-i18n="chemistry">Химия</span></span>
-                        </a>
-
-
-                        <a href="#dashboardGrid" class="drawer-sublink" onclick="scrollToSubject('tools'); toggleMobileDrawer(false);">
-                            <span>🛠️ <span data-i18n="tools">Құралдар</span></span>
-                        </a>
-                    </div>
-                </div>
-
-                <a href="presentation.html" class="drawer-link" onclick="toggleMobileDrawer(false)">
-                    <span class="drawer-link-icon text-teal"><i class="fa-solid fa-wand-magic-sparkles"></i></span>
-                    <span class="drawer-link-text" data-i18n="presentationTitle">AI Презентациялар</span>
-                    <span class="drawer-badge">AI</span>
-                </a>
-
-                <a href="docs.html" class="drawer-link" onclick="toggleMobileDrawer(false)">
-                    <span class="drawer-link-icon text-cyan" style="color:#06b6d4;"><i class="fa-solid fa-file-signature"></i></span>
-                    <span class="drawer-link-text" data-i18n="docsTitle">AI Құжаттар</span>
-                    <span class="drawer-badge" style="background:linear-gradient(135deg,#06b6d4,#3b82f6);color:#fff;">Doc</span>
-                </a>
-
-                <a href="studio.html" class="drawer-link" onclick="toggleMobileDrawer(false)">
-                    <span class="drawer-link-icon text-blue"><i class="fa-solid fa-gamepad"></i></span>
-                    <span class="drawer-link-text" data-i18n="studioTitle">Ойын студиясы</span>
-                </a>
-
-                <a href="https://www.instagram.com/abduali__krm?stkn=MW44Y2RsdGhtYXk3OQ%3D%3D&utm_source=qr" target="_blank" rel="noopener noreferrer" class="drawer-link" onclick="toggleMobileDrawer(false)">
-                    <span class="drawer-link-icon" style="color: #e1306c;"><i class="fa-brands fa-instagram"></i></span>
-                    <span class="drawer-link-text">Instagram (@abduali__krm)</span>
-                    <span class="drawer-badge" style="background: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888); color: #fff;">Insta</span>
-                </a>
-
-                <button type="button" class="drawer-link" onclick="toggleMobileDrawer(false); toggleAI();">
-                    <span class="drawer-link-icon text-purple"><i class="fa-solid fa-robot"></i></span>
-                    <span class="drawer-link-text" data-i18n="aiTitle">Нейро-Көмекші</span>
-                </button>
-            </nav>
-
-            <!-- Tools Section in Drawer -->
-            <div class="drawer-section-title" data-i18n="navTools">Құралдар</div>
-            <div class="drawer-tools-grid">
-                <a href="calculator.html" class="drawer-tool-chip" onclick="toggleMobileDrawer(false)">
-                    <span>🧮 <span data-i18n="calculator">Ғылыми калькулятор</span></span>
-                </a>
-                <a href="converter.html" class="drawer-tool-chip" onclick="toggleMobileDrawer(false)">
-                    <span>⚖️ <span data-i18n="converter">Бірліктер конверторы</span></span>
-                </a>
-                <a href="graphing.html" class="drawer-tool-chip" onclick="toggleMobileDrawer(false)">
-                    <span>📈 <span data-i18n="graphing">Функция графиктері</span></span>
-                </a>
-                <a href="stopwatch.html" class="drawer-tool-chip" onclick="toggleMobileDrawer(false)">
-                    <span>⏱️ <span data-i18n="stopwatch">Секундомер</span></span>
-                </a>
-            </div>
-        </div>
-
-        <div class="drawer-footer">
-            <!-- Language Selector -->
-            <div class="drawer-footer-row">
-                <span class="drawer-footer-label" data-i18n="langLabel">Тіл:</span>
-                <div class="lang-segmented-control drawer-lang-control">
-                    <button class="lang-segment" data-lang="ru" onclick="setLang('ru')">RU</button>
-                    <button class="lang-segment active" data-lang="kk" onclick="setLang('kk')">ҚАЗ</button>
-                    <button class="lang-segment" data-lang="en" onclick="setLang('en')">EN</button>
-                </div>
-            </div>
-        </div>
-    </aside>
-
-    <!-- Mobile Bottom Navigation Dock -->
-    <nav class="mobile-bottom-dock" id="mobileBottomDock">
-        <a href="index.html" class="dock-item active">
-            <i class="fa-solid fa-house"></i>
-            <span data-i18n="dockHome">Басты</span>
-        </a>
-        <a href="subjects.html" class="dock-item">
-            <i class="fa-solid fa-book-open"></i>
-            <span data-i18n="dockSubjects">Пәндер</span>
-        </a>
-        <button type="button" class="dock-item dock-ai-btn" onclick="toggleAI()" title="ИИ Көмекші">
-            <div class="dock-ai-glow"><i class="fa-solid fa-robot"></i></div>
-            <span data-i18n="dockAI">ИИ Чат</span>
-        </button>
-        <a href="studio.html" class="dock-item">
-            <i class="fa-solid fa-gamepad"></i>
-            <span data-i18n="dockStudio">Ойындар</span>
-        </a>
-        <a href="presentation.html" class="dock-item">
-            <i class="fa-solid fa-wand-magic-sparkles"></i>
-            <span data-i18n="dockSlides">Слайдтар</span>
-        </a>
-    </nav>
-
     <!-- Cloud Authentication & Database Engine -->
-    <script src="src/features/auth/auth.js?v=3"></script>
+    <script src="src/features/auth/auth.js?v=5"></script>
 </body>
 
 </html>

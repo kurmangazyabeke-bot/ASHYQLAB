@@ -3,7 +3,9 @@ let sql,initializing;
 function connection(){const url=process.env.DATABASE_URL||process.env.POSTGRES_URL;if(!url){const error=new Error('Облачная база не подключена.');error.status=503;throw error;}return sql||(sql=neon(url));}
 const schema=[
  `CREATE TABLE IF NOT EXISTS ashyq_users (id TEXT PRIMARY KEY,email TEXT UNIQUE NOT NULL,name TEXT NOT NULL,password_hash TEXT,google_sub TEXT UNIQUE,profile JSONB NOT NULL DEFAULT '{}',created_at BIGINT NOT NULL)`,
- `ALTER TABLE ashyq_users ADD COLUMN IF NOT EXISTS blocked_at BIGINT, ADD COLUMN IF NOT EXISTS last_login_at BIGINT`,
+ `ALTER TABLE ashyq_users ADD COLUMN IF NOT EXISTS blocked_at BIGINT, ADD COLUMN IF NOT EXISTS last_login_at BIGINT, ADD COLUMN IF NOT EXISTS email_verified BOOLEAN NOT NULL DEFAULT FALSE`,
+ `CREATE TABLE IF NOT EXISTS ashyq_email_otps (id TEXT PRIMARY KEY,purpose TEXT NOT NULL CHECK(purpose IN ('register','login')),email TEXT NOT NULL,user_id TEXT REFERENCES ashyq_users(id) ON DELETE CASCADE,code_hash TEXT NOT NULL,payload JSONB NOT NULL DEFAULT '{}',attempts INTEGER NOT NULL DEFAULT 0,resend_after BIGINT NOT NULL,expires_at BIGINT NOT NULL,created_at BIGINT NOT NULL)`,
+ `CREATE INDEX IF NOT EXISTS ashyq_email_otps_lookup ON ashyq_email_otps(email,expires_at)`,
  `CREATE TABLE IF NOT EXISTS ashyq_sessions (token_hash TEXT PRIMARY KEY,user_id TEXT NOT NULL REFERENCES ashyq_users(id) ON DELETE CASCADE,expires_at BIGINT NOT NULL)`,
  `CREATE INDEX IF NOT EXISTS ashyq_sessions_expiry ON ashyq_sessions(expires_at)`,
  `CREATE TABLE IF NOT EXISTS ashyq_works (id TEXT PRIMARY KEY,owner_id TEXT NOT NULL REFERENCES ashyq_users(id) ON DELETE CASCADE,kind TEXT NOT NULL CHECK(kind IN ('document','presentation','game')),title TEXT NOT NULL,payload JSONB NOT NULL,share_hash TEXT UNIQUE,created_at BIGINT NOT NULL,updated_at BIGINT NOT NULL)`,

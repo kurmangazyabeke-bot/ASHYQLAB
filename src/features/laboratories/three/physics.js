@@ -40,7 +40,27 @@ export const physicsBuilders={
   k.plate([0,0,0],[7,.16,3]);const balls=Array.from({length:45},(_,i)=>k.ball(.055,[-3+i*6/44,1.4,0],i%5?'cyan':'rose'));const generator=k.gear([-3.1,1.4,0]);k.pick(generator,'f','Oscillator frequency');const slider=k.pick(k.box([.15,.8,.4],[3.1,.6,0],'navy'),'l','Wavelength');k.text('v = fλ',[0,2.7,0],.22);return(p,v,t)=>{balls.forEach((b,i)=>b.position.y=1.4+.5*Math.sin(i/44*6/p.l*tau-t*p.f*tau));generator.rotation.z=t*p.f*tau;slider.position.x=1.7+c.norm(p,'l')*1.4;};
  },
  gas(k,c){
-  k.plate();const chamber=k.vessel([0,.2,0],.9,2.9,.001);chamber.liquid.visible=false;const piston=k.pick(k.cyl(.87,.14,[0,2,0],'metal'),'v','Gas volume');const shaft=k.rod([0,2,0],[0,3.5,0],.06);const particles=Array.from({length:45},(_,i)=>k.ball(.045,[0,1,0],i%2?'rose':'blue'));k.text('pV = nRT',[0,4,0],.23);return(p,v,t)=>{const h=.6+c.norm(p,'v')*2.1;piston.position.y=h+.3;shaft.userData.endpoints([0,h+.3,0],[0,h+1.5,0]);particles.forEach((b,i)=>{b.visible=i<10+p.n*17;b.position.set(Math.sin(i*7+t*p.t*.004)*.71,.35+(Math.sin(i*3.1+t*p.t*.006)+1)/2*(h-.15),Math.cos(i*4+t*p.t*.003)*.71);});};
+  k.plate();const chamber=k.vessel([0,.2,0],.9,2.9,.001);chamber.liquid.visible=false;const piston=k.pick(k.cyl(.87,.14,[0,2,0],'metal'),'v','Gas volume');const shaft=k.rod([0,2,0],[0,3.5,0],.06);const particles=Array.from({length:45},(_,i)=>k.ball(.045,[0,1,0],i%2?'rose':'blue'));k.text('pV = nRT',[0,4,0],.23);
+  const chemistry=c.lab.subject==='chemistry';
+  const gauge=chemistry?k.text('p',[1.58,2.24,.85],.15):null;
+  const volume=chemistry?k.text('V',[1.22,1.85,.87],.14):null;
+  if(chemistry){
+    k.box([1.55,.93,.12],[1.61,2.07,.61],'white');
+    for(let i=0;i<=10;i++){
+      const y=.9+i*.21;
+      k.rod([.94,y,.38],[1.05+(i%5===0?.13:0),y,.38],.01,'navy');
+    }
+  }
+  return(p,v,t)=>{
+    const h=.6+c.norm(p,'v')*2.1;piston.position.y=h+.3;
+    shaft.userData.endpoints([0,h+.3,0],[0,h+1.5,0]);
+    particles.forEach((b,i)=>{
+      b.visible=i<(chemistry?p.n*20:10+p.n*17);
+      b.position.set(Math.sin(i*7+t*p.t*.004)*.71,.35+(Math.sin(i*3.1+t*p.t*.006)+1)/2*(h-.15),Math.cos(i*4+t*p.t*.003)*.71);
+    });
+    gauge?.userData.setText?.('p = '+v[0].toFixed(1)+' kPa');
+    volume?.userData.setText?.('V = '+p.v+' L');
+  };
  },
  coulomb(k,c){
   k.plate();const left=k.pick(k.ball(.4,[-1,1.3,0],'rose'),'q','Charge');const right=k.pick(k.ball(.4,[1,1.3,0],'blue'),'r','Separation');k.rod([-1,.15,0],[-1,1,0]);const support=k.rod([1,.15,0],[1,1,0]);k.text('+',[-1,1.35,.41],.3,'#fff');const rings=Array.from({length:5},(_,i)=>{const r=k.ring(.65+i*.22,.012,[-1,1.3,0],'gold',k.root,'z');r.rotation.y=i*.55;return r;});k.text('F ∝ q₁q₂ / r²',[0,3,0],.22);return(p)=>{const x=.1+p.r;right.position.x=x;support.position.x=x;rings.forEach(r=>r.scale.setScalar(.6+p.q*.07));left.scale.setScalar(.8+p.q*.035);};

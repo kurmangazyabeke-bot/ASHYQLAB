@@ -12,11 +12,15 @@ import { experimentMarkup,consoleMarkup } from './experiment-ui.js';
 import { buildReport } from './report.js';
 import { icon } from './icons.js';
 import { dynamicModels,createRun,advanceRun } from './run-engine.js';
+import { chemistryDuration, chemistryObservables, isElectrolysis } from './chemistry.js';
+import { chemistryPlotMarkup, renderChemistryPlot } from './chemistry-plot.js';
+import { dilutionFactors, fixedChemistryControls, isWeighingLab, mixtureTargets, serialDilutionActive, weighingActive, weighingCopy, weighingInstruction, weighingState } from './chemistry-protocol.js';
+import { checkChemistryAnswer } from './chemistry-checks.js';
 import { timedApparatus,timeLimit,stepDuration } from './execution.js';
 import { measurement,restoreMeasurements,assessedSamples,assessmentConditions,sourceName } from './measurement-data.js';
 import { languageAssessment } from './language-feedback.js';
 import { observationText } from './observation-text.js';
-import { practicalState,practicalActive,hiddenParameter,pendulumDuration,capturePractical,checkPractical,practicalReadings,practicalMeasurement } from './practical.js';
+import { practicalState,practicalActive,hiddenParameter,pendulumDuration,capturePractical,checkPractical,practicalReadings,practicalMeasurement,titrationSamples,titrationStarts,updateTitrationSeries } from './practical.js';
 import { practicalMessage,syncPracticalUI } from './practical-ui.js';
 import { mountPlatformHeader,updatePlatformHeader } from './platform-header.js';
 mountPlatformHeader('laboratories');
@@ -51,6 +55,7 @@ const gradeText=grade=>lang==='en'?`Grade ${grade}`:`${grade} ${t('grade')}`;
 const minText=minutes=>`${minutes} ${lang==='kk'?'мин':lang==='ru'?'мин':'min'}`;
 
 function notify(message){
+  if(document.fullscreenElement?.contains($('#result-message'))){setResult(message);return;}
   $('#notice').textContent=message;$('#notice').classList.add('visible');clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>$('#notice').classList.remove('visible'),4500);
 }
 function safeSet(key,value){try{localStorage.setItem(key,value);storageAvailable=true;return true;}catch{storageAvailable=false;if(!storageWarned){notify(t('storageError'));storageWarned=true;}return false;}}
@@ -74,6 +79,9 @@ function loadState(lab){
   const result={hypothesis:typeof raw.hypothesis==='string'?raw.hypothesis.slice(0,5000):'',conclusion:typeof raw.conclusion==='string'?raw.conclusion.slice(0,5000):'',completed:raw.completed===true,started:raw.started===true,time:Number.isFinite(raw.time)?Math.max(0,Math.min(60,raw.time)):0,samples:[],attempts:Number.isSafeInteger(raw.attempts)?Math.max(0,raw.attempts):0,answer:[],passed:false};
   result.speed=[.5,1,2,4].includes(raw.speed)?raw.speed:1;result.executionMode=raw.executionMode==='manual'?'manual':'demonstration';
   result.practical=practicalState(raw.practical);
+  if(isWeighingLab(lab))result.weighing=weighingState(raw.weighing);
+  if(lab.id==='chemistry-9-4')result.mixtureTarget=mixtureTargets.includes(raw.mixtureTarget)?raw.mixtureTarget:10;
+  if(lab.id==='chemistry-11-3')result.electrolysisReference=lab.presets[raw.electrolysisReference]?raw.electrolysisReference:0;
   result.time=Number.isFinite(raw.time)?Math.max(0,Math.min(timeLimit(lab),raw.time)):0;
   if(lab.model==='language'){
     const available=lab.challenge.type==='sequence'?lab.challenge.answer:lab.challenge.options;
@@ -84,6 +92,8 @@ function loadState(lab){
     result.completed=result.completed&&result.passed;
   }else{
     result.parameters=cleanParameters(lab,raw.parameters);
+    Object.assign(result.parameters,fixedChemistryControls(lab,result));
+    if(serialDilutionActive(lab,result)&&!dilutionFactors.includes(result.parameters.d))result.parameters.d=1;
     result.practical.verified=raw.practical?.verified===true&&checkPractical(lab,result.parameters,result.practical).passed;
     result.xKey=models[lab.model].controls.some(c=>c.key===raw.xKey)?raw.xKey:models[lab.model].controls[0].key;
     if(dynamicModels.has(lab.model)&&raw.xKey==='time')result.xKey='time';
@@ -186,22 +196,69 @@ function simulationMarkup(){
 }
 function dataMarkup(){
   const definition=models[activeLab.model];
-  return `<div class="data-grid"><section class="panel"><div class="panel-heading"><h2>${t('plot')}</h2></div><div class="plot-controls"><label>X <select class="plot-select" id="x-axis" aria-label="X axis">${definition.controls.map(control=>`<option value="${control.key}" ${control.key===state.xKey?'selected':''}>${esc(text(control.label,lang))}</option>`).join('')}${dynamicModels.has(activeLab.model)?`<option value="time" ${state.xKey==='time'?'selected':''}>${t('elapsed')}</option>`:''}</select></label><label>Y <select class="plot-select" id="y-axis" aria-label="Y axis">${definition.outputs.map((output,i)=>`<option value="${i}" ${i===state.yIndex?'selected':''}>${esc(text(output.label,lang))}</option>`).join('')}</select></label></div><div class="chart-wrap"><small id="plot-y-label"></small><canvas id="plot" role="img" aria-label="${t('plot')}"></canvas><p>${t('plotHint')}</p></div></section><section class="panel"><div class="panel-heading"><h2>${t('measurements')}</h2><span id="sample-count" class="badge"></span></div><div id="samples" class="table-wrap"></div></section></div>`;
+  return `<div class="data-grid"><section class="panel"><div class="panel-heading"><h2>${t('plot')}</h2></div><div class="plot-controls"><label>X <select class="plot-select" id="x-axis" aria-label="X axis">${definition.controls.map(control=>`<option value="${control.key}" ${control.key===state.xKey?'selected':''}>${esc(text(control.label,lang))}</option>`).join('')}${dynamicModels.has(activeLab.model)?`<option value="time" ${state.xKey==='time'?'selected':''}>${t('elapsed')}</option>`:''}</select></label><label>Y <select class="plot-select" id="y-axis" aria-label="Y axis">${definition.outputs.map((output,i)=>`<option value="${i}" ${i===state.yIndex?'selected':''}>${esc(text(output.label,lang))}</option>`).join('')}</select></label></div><div class="chart-wrap"><small id="plot-y-label"></small><canvas id="plot" role="img" aria-label="${t('plot')}"></canvas><p>${t('plotHint')}</p></div></section><section class="panel"><div class="panel-heading"><h2>${t('measurements')}</h2><span id="sample-count" class="badge"></span></div><div id="samples" class="table-wrap"></div></section></div>${chemistryPlotMarkup(activeLab,lang)}`;
 }
 function bindViewer(){
   activeViewer=mountLabViewer($('#scene'),activeLab,{lang,initialView:viewerStates.get(activeLab.id),onParameter:setParameter,getState:()=>state,onToken:id=>document.querySelector('.word-tile[data-tile="'+id+'"]')?.click()});
   $('#snapshot').addEventListener('click',()=>{const image=activeViewer.snapshot();if(!image)return;const link=document.createElement('a');link.download=activeLab.id+'-3d.png';link.href=image;link.click();});
-  $('#fullscreen').addEventListener('click',()=>{const stage=$('#scene').closest('.stage-wrapper');if(document.fullscreenElement)document.exitFullscreen?.();else stage.requestFullscreen?.().catch(()=>{});});
+  const canvas=$('#scene'),stage=canvas.closest('.stage-workspace')?.closest('.stage-panel')||canvas.closest('.stage-wrapper');
+  const fullscreen=$('#fullscreen');
+  if(!document.fullscreenEnabled){fullscreen.hidden=true;return;}
+  fullscreen.setAttribute('aria-pressed','false');
+  stage.addEventListener('fullscreenchange',()=>fullscreen.setAttribute('aria-pressed',String(document.fullscreenElement===stage)));
+  fullscreen.addEventListener('click',()=>{
+    const operation=document.fullscreenElement===stage?document.exitFullscreen():stage.requestFullscreen();
+    operation.catch(()=>notify(text({kk:'Толық экранды ашу мүмкін болмады.',ru:'Не удалось переключить полноэкранный режим.',en:'Unable to toggle full screen.'},lang)));
+  });
 }
 function bindSimulation(){
   const definition=models[activeLab.model];
   bindViewer();
+  $('#stage-console-jump').addEventListener('click',()=>{
+    $('#stage-console-title').focus({preventScroll:true});
+    $('#stage-console').scrollIntoView({block:'start'});
+  });
+  document.querySelectorAll('[data-weigh]').forEach(button=>button.addEventListener('click',()=>{
+    if(!weighingActive(activeLab,state))return;
+    const key=button.dataset.weigh;
+    if(key==='tare'){
+      state.weighing=weighingState({tared:true});state.time=0;state.started=false;running=false;experimentRun=null;
+    }else{
+      state.weighing[key]=state.parameters[key==='solute'?'m':'w'];
+    }
+    updateRunButton();syncControls();draw();save();
+  }));
+  $('#chemistry-check')?.addEventListener('submit',event=>{
+    event.preventDefault();
+    checkChemistryAnswer(activeLab,state.parameters,event.currentTarget,lang);
+  });
+  $('#dilution-transfer')?.addEventListener('click',()=>{
+    const next=dilutionFactors[dilutionFactors.indexOf(state.parameters.d)+1];
+    if(next!==undefined)setParameter('d',next,{transfer:true});
+  });
+  $('#dilution-first')?.addEventListener('click',()=>setParameter('d',1,{transfer:true}));
+  $('#dilution-read')?.addEventListener('click',()=>{
+    if(!serialDilutionActive(activeLab,state))return;
+    state.started=true;running=false;experimentRun=null;updateRunButton();draw();save();
+    setResult('pH = '+$('#reading-0').textContent);
+  });
+  $('#mixture-target')?.addEventListener('change',event=>{state.mixtureTarget=Number(event.target.value);draw();save();});
+  $('#electrolysis-reference')?.addEventListener('change',event=>{state.electrolysisReference=Number(event.target.value);draw();save();});
   document.querySelectorAll('[data-practical]').forEach(input=>input.addEventListener('input',()=>{
     const key=input.dataset.practical;if(key==='answer')state.practical.answer=input.value;
     else if(Number.isFinite(input.valueAsNumber)){state.practical[key]=key==='cycles'?Math.max(1,Math.min(10,Math.round(input.valueAsNumber))):Math.max(0,Math.min(10000,input.valueAsNumber));running=false;experimentRun=null;if(key==='cycles'){state.time=0;state.practical.capture=null;}}
     state.practical.verified=false;state.completed=false;const feedback=$('#practical-feedback');if(feedback){feedback.textContent='';feedback.className='feedback';}updateRunButton();draw();save();
   }));
   document.querySelectorAll('[data-practical-dose]').forEach(button=>button.addEventListener('click',()=>setParameter('v',state.parameters.v+Number(button.dataset.practicalDose))));
+  $('#titration-specimen')?.addEventListener('change',event=>{
+    if(!practicalActive(activeLab,state))return;
+    const a=titrationSamples(activeLab)[Number(event.target.value)];
+    if(a===undefined)return;
+    state.parameters={v:0,a};state.practical=practicalState();
+    experimentRun=null;running=false;state.time=0;state.started=false;state.completed=false;
+    updateRunButton();syncControls();draw();save();
+  });
+  $('#titration-closeup')?.addEventListener('change',()=>syncPracticalUI(activeLab,state,lang));
   document.querySelectorAll('[data-practical-action]').forEach(button=>button.addEventListener('click',()=>{
     if(!practicalActive(activeLab,state))return;
     const action=button.dataset.practicalAction;let code;
@@ -214,7 +271,10 @@ function bindSimulation(){
   document.querySelectorAll('[data-adjust]').forEach(button=>button.addEventListener('click',()=>{const key=button.dataset.adjust,control=definition.controls.find(c=>c.key===key);setParameter(key,state.parameters[key]+Number(button.dataset.direction)*control.step);}));
   $('#playback-speed').addEventListener('change',event=>{state.speed=Number(event.target.value);save();});
   document.querySelectorAll('[data-scenario]').forEach(button=>button.addEventListener('click',()=>{
-    const preset=activeLab.presets[Number(button.dataset.scenario)];experimentRun=null;state.parameters=cleanParameters(activeLab,preset.parameters);running=false;state.started=true;if(dynamicModels.has(activeLab.model))state.time=preset.time??activeLab.observationTime??(activeLab.model==='capacitor'?1:15);
+    const preset=activeLab.presets[Number(button.dataset.scenario)];experimentRun=null;state.parameters=cleanParameters(activeLab,preset.parameters);running=false;state.started=true;
+    const chemistryTime=chemistryDuration(activeLab,state.parameters);
+    if(chemistryTime!==null)state.time=state.executionMode==='manual'?0:chemistryTime;
+    else if(dynamicModels.has(activeLab.model))state.time=preset.time??activeLab.observationTime??(activeLab.model==='capacitor'?1:15);
     document.querySelectorAll('[data-scenario]').forEach(chip=>{chip.classList.toggle('active',chip===button);chip.setAttribute('aria-pressed',String(chip===button));});
     updateRunButton();syncControls();draw();setResult(text(preset.name,lang)+' · '+u('ready',lang));save();
   }));
@@ -226,11 +286,14 @@ function bindSimulation(){
     feedback.textContent=u(good?'compareGood':'compareRetry',lang);feedback.className='feedback '+(good?'good':'bad');
     document.querySelectorAll('[data-comparison]').forEach(item=>item.classList.toggle('selected',good&&item===button));
   }));
-  $('#execution-mode').addEventListener('change',event=>{state.executionMode=event.target.value;running=false;experimentRun=null;state.time=0;state.started=false;state.practical.verified=false;if(practicalActive(activeLab,state)){const hidden=hiddenParameter(activeLab);if(state.xKey===hidden)state.xKey=models[activeLab.model].controls.find(c=>c.key!==hidden).key;}updateRunButton();draw();refreshPlot();save();});
-  $('#step').addEventListener('click',()=>{if(state.executionMode!=='manual')return;running=false;lastFrame=0;state.started=true;if(!experimentRun||experimentRun.elapsed>=experimentRun.duration)experimentRun=makeRun();const result=advanceRun(experimentRun,stepDuration(activeLab));state.time=result.time;state.parameters=result.parameters;updateRunButton();syncControls();draw();save();});
-  $('#run').addEventListener('click',()=>{if(!running&&(!experimentRun||experimentRun.elapsed>=experimentRun.duration))experimentRun=makeRun();running=!running;state.started=true;lastFrame=0;updateRunButton();draw();save();});
+  $('#execution-mode').addEventListener('change',event=>{state.executionMode=event.target.value;running=false;experimentRun=null;state.time=0;state.started=false;state.practical.verified=false;if(activeLab.model==='titration'){state.parameters={...parametersFor(activeLab),...(practicalActive(activeLab,state)?titrationStarts(activeLab):{})};state.practical=practicalState();}if(practicalActive(activeLab,state)){const hidden=hiddenParameter(activeLab);if(state.xKey===hidden)state.xKey=models[activeLab.model].controls.find(c=>c.key!==hidden).key;}Object.assign(state.parameters,fixedChemistryControls(activeLab,state));if(serialDilutionActive(activeLab,state))state.parameters.d=1;if(state.weighing)state.weighing=weighingState();updateRunButton();syncControls();draw();refreshPlot();save();});
+  $('#step').addEventListener('click',()=>{if(state.executionMode!=='manual'||!canMix())return;running=false;lastFrame=0;state.started=true;if(!experimentRun||experimentRun.elapsed>=experimentRun.duration)experimentRun=makeRun();const result=advanceRun(experimentRun,stepDuration(activeLab));state.time=result.time;state.parameters=result.parameters;updateRunButton();syncControls();draw();save();});
+  $('#run').addEventListener('click',()=>{if(!running&&!canMix())return;if(!running&&(!experimentRun||experimentRun.elapsed>=experimentRun.duration))experimentRun=makeRun();running=!running;state.started=true;lastFrame=0;updateRunButton();draw();save();});
   $('#record').addEventListener('click',record);
-  $('#reset').addEventListener('click',()=>{experimentRun=null;running=false;state.parameters=parametersFor(activeLab);state.practical=practicalState();state.completed=false;state.time=0;state.started=false;updateRunButton();syncControls();draw();save();notify(t('resetNotice'));});
+  $('#reset').addEventListener('click',()=>{experimentRun=null;running=false;state.parameters={...parametersFor(activeLab),...fixedChemistryControls(activeLab,state),...(practicalActive(activeLab,state)?titrationStarts(activeLab):{})};state.practical=practicalState();if(state.weighing)state.weighing=weighingState();state.completed=false;state.time=0;state.started=false;updateRunButton();syncControls();draw();save();notify(t('resetNotice'));});
+  $('#chemistry-plot-mode')?.addEventListener('change',refreshPlot);
+  $('#kinetics-first')?.addEventListener('change',refreshPlot);
+  $('#kinetics-last')?.addEventListener('change',refreshPlot);
   $('#csv').addEventListener('click',downloadCSV);
   $('#x-axis').addEventListener('change',event=>{state.xKey=event.target.value;refreshPlot();save();});
   $('#y-axis').addEventListener('change',event=>{state.yIndex=Number(event.target.value);refreshPlot();save();});
@@ -240,6 +303,47 @@ function bindSimulation(){
   renderSamples();draw();refreshPlot();updateRunButton();
   frame=requestAnimationFrame(animate);
 }
+function canMix(options){
+  const message=weighingInstruction(activeLab,state,options);
+  if(!message)return true;
+  $('#weighing-message').textContent=text(message,lang);
+  notify(text(message,lang));
+  return false;
+}
+function syncChemistryControls(){
+  const locks=fixedChemistryControls(activeLab,state);
+  for(const key of Object.keys(fixedChemistryControls(activeLab,{executionMode:'manual'}))){
+    const disabled=Object.hasOwn(locks,key);
+    document.querySelectorAll(`[data-control="${key}"],[data-number="${key}"],[data-adjust="${key}"]`).forEach(control=>{control.disabled=disabled;});
+  }
+  if($('#dilution-panel')){
+    const active=serialDilutionActive(activeLab,state),factor=state.parameters.d;
+    $('#dilution-panel').hidden=!active;
+    $('[data-control=d]').closest('.parameter-control').hidden=active;
+    $('.scenario-bar').hidden=active;
+    $('#dilution-transfer').disabled=running||factor===100;
+    $('#dilution-first').disabled=running||factor===1;
+    document.querySelectorAll('[data-flask]').forEach(flask=>{
+      flask.classList.toggle('prepared',Number(flask.dataset.flask)<=factor);
+      if(Number(flask.dataset.flask)===factor)flask.setAttribute('aria-current','step');
+      else flask.removeAttribute('aria-current');
+    });
+  }
+  if(!state.weighing)return;
+  const active=weighingActive(activeLab,state),{tared,solute,water}=state.weighing;
+  $('#weighing-panel').hidden=!active;
+  const time=$('#time-control');
+  if(time){time.disabled=active;time.closest('.parameter-control').hidden=active;}
+  $('.scenario-bar').hidden=active;
+  $('#sweep').disabled=active;
+  if(!active)return;
+  for(const button of document.querySelectorAll('[data-weigh]')){
+    button.disabled=running||button.dataset.weigh!=='tare'&&!tared;
+  }
+  $('#weighing-readout').textContent=`m(NaCl) = ${solute??'—'} g · m(H₂O) = ${water??'—'} g`;
+  const message=weighingInstruction(activeLab,state)|| (weighingInstruction(activeLab,state,{record:true})?weighingCopy.ready:weighingCopy.finished);
+  if($('#weighing-message').textContent!==text(message,lang))$('#weighing-message').textContent=text(message,lang);
+}
 function makeRun(){
   const run=createRun(activeLab,state.parameters,state.time,state.executionMode);
   if(practicalActive(activeLab,state)&&activeLab.model==='pendulum'){
@@ -247,15 +351,20 @@ function makeRun(){
   }
   return run;
 }
-function setParameter(key,value){
-  if(practicalActive(activeLab,state)&&key===hiddenParameter(activeLab))return;
+function setParameter(key,value,{transfer=false}={}){
+  if(practicalActive(activeLab,state)&&key===hiddenParameter(activeLab)||Object.hasOwn(fixedChemistryControls(activeLab,state),key))return;
+  const serial=serialDilutionActive(activeLab,state);
+  if(serial&&key==='d'&&!transfer)return;
   const continueRunning=running&&dynamicModels.has(activeLab.model)&&state.executionMode==='demonstration';
   const control=models[activeLab.model].controls.find(c=>c.key===key);
   const snapped=Math.round((value-control.min)/control.step)*control.step+control.min;
   state.parameters[key]=Number(Math.max(control.min,Math.min(control.max,snapped)).toFixed(5));
+  if(weighingActive(activeLab,state))state.weighing[key==='m'?'solute':'water']=null;
+  if(activeLab.model==='titration'&&key==='v'&&practicalActive(activeLab,state))updateTitrationSeries(activeLab,state.parameters,state.practical);
   state.practical.verified=false;state.practical.capture=null;state.completed=false;
   if($('#practical-feedback')){$('#practical-feedback').textContent='';$('#practical-feedback').className='feedback';}
   if(state.executionMode==='manual')state.time=0;
+  if(serial)state.started=false;
   experimentRun=continueRunning?createRun(activeLab,state.parameters,state.time,state.executionMode):null;running=continueRunning;lastFrame=0;updateRunButton();syncControls();draw();save();
   document.querySelectorAll('[data-scenario]').forEach(chip=>{chip.classList.remove('active');chip.setAttribute('aria-pressed','false');});
 }
@@ -264,6 +373,8 @@ function setResult(message){if($('#result-message'))$('#result-message').textCon
 function updateRunButton(){
   updateStatus();
   syncPracticalUI(activeLab,state,lang);
+  syncChemistryControls();
+  if($('#chemistry-check-result'))$('#chemistry-check-result').textContent='';
   if($('#step'))$('#step').disabled=state.executionMode!=='manual';
   if($('#execution-description'))$('#execution-description').textContent=text(state.executionMode==='manual'?{kk:'Параметрлеріңіз өзгермейді. Бір қадаммен басқарып, өлшемдерді жазыңыз. Шартты өзгерту жаңа тәжірибені бастайды.',ru:'Выбранные параметры остаются постоянными. Управляйте по шагам и записывайте измерения. Изменение условий начинает новый опыт.',en:'Your parameters stay fixed. Step through and record measurements. Changing conditions starts a new trial.'}:{kk:'Дайын жағдайлар автоматты салыстырылады. Демонстрация деректері бөлек белгіленеді.',ru:'Готовые условия сравниваются автоматически. Демонстрационные данные отмечаются отдельно.',en:'Preset conditions are compared automatically. Demonstration data is labelled separately.'},lang);
   const done=experimentRun&&experimentRun.elapsed>=experimentRun.duration,label=done?t('complete'):u(running?'running':state?.started?'paused':'ready',lang);
@@ -271,21 +382,28 @@ function updateRunButton(){
   if($('#run-state')){$('#run-state').classList.toggle('running',running);$('#run-state').innerHTML='<i></i>'+label;}
   if($('#experiment-progress'))$('#experiment-progress').value=experimentRun?experimentRun.elapsed/experimentRun.duration:0;
   if($('#experiment-phase')&&(!experimentRun||!running||done))$('#experiment-phase').textContent=label;
-  setResult((done?'✓ ':'')+label);
+  setResult('');
 }
 function animate(timestamp){
   if(!activeLab||activeLab.model==='language')return;
   if(running&&experimentRun){
-    const step=advanceRun(experimentRun,lastFrame?state.speed*Math.min(.1,(timestamp-lastFrame)/1000):0);
+    const clockScale=isElectrolysis(activeLab)?60:1;
+    const step=advanceRun(experimentRun,lastFrame?clockScale*state.speed*Math.min(.1,(timestamp-lastFrame)/1000):0);
     state.parameters=step.parameters;state.time=step.time;syncControls();draw();
     for(const event of step.events)storeSample(event);
     const progress=$('#experiment-progress');if(progress)progress.value=step.progress;
     const status=$('#experiment-phase');if(status)status.textContent=(lang==='kk'?'Өлшеу':lang==='ru'?'Измерение':'Measurement')+` ${step.trial} / ${step.total}`;
-    if(step.done){running=false;updateRunButton();if(practicalActive(activeLab,state)){setResult(practicalMessage('readFirst',lang));save();}else setResult('✓ '+(lang==='kk'?'Тәжірибе аяқталды. Нәтижелер журналда.':lang==='ru'?'Опыт завершён. Результаты записаны в журнал.':'Experiment complete. Results saved in the journal.'));save();}
+    if(step.done){
+      running=false;updateRunButton();
+      if(practicalActive(activeLab,state))setResult(practicalMessage('readFirst',lang));
+      else if(weighingActive(activeLab,state))setResult(text(weighingCopy.finished,lang));
+      else setResult('✓ '+(lang==='kk'?'Тәжірибе аяқталды. Нәтижелер журналда.':lang==='ru'?'Опыт завершён. Результаты записаны в журнал.':'Experiment complete. Results saved in the journal.'));
+      save();
+    }
   }lastFrame=timestamp;frame=requestAnimationFrame(animate);
 }
 function storeSample(sample){
-  if(practicalActive(activeLab,state))return;
+  if(practicalActive(activeLab,state)||weighingActive(activeLab,state))return;
   sample=measurement(activeLab,sample.parameters,sample.time,state.executionMode==='manual'?'sensor':'demonstration');
   if(state.samples.some(existing=>conditionKey(activeLab,existing)===conditionKey(activeLab,sample)))return;
   state.samples.push(sample);state.samples=state.samples.slice(-100);state.completed=false;renderSamples();refreshPlot();updateStatus();save();
@@ -293,16 +411,19 @@ function storeSample(sample){
 function draw(){
   if(!activeLab||activeLab.model==='language'||!$('#scene'))return;
   const values=calculate(activeLab,state.parameters,state.time);activeViewer?.update(state.parameters,values,state.time,state);
-  const observation=activeViewer?.getObservation?.()||{};if($('#protocol-observation')){$('#protocol-observation').textContent=observationText(observation,lang);$('#protocol-observation').hidden=!Object.keys(observation).length;}
+  const observation=activeLab.subject==='chemistry'?(weighingInstruction(activeLab,state,{record:true})?{}:chemistryObservables(activeLab,state.parameters,state.time)):activeViewer?.getObservation?.()||{};if($('#protocol-observation')){$('#protocol-observation').textContent=observationText(observation,lang);$('#protocol-observation').hidden=!Object.keys(observation).length;}
   const visible=practicalReadings(activeLab,state.parameters,values,state);visible.forEach((value,i)=>$('#reading-'+i).textContent=Number.isFinite(value)?format(value):'—');syncPracticalUI(activeLab,state,lang);$('#timer').textContent=`t = ${format(state.time)} s`;
   if($('#time-control')){$('#time-control').value=state.time;$('#time-output').textContent=`${format(state.time)} s`;}
   // Accessible equivalent of changing visual readouts, available without live announcements every frame.
   $('#scene').setAttribute('aria-label',`${titleFor(activeLab)}. ${models[activeLab.model].outputs.map((output,i)=>`${text(output.label,lang)}: ${Number.isFinite(visible[i])?format(visible[i]):'—'} ${output.unit}`).join('; ')}`);
 }
-function refreshPlot(){if($('#plot')&&activeLab?.model!=='language'){const output=models[activeLab.model].outputs[state.yIndex];$('#plot-y-label').textContent=`${text(output.label,lang)}${output.unit?' ('+output.unit+')':''}`;drawPlot($('#plot'),activeLab,state.samples,state.xKey,lang,true,state.yIndex);}}
+function refreshPlot(){if($('#plot')&&activeLab?.model!=='language'){const output=models[activeLab.model].outputs[state.yIndex];$('#plot-y-label').textContent=`${text(output.label,lang)}${output.unit?' ('+output.unit+')':''}`;drawPlot($('#plot'),activeLab,state.samples,state.xKey,lang,true,state.yIndex);renderChemistryPlot(activeLab,state.samples,lang);}}
 function record(){
+  if(!canMix({record:true}))return;
   if(!state.started){notify(t('runFirst'));return;}
   const sample=measurement(activeLab,state.parameters,state.time);
+  if(state.mixtureTarget!==undefined){sample.observables.targetFraction=state.mixtureTarget;sample.observables.fractionError=sample.values[0]-state.mixtureTarget;}
+  if(weighingActive(activeLab,state)){sample.protocol='weighing-v1';sample.verified=true;}
   if(practicalActive(activeLab,state)){const observed=practicalMeasurement(activeLab,state.parameters,state.time,state);if(!observed){notify(practicalMessage('checkFirst',lang));return;}Object.assign(sample,observed);}
   if(state.samples.some(existing=>conditionKey(activeLab,existing)===conditionKey(activeLab,sample))){notify(t('duplicate'));return;}
   if(state.samples.length>=100)state.samples.shift();state.samples.push(sample);state.completed=false;updateStatus();renderSamples();refreshPlot();save();
@@ -312,7 +433,7 @@ function sweep(){
   const definition=models[activeLab.model],control=definition.controls.find(c=>c.key===state.xKey),times=state.xKey==='time';
   const baselineTime=dynamicModels.has(activeLab.model)?Math.max(state.time,activeLab.model==='capacitor'?1:15):state.time;
   for(let i=0;i<5;i++){
-    const raw=times?i*15:control.min+(control.max-control.min)*i/4;
+    const raw=times?i*timeLimit(activeLab)/4:control.min+(control.max-control.min)*i/4;
     const value=times?raw:Number((Math.round((raw-control.min)/control.step)*control.step+control.min).toFixed(5));
     const parameters={...state.parameters,...(times?{}:{[control.key]:value})},time=times?value:Math.round(baselineTime*10)/10;
     const sample=measurement(activeLab,parameters,time,'calculated');

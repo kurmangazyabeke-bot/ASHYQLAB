@@ -174,7 +174,7 @@ export const lessonSetups={
     "primary": "m",
     "variant": 0,
     "modelVersion": 1,
-    "setupVersion": 1
+    "setupVersion": 2
   },
   "chemistry-7-2": {
     "id": "chemistry-7-2",
@@ -185,18 +185,18 @@ export const lessonSetups={
     "primary": "z",
     "variant": 0,
     "modelVersion": 1,
-    "setupVersion": 1
+    "setupVersion": 2
   },
   "chemistry-7-3": {
     "id": "chemistry-7-3",
-    "model": "stoichiometry",
+    "model": "particleReaction",
     "ordinal": 0,
     "seed": 2268678861,
     "mode": "direct",
     "primary": "h",
     "variant": 0,
-    "modelVersion": 1,
-    "setupVersion": 1
+    "modelVersion": 2,
+    "setupVersion": 2
   },
   "chemistry-8-1": {
     "id": "chemistry-8-1",
@@ -204,10 +204,10 @@ export const lessonSetups={
     "ordinal": 1,
     "seed": 2268679820,
     "mode": "comparison",
-    "primary": "z",
+    "primary": "n",
     "variant": 1,
     "modelVersion": 1,
-    "setupVersion": 1
+    "setupVersion": 2
   },
   "chemistry-8-2": {
     "id": "chemistry-8-2",
@@ -217,8 +217,8 @@ export const lessonSetups={
     "mode": "comparison",
     "primary": "h",
     "variant": 1,
-    "modelVersion": 1,
-    "setupVersion": 1
+    "modelVersion": 2,
+    "setupVersion": 2
   },
   "chemistry-8-3": {
     "id": "chemistry-8-3",
@@ -229,7 +229,7 @@ export const lessonSetups={
     "primary": "m",
     "variant": 1,
     "modelVersion": 1,
-    "setupVersion": 1
+    "setupVersion": 2
   },
   "chemistry-9-1": {
     "id": "chemistry-9-1",
@@ -240,7 +240,7 @@ export const lessonSetups={
     "primary": "e",
     "variant": 0,
     "modelVersion": 1,
-    "setupVersion": 1
+    "setupVersion": 2
   },
   "chemistry-9-2": {
     "id": "chemistry-9-2",
@@ -251,29 +251,29 @@ export const lessonSetups={
     "primary": "v",
     "variant": 0,
     "modelVersion": 1,
-    "setupVersion": 3
+    "setupVersion": 4
   },
   "chemistry-9-3": {
     "id": "chemistry-9-3",
-    "model": "electrolysis",
+    "model": "copperCell",
     "ordinal": 0,
     "seed": 2268680783,
     "mode": "direct",
     "primary": "i",
     "variant": 0,
-    "modelVersion": 1,
-    "setupVersion": 1
+    "modelVersion": 2,
+    "setupVersion": 2
   },
   "chemistry-10-1": {
     "id": "chemistry-10-1",
     "model": "rate",
     "ordinal": 0,
     "seed": 1609391955,
-    "mode": "direct",
+    "mode": "comparison",
     "primary": "t",
     "variant": 0,
     "modelVersion": 1,
-    "setupVersion": 1
+    "setupVersion": 2
   },
   "chemistry-10-2": {
     "id": "chemistry-10-2",
@@ -283,19 +283,19 @@ export const lessonSetups={
     "mode": "direct",
     "primary": "k",
     "variant": 0,
-    "modelVersion": 1,
-    "setupVersion": 1
+    "modelVersion": 2,
+    "setupVersion": 2
   },
   "chemistry-10-3": {
     "id": "chemistry-10-3",
-    "model": "gas",
+    "model": "molarGas",
     "ordinal": 0,
     "seed": 1609391957,
     "mode": "direct",
     "primary": "t",
     "variant": 0,
-    "modelVersion": 1,
-    "setupVersion": 1
+    "modelVersion": 2,
+    "setupVersion": 2
   },
   "chemistry-11-1": {
     "id": "chemistry-11-1",
@@ -306,7 +306,7 @@ export const lessonSetups={
     "primary": "v",
     "variant": 1,
     "modelVersion": 1,
-    "setupVersion": 3
+    "setupVersion": 4
   },
   "chemistry-11-2": {
     "id": "chemistry-11-2",
@@ -317,7 +317,7 @@ export const lessonSetups={
     "primary": "t",
     "variant": 1,
     "modelVersion": 1,
-    "setupVersion": 1
+    "setupVersion": 2
   },
   "chemistry-11-3": {
     "id": "chemistry-11-3",
@@ -327,8 +327,8 @@ export const lessonSetups={
     "mode": "comparison",
     "primary": "i",
     "variant": 1,
-    "modelVersion": 1,
-    "setupVersion": 1
+    "modelVersion": 2,
+    "setupVersion": 2
   },
   "physics-7-1": {
     "id": "physics-7-1",
@@ -1428,7 +1428,7 @@ export const lessonSetups={
     "primary": "w",
     "variant": 2,
     "modelVersion": 1,
-    "setupVersion": 1
+    "setupVersion": 2
   },
   "chemistry-7-5": {
     "id": "chemistry-7-5",
@@ -1439,7 +1439,7 @@ export const lessonSetups={
     "primary": "n",
     "variant": 2,
     "modelVersion": 1,
-    "setupVersion": 1
+    "setupVersion": 2
   },
   "chemistry-7-6": {
     "id": "chemistry-7-6",
@@ -1450,7 +1450,7 @@ export const lessonSetups={
     "primary": "m",
     "variant": 1,
     "modelVersion": 1,
-    "setupVersion": 1
+    "setupVersion": 2
   },
   "chemistry-8-4": {
     "id": "chemistry-8-4",
@@ -1461,7 +1461,7 @@ export const lessonSetups={
     "primary": "m",
     "variant": 3,
     "modelVersion": 1,
-    "setupVersion": 1
+    "setupVersion": 2
   },
   "chemistry-8-5": {
     "id": "chemistry-8-5",
@@ -1471,8 +1471,8 @@ export const lessonSetups={
     "mode": "sensor",
     "primary": "o",
     "variant": 2,
-    "modelVersion": 1,
-    "setupVersion": 1
+    "modelVersion": 2,
+    "setupVersion": 2
   },
   "chemistry-8-6": {
     "id": "chemistry-8-6",
@@ -1483,7 +1483,7 @@ export const lessonSetups={
     "primary": "z",
     "variant": 3,
     "modelVersion": 1,
-    "setupVersion": 1
+    "setupVersion": 2
   },
   "chemistry-9-4": {
     "id": "chemistry-9-4",
@@ -1494,18 +1494,18 @@ export const lessonSetups={
     "primary": "m",
     "variant": 4,
     "modelVersion": 1,
-    "setupVersion": 1
+    "setupVersion": 2
   },
   "chemistry-9-5": {
     "id": "chemistry-9-5",
     "model": "ph",
     "ordinal": 1,
     "seed": 2268680785,
-    "mode": "comparison",
+    "mode": "direct",
     "primary": "d",
     "variant": 1,
     "modelVersion": 1,
-    "setupVersion": 1
+    "setupVersion": 3
   },
   "chemistry-9-6": {
     "id": "chemistry-9-6",
@@ -1515,8 +1515,8 @@ export const lessonSetups={
     "mode": "sensor",
     "primary": "t",
     "variant": 2,
-    "modelVersion": 1,
-    "setupVersion": 1
+    "modelVersion": 2,
+    "setupVersion": 2
   },
   "chemistry-10-4": {
     "id": "chemistry-10-4",
@@ -1526,8 +1526,8 @@ export const lessonSetups={
     "mode": "comparison",
     "primary": "k",
     "variant": 1,
-    "modelVersion": 1,
-    "setupVersion": 1
+    "modelVersion": 2,
+    "setupVersion": 2
   },
   "chemistry-10-5": {
     "id": "chemistry-10-5",
@@ -1538,7 +1538,7 @@ export const lessonSetups={
     "primary": "c",
     "variant": 2,
     "modelVersion": 1,
-    "setupVersion": 1
+    "setupVersion": 2
   },
   "chemistry-10-6": {
     "id": "chemistry-10-6",
@@ -1549,7 +1549,7 @@ export const lessonSetups={
     "primary": "v",
     "variant": 2,
     "modelVersion": 1,
-    "setupVersion": 1
+    "setupVersion": 2
   },
   "chemistry-11-4": {
     "id": "chemistry-11-4",
@@ -1559,8 +1559,8 @@ export const lessonSetups={
     "mode": "sensor",
     "primary": "c",
     "variant": 2,
-    "modelVersion": 1,
-    "setupVersion": 1
+    "modelVersion": 2,
+    "setupVersion": 2
   },
   "chemistry-11-5": {
     "id": "chemistry-11-5",
@@ -1571,18 +1571,18 @@ export const lessonSetups={
     "primary": "v",
     "variant": 2,
     "modelVersion": 1,
-    "setupVersion": 3
+    "setupVersion": 4
   },
   "chemistry-11-6": {
     "id": "chemistry-11-6",
     "model": "gas",
     "ordinal": 3,
     "seed": 1609392921,
-    "mode": "cutaway",
+    "mode": "comparison",
     "primary": "n",
     "variant": 3,
     "modelVersion": 1,
-    "setupVersion": 1
+    "setupVersion": 2
   },
   "physics-7-4": {
     "id": "physics-7-4",

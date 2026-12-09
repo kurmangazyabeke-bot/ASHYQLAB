@@ -1,14 +1,14 @@
 import { journeys,journeyStep,comparisonMarkup,placeLocation } from './exploration.js';
 import { journeyMarkup,journeyPosition } from './journey-guide.js';
 import { readView,writeView } from './view-state.js';
-import { eventDetailMarkup,eraDetailMarkup,eventTimelineMarkup } from './reading-view.js';
+import { eventDetailMarkup,eraDetailMarkup,eventTimelineMarkup,yearContextMarkup } from './reading-view.js';
 import { eventPlaceLabel } from './event-stories.js';
 import './temporal-copy.js';
 import { prepareCartography,polityLabel,foundationLabel } from './cartography.js';
 import { createMapVisual,embedMapRasters } from './map-visual.js';
 import { createTemporalView } from './temporal-view.js';
 import { settlementSources,settlementMilestones } from './settlements.js';
-import { eras,events,sources,categories,categoryColors,eraFor,visibleEvents,validYear,yearLabel } from './data.js';
+import { eras,events,sources,categories,categoryColors,eraFor,visibleEvents,validYear,yearLabel,eventPeriod,matchingEvents } from './data.js';
 import { copy } from './copy.js';
 import { createProjection,pathFor,routePath,cities,silkRoute } from './geography.js';
 import { mountPlatformHeader,updatePlatformHeader } from '../laboratories/platform-header.js';
@@ -23,7 +23,7 @@ let temporal=null,explore=sharedView.explore,selectedPlace=sharedView.place,sele
 let mapGeography=null;
 const layers=sharedView.layers||{zones:saved.layers?.zones!==false,cities:saved.layers?.cities!==false,routes:saved.layers?.routes!==false,modern:saved.version===2&&saved.layers?.modern===true};
 $('#comparison-position').value=sharedView.split;$('#event-search').value=query;
-const t=key=>copy[key]?.[lang]||key,label=x=>x[lang],years=e=>yearLabel(e.year,lang)+(e.end!==e.year?' — '+yearLabel(e.end,lang):'');
+const t=key=>copy[key]?.[lang]||key,label=x=>x[lang],years=e=>eventPeriod(e,lang);
 mountPlatformHeader('subjects');
 const mapVisual=createMapVisual({
  onNavigate:(center,targetZoom)=>{stop();focusAt({center,zoom:targetZoom});},onSkinChange:()=>updateURL(),onRead:()=>revealReading(),
@@ -69,6 +69,10 @@ function draw(){
  $('#era-track').querySelectorAll('button').forEach(b=>{b.classList.toggle('active',b.dataset.era===era.id);b.setAttribute('aria-pressed',b.dataset.era===era.id);});
  const event=visible.find(e=>e.id===selected);$('#event-detail').innerHTML=event?eventDetailMarkup(event,year,lang):`<div class="reader-empty"><span class="detail-kicker">ASHYQLAB / ТАРИХ</span><h2>${t('pick')}</h2><p>${t('empty')}</p></div>`;
  $('#fact-timeline').innerHTML=eventTimelineMarkup(visible,detailContext==='selection'&&explore==='events'?selected:null,lang);const factRail=$('#fact-timeline'),activeFact=factRail.querySelector('[aria-pressed=true]');if(activeFact)factRail.scrollLeft=Math.max(0,activeFact.offsetLeft-factRail.clientWidth/2+activeFact.clientWidth/2);
+ const yearContext=$('#year-context');
+ const showYearContext=explore==='events'&&detailContext!=='era'&&category==='all'&&!query.trim()&&!visibleEvents(year,{scope:'year'}).length;
+ yearContext.hidden=!showYearContext;
+ yearContext.innerHTML=showYearContext?yearContextMarkup(year,era,lang):'';
  $('#compare-note').hidden=!compare;$('#compare').setAttribute('aria-pressed',String(compare));$('#play-history').innerHTML=(playing?t('pause'):t('play'))+(playing?' Ⅱ':' ▷');$('#play-history').setAttribute('aria-pressed',String(Boolean(playing)));
  if(compare&&!$('#compare-year'))$('#compare-note').insertAdjacentHTML('beforeend',`<label>${t('year')} <input id="compare-year" type="number" min="-1500" max="2026" value="${compareYear}"></label>`);
  if(explore!=='events'&&temporal){$('#event-list').innerHTML=temporal.list(explore,lang,query)||'<p class="empty-events">'+t('empty')+'</p>';$('#event-count').textContent=$('#event-list').querySelectorAll('button').length;
@@ -97,7 +101,7 @@ function openEra(id){const era=eras.find(item=>item.id===id);if(!era)return;stop
 function openEvent(id){const event=events.find(item=>item.id===id);if(!event)return;stop();detailContext='selection';explore='events';category='all';query='';scope='era';$('#event-search').value='';$('#event-category').value='all';$('#event-scope').value='era';selected=id;setYear(event.year);selected=id;draw();revealReading();}
 function setYear(value){detailContext='selection';cameraToken++;$('#focus-indicator').innerHTML='';selectedPlace=null;selectedPolity=null;year=validYear(value);if(project)draw();}
 function stop(){clearInterval(playing);playing=null;if(project)draw();}
-function nextEvent(direction){const q=query.toLocaleLowerCase().trim(),eventYears=events.filter(e=>(category==='all'||e.category===category)&&(!q||[e.place,...Object.values(e.title),...Object.values(e.body)].join(' ').toLocaleLowerCase().includes(q))).map(e=>e.year),years=[...new Set([...eventYears,...(category==='all'&&!query?settlementMilestones:[])])].filter(y=>y>=-1500&&y<=2026).sort((a,b)=>a-b);return direction>0?years.find(y=>y>year):years.findLast(y=>y<year);}
+function nextEvent(direction){const eventYears=matchingEvents({category,query}).map(e=>e.year),years=[...new Set([...eventYears,...(category==='all'&&!query?settlementMilestones:[])])].filter(y=>y>=-1500&&y<=2026).sort((a,b)=>a-b);return direction>0?years.find(y=>y>year):years.findLast(y=>y<year);}
 function updateComparison(){const split=Number($('#comparison-position').value)/100,worldX=(split*1100-550-pan[0])/zoom+550;$('#current-half-rect').setAttribute('width',worldX+10000);$('#compare-half-rect').setAttribute('x',worldX);$('#current-geography').setAttribute('clip-path',compare?'url(#current-half)':'');$('#comparison-geography').setAttribute('clip-path','url(#compare-half)');$('#comparison-geography').style.display=compare?'':'none';$('#comparison-swipe').style.setProperty('--split',split*100+'%');}
 function moveToEvent(direction){const position=journeyPosition(journey,year),next=position?(direction>0?position.next:position.previous):nextEvent(direction);if(next!==undefined){if(position)goToJourneyStop(next);else setYear(next);}else stop();}
 function updateScale(){if(!project)return;const km=zoom<1.8?500:zoom<3.5?200:100,longitudeDelta=km/(111.32*Math.cos(48*Math.PI/180)),a=project([67,48]),b=project([67+longitudeDelta,48]),width=Math.hypot(b[0]-a[0],b[1]-a[1])*zoom*($('#history-map').getScreenCTM()?.a||1);$('#map-scale-label').textContent=km+' km · 48° N';$('.map-scale i').style.width=width+'px';$('#map-events').innerHTML=markerMarkup(visibleEvents(year,{scope,category,query}));temporal?.refreshPlaces(year,lang,{cities:layers.cities,compare,compareYear,selection:explore==='places'?selectedPlace:null});highlightSelection();mapVisual.updateCamera(zoom,pan);}
@@ -142,6 +146,7 @@ $('#event-scope').addEventListener('change',e=>{scope=e.target.value;draw();});$
 function pick(e){const place=e.target.closest('[data-place],[data-open-place]'),polity=e.target.closest('[data-polity],[data-open-polity]'),event=e.target.closest('[data-event],[data-open]');if(!place&&!polity&&!event)return;stop();detailContext='selection';if(place){selectedPlace=place.dataset.place||place.dataset.openPlace;explore='places';}else if(polity){selectedPolity=polity.dataset.polity||polity.dataset.openPolity;explore='territories';}else{selected=event.dataset.event||event.dataset.open;explore='events';}draw();revealReading();}
 $('#map-cities').addEventListener('click',pick);$('#history-zones').addEventListener('click',pick);for(const id of ['map-cities','history-zones'])$('#'+id).addEventListener('keydown',e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();pick(e);}});
 $('#map-events').addEventListener('click',pick);$('#event-list').addEventListener('click',pick);$('#map-events').addEventListener('keydown',e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();pick(e);}});
+$('#year-context').addEventListener('click',event=>{const link=event.target.closest('[data-read-event]');if(link)openEvent(link.dataset.readEvent);});
 $('#event-detail').addEventListener('click',async e=>{const related=e.target.closest('[data-read-event]');if(related){openEvent(related.dataset.readEvent);return;}const name=e.target.closest('[data-place-year]');if(name){const place=name.dataset.namePlace,value=name.dataset.placeYear;stop();journey='free';$('#journey-select').value='free';setYear(value);explore='places';selectedPlace=place;draw();focusAt(placeLocation(selectedPlace,project),false);revealReading();return;}if(e.target.closest('#focus-selection'))focusSelection();const jump=e.target.closest('[data-jump]');if(jump){stop();setYear(jump.dataset.jump);}if(e.target.closest('#share-event'))await shareView();});
 $('#zoom-in').addEventListener('click',()=>changeZoom(1.25));$('#zoom-out').addEventListener('click',()=>changeZoom(.8));$('#reset-view').addEventListener('click',()=>{cameraToken++;$('#focus-indicator').innerHTML='';zoom=1;pan=[0,0];transform();});$('#fullscreen').addEventListener('click',async()=>{try{document.fullscreenElement?await document.exitFullscreen():await $('.atlas-shell').requestFullscreen();}catch{notice(t('exportError'));}});$('#save-map').addEventListener('click',saveMap);
 const pointers=new Map();let drag=null;

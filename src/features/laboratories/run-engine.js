@@ -1,12 +1,14 @@
 import { models } from './models.js';
 import { processDuration,timedApparatus,timeLimit } from './execution.js';
+import { chemistryDuration } from './chemistry.js';
 
-export const dynamicModels=new Set(['newton','osmosis','osmoticPair','photosynthesis','enzyme','ecology','rate','diffusion','capacitor','decay']);
+export const dynamicModels=new Set(['newton','osmosis','osmoticPair','photosynthesis','enzyme','ecology','rate','diffusion','capacitor','decay','particleReaction','stoichiometry','equilibrium','electrolysis','copperCell']);
 export function createRun(lab,parameters,time=0,mode='demonstration'){
-  const observation=dynamicModels.has(lab.model)||mode==='manual',process=mode==='manual'&&timedApparatus.has(lab.model),end=process?processDuration(lab,parameters):timeLimit(lab);
+  const chemistry=chemistryDuration(lab,parameters)!==null;
+  const observation=dynamicModels.has(lab.model)||mode==='manual',process=mode==='manual'&&(timedApparatus.has(lab.model)||chemistry),end=process?processDuration(lab,parameters):timeLimit(lab);
   const start=time>=end?0:time;
-  const trialDurations=!observation&&timedApparatus.has(lab.model)?lab.presets.map(p=>processDuration(lab,p.parameters)):null;
-  return {lab,mode,initial:{...parameters},elapsed:0,emitted:0,dynamic:observation,start,trialDurations,duration:trialDurations?trialDurations.reduce((a,b)=>a+b,0):observation?(process?end-start:Math.min(15,end-start)):lab.presets.length*3};
+  const trialDurations=mode==='demonstration'&&(chemistry||!observation&&timedApparatus.has(lab.model))?lab.presets.map(p=>processDuration(lab,p.parameters)):null;
+  return {lab,mode,initial:{...parameters},elapsed:0,emitted:0,dynamic:observation&&!trialDurations,start,trialDurations,duration:trialDurations?trialDurations.reduce((a,b)=>a+b,0):observation?(process?end-start:Math.min(15,end-start)):lab.presets.length*3};
 }
 export function advanceRun(run,delta){
   run.elapsed=Math.min(run.duration,run.elapsed+Math.max(0,delta));

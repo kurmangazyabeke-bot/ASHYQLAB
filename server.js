@@ -2,7 +2,11 @@ import dotenv from 'dotenv';
 dotenv.config({path: '.env.local', quiet: true});
 const pulledEnv = {};
 dotenv.config({path: '.env.vercel.local', processEnv: pulledEnv, quiet: true});
-for (const key of ['DATABASE_URL', 'POSTGRES_URL', 'GOOGLE_AI_API_KEY', 'GEMINI_API_KEY', 'GEMINI_MODEL', 'GOOGLE_CLIENT_ID']) {
+for (const key of [
+ 'DATABASE_URL', 'POSTGRES_URL', 'GOOGLE_AI_API_KEY', 'GEMINI_API_KEY', 'GEMINI_MODEL', 'GOOGLE_CLIENT_ID',
+ 'RESEND_API_KEY', 'EMAIL_FROM', 'SMTP_HOST', 'SMTP_PORT', 'SMTP_SECURE', 'SMTP_USER', 'SMTP_PASS', 'SMTP_FROM',
+ 'GMAIL_USER', 'GMAIL_APP_PASSWORD'
+]) {
  if (process.env[key] === undefined && pulledEnv[key] !== undefined) process.env[key] = pulledEnv[key];
 }
 import express from 'express';

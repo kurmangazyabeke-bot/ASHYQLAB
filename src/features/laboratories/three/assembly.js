@@ -9,14 +9,17 @@ import { blueprintFor,mechanismNames } from './blueprints.js';
 import { models,parametersFor,calculate } from '../models.js';
 import { text } from '../i18n.js';
 import { practicalReadings } from '../practical.js';
-export const builders={...physicsBuilders,...lifeBuilders,...mathematicsBuilders,...digitalBuilders,...distinctBuilders};
+import { chemistryObservables } from '../chemistry.js';
+import { chemistryBuilders,chemistryDensity } from './chemistry.js';
+export const builders={...physicsBuilders,...lifeBuilders,...mathematicsBuilders,...digitalBuilders,...distinctBuilders,...chemistryBuilders};
 export function buildAssembly(lab,options={}){
-  const bp=blueprintFor(lab),k=kit(undefined,options),definition=models[lab.model];
+  const bp=blueprintFor(lab),k=kit(undefined,{...options,labelColor:lab.subject==='chemistry'?'#c9eef4':undefined}),definition=models[lab.model];
   k.root.name=lab.id;k.root.userData.blueprint=bp;
   const norm=(p,key)=>{const control=definition.controls.find(c=>c.key===key);return control?clamp((p[key]-control.min)/(control.max-control.min)):0;};
-  const context={lab,bp,norm,lang:options.lang||'kk',preview:options.preview};
+  const context={lab,bp,norm,lang:options.lang||'kk',preview:options.preview,reference:options.reference};
   if(lab.model!=='language'&&!builders[lab.model])throw new Error('Missing 3D mechanism: '+lab.model);
-  const update=lab.model==='language'?buildLanguage(k,context):builders[lab.model](k,context);
+  const builder=lab.id==='chemistry-7-6'?chemistryDensity:builders[lab.model];
+  const update=lab.model==='language'?buildLanguage(k,context):builder(k,context);
   const extra=[];
   if(lab.model!=='language'){
     // A real instrument housing with live model values, visible from any angle.
@@ -33,12 +36,23 @@ export function buildAssembly(lab,options={}){
     missing.forEach((control,i)=>{k.knob([(i-(missing.length-1)/2)*.65,.35,1.65],control.key,text(control.label,context.lang));});
     if(!options.reference){
       if(bp.mode==='comparison'||bp.mode==='range'){
-        const reference=buildAssembly(lab,{...options,reference:true,labels:false});
-        reference.root.scale.setScalar(.65);reference.root.position.set(4.1,.1,0);k.root.add(reference.root);
+        const isotope=lab.id==='chemistry-8-1';
+        const chemistryPair=isotope||['chemistry-10-1','chemistry-11-3','chemistry-11-6'].includes(lab.id);
+        const reference=buildAssembly(lab,{...options,reference:true,labels:chemistryPair&&!options.preview});
+        k.labels.push(...reference.labels);
+        const right=isotope?4.75:chemistryPair?6.3:4.1;
+        reference.root.scale.setScalar(chemistryPair?1:.65);reference.root.position.set(right,.1,0);k.root.add(reference.root);
         const params={...parametersFor(lab),...(lab.presets?.[bp.ordinal>6?2:0]?.parameters||{})};
         if(bp.mode==='range'){const control=definition.controls.find(c=>c.key===bp.primary);params[control.key]=control.max;}
-        extra.push((p,v,t)=>reference.update(params,calculate(lab,params,t),t));extra.dispose=()=>reference.dispose();
-        k.text('A · LIVE',[0,4.65,0],.2);k.text('B · REFERENCE',[4.1,3.3,0],.18);
+        extra.push((p,v,t,state)=>{
+          const selected=lab.id==='chemistry-11-3'?lab.presets[state?.electrolysisReference]?.parameters:null;
+          const conditions=selected||params;
+          reference.update(conditions,calculate(lab,conditions,t),t);
+        });extra.dispose=()=>reference.dispose();
+        const live=chemistryPair?text({kk:'Тәжірибе',ru:'Опыт',en:'Live'},context.lang):'LIVE';
+        const comparison=chemistryPair?text({kk:'Бақылау',ru:'Образец',en:'Reference'},context.lang):'REFERENCE';
+        k.text('A · '+live,[0,4.45,0],.2);
+        k.text('B · '+(isotope?'¹⁶O':comparison),[right,chemistryPair?4.45:3.3,0],.18);
       }else if(bp.mode==='sensor'||bp.mode==='calibration'){
         const x=2.65;k.rod([x,.2,.4],[x,3.2,.4],.04,'metal');
         for(let i=0;i<14;i++)k.rod([x-.08,.3+i*.2,.4],[x+.08,.3+i*.2,.4],.01,'navy');
@@ -60,7 +74,7 @@ export function buildAssembly(lab,options={}){
   k.text(lab.id.toUpperCase(),[0,.12,2],.115,'#66758d');
   let disposed=false;
   return {...k,bp,name:lab.model==='language'?lab.challenge.type:mechanismNames[lab.model],
-    update(p,v,t,state){if(disposed)return;update(p,v,t,state);k.updates.forEach(fn=>fn(p,v,t,state));extra.forEach(fn=>fn(p,v,t,state));},
+    update(p,v,t,state){if(disposed)return;update(p,v,t,state);if(lab.subject==='chemistry')k.root.userData.observation=chemistryObservables(lab,p,t);k.updates.forEach(fn=>fn(p,v,t,state));extra.forEach(fn=>fn(p,v,t,state));},
     dispose(){if(disposed)return;disposed=true;extra.dispose?.();k.dispose();}
   };
 }

@@ -1,7 +1,17 @@
 export const LOCAL_ADMIN_ID = 'ashyq-local-admin';
 export const LOCAL_ADMIN_NAME = 'AYALI';
+export const ADMIN_LOGIN = 'ayali@ashyqlab.kz';
 export const HOSTED_ADMIN_ID = 'ashyq-hosted-admin';
-export const ADMIN_IDS = [LOCAL_ADMIN_ID, HOSTED_ADMIN_ID];
+export const IZBASAR_ADMIN_ID = 'ashyq-admin-izbasar';
+export const IZBASAR_ADMIN_LOGIN = 'izbasarxaze@ashyqlab.kz';
+// These two legacy accounts use credentials from the server environment.
+// Additional administrators sign in with their own database password hashes.
+export const ENV_ADMIN_IDS = [LOCAL_ADMIN_ID, HOSTED_ADMIN_ID];
+export const ADMIN_IDS = [...ENV_ADMIN_IDS, IZBASAR_ADMIN_ID];
+
+export function isReservedAdminEmail(email) {
+  return [ADMIN_LOGIN, IZBASAR_ADMIN_LOGIN, 'ayali@ashyqlab.invalid', 'ayali@localhost'].includes(email);
+}
 
 export function hostedAdminEnabled() {
   return Boolean(process.env.ASHYQ_ADMIN_PASSWORD_HASH)

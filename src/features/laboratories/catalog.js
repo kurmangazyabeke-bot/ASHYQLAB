@@ -3,6 +3,7 @@ import { additionalInvestigations } from './investigations.js';
 import { newExperiments } from './new-experiments.js';
 import { models, parametersFor } from './models.js';
 import { specializeInvestigations } from './distinct-investigations.js';
+import { specializeChemistry } from './chemistry-investigations.js';
 const title = value => { const [kk, ru, en] = value.split('|'); return tr(kk, ru, en); };
 export const subjects = {
   history: { name: tr('Тарих','История Казахстана','History of Kazakhstan'), icon:'◈',color:'#b58b48',grades:[],external:'history.html' },
@@ -48,7 +49,7 @@ const units = {
     7: [
       ['concentration','Тұз ерітіндісін дайындау|Приготовление раствора соли|Preparing a salt solution',{m:10,w:90}],
       ['atom','Атомның бөлшектерін санау|Подсчёт частиц атома|Counting atomic particles',{z:6,n:6}],
-      ['stoichiometry','Реакциядағы бөлшектер қатынасы|Соотношение частиц в реакции|Particle ratios in a reaction',{h:2,o:1}],
+      ['particleReaction','Реакциядағы бөлшектер қатынасы|Соотношение частиц в реакции|Particle ratios in a reaction',{h:2,o:1}],
     ],
     8: [
       ['atom','Изотоптар және массалық сан|Изотопы и массовое число|Isotopes and mass number',{z:8,n:8}],
@@ -58,12 +59,12 @@ const units = {
     9: [
       ['ph','Күшті қышқылды сұйылту|Разбавление сильной кислоты|Diluting a strong acid',{e:-2,d:1}],
       ['titration','Бейтараптанудың эквиваленттік нүктесі|Точка эквивалентности нейтрализации|Neutralization equivalence point',{v:10,a:.1}],
-      ['electrolysis','Мыс иондарының тотықсыздануы|Восстановление ионов меди|Reduction of copper ions',{i:1,t:600}],
+      ['copperCell','Мыс иондарының тотықсыздануы|Восстановление ионов меди|Reduction of copper ions',{i:1,t:600,side:1}],
     ],
     10: [
       ['rate','Температура және реакция кинетикасы|Температура и кинетика реакции|Temperature and reaction kinetics',{t:300,c:1}],
       ['equilibrium','Қайтымды реакциядағы тепе-теңдік|Равновесие обратимой реакции|Reversible reaction equilibrium',{k:2,c:1}],
-      ['gas','Газдың молярлық көлемі|Молярный объём газа|Molar volume of a gas',{t:300,v:10,n:.5}],
+      ['molarGas','Газдың молярлық көлемі|Молярный объём газа|Molar volume of a gas',{t:300,n:.5}],
     ],
     11: [
       ['titration','Титрлеу арқылы қышқыл концентрациясы|Концентрация кислоты по титрованию|Acid concentration by titration',{v:20,a:.15}],
@@ -160,6 +161,7 @@ labs.push(...additionalInvestigations(),...newExperiments);
 specializeInvestigations(labs);
 for(const lab of labs){
   if(lab.model==='language'){lab.investigation??=lab.rule;continue;}
+  specializeChemistry(lab);
   const definition=models[lab.model];lab.investigation??=definition.explanation;
   if(!lab.presets){
     const defaults=parametersFor(lab),control=definition.controls[0];

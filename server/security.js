@@ -1,7 +1,7 @@
 import { randomBytes,scrypt as derive,timingSafeEqual,createHash } from 'node:crypto';
 import { promisify } from 'node:util';
 import { query } from './db.js';
-import { ADMIN_IDS, HOSTED_ADMIN_ID, LOCAL_ADMIN_ID, hostedAdminEnabled, localAdminAllowed } from './local-admin.js';
+import { ADMIN_IDS, ENV_ADMIN_IDS, ADMIN_LOGIN, HOSTED_ADMIN_ID, LOCAL_ADMIN_ID, hostedAdminEnabled, localAdminEnabled, localAdminAllowed } from './local-admin.js';
 import { activityDay } from './activity-days.js';
 const scrypt=promisify(derive);
 export const hash=value=>createHash('sha256').update(String(value)).digest('hex');
@@ -13,17 +13,37 @@ export async function verifyPassword(password,stored){const [scheme,salt,encoded
 export function publicUser(user) {
  const {school, subject, role, avatar, avatarColor} = user.profile || {};
  return {
-  id: user.id, email: user.email, name: user.name, school, subject, role, avatar, avatarColor,
+  id: user.id, email: ENV_ADMIN_IDS.includes(user.id) ? ADMIN_LOGIN : user.email, name: user.name, school, subject, role, avatar, avatarColor,
   isAdmin: isAdminUser(user),
   createdAt: new Date(Number(user.created_at)).toISOString()
  };
 }
 export function cookieToken(req){try{return decodeURIComponent((req.headers.cookie||'').split(';').map(part=>part.trim()).find(part=>part.startsWith('ashyq_session='))?.slice(14)||'');}catch{return '';}}
 export function setSessionCookie(res,token,maxAge=2592000){res.setHeader('Set-Cookie',`ashyq_session=${encodeURIComponent(token)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAge}${process.env.VERCEL||process.env.NODE_ENV==='production'?'; Secure':''}`);}
+
+function sessionHashes(token) {
+ const ordinary = hash(token);
+ const hosted = hostedAdminEnabled();
+ const adminId = hosted ? HOSTED_ADMIN_ID : localAdminEnabled() ? LOCAL_ADMIN_ID : null;
+ const credential = hosted ? process.env.ASHYQ_ADMIN_PASSWORD_HASH : process.env.ASHYQ_LOCAL_ADMIN_PASSWORD;
+ const admin = adminId ? hash(JSON.stringify([adminId, ADMIN_LOGIN, credential, token])) : null;
+ return {ordinary, admin, adminId};
+}
+
+export async function revokeSession(req) {
+ const token = cookieToken(req);
+ if (!token) return;
+ const {ordinary, admin} = sessionHashes(token);
+ await query('DELETE FROM ashyq_sessions WHERE token_hash IN ($1,$2)', [ordinary, admin]);
+}
+
 export async function establishSession(user, res) {
  const token = randomToken();
  const now = Date.now();
  const maxAge = isAdminUser(user) ? 28800 : 2592000;
+ const keys = sessionHashes(token);
+ const environmentAdmin = ENV_ADMIN_IDS.includes(user.id);
+ if (environmentAdmin && user.id !== keys.adminId) throw failure(403, 'Доступно только администратору.');
  const sessions = await query(
   `WITH active_user AS (
     UPDATE ashyq_users SET last_login_at=$3 WHERE id=$2 AND blocked_at IS NULL RETURNING id
@@ -33,7 +53,7 @@ export async function establishSession(user, res) {
    )
    INSERT INTO ashyq_sessions(token_hash,user_id,expires_at)
    SELECT $1,id,$4 FROM active_user RETURNING user_id`,
-  [hash(token), user.id, now, now + maxAge * 1000, activityDay(now), ADMIN_IDS]
+  [environmentAdmin ? keys.admin : keys.ordinary, user.id, now, now + maxAge * 1000, activityDay(now), ADMIN_IDS]
  );
  if (!sessions.length) throw failure(403, 'Аккаунт заблокирован.');
  setSessionCookie(res, token, maxAge);
@@ -42,10 +62,12 @@ export async function establishSession(user, res) {
 export async function currentUser(req, required = true) {
  const token = cookieToken(req);
  if (token) {
+  const {ordinary, admin, adminId} = sessionHashes(token);
   const [user] = await query(
    `SELECT u.* FROM ashyq_users u JOIN ashyq_sessions s ON s.user_id=u.id
-    WHERE s.token_hash=$1 AND s.expires_at>$2 AND u.blocked_at IS NULL`,
-   [hash(token), Date.now()]
+    WHERE s.expires_at>$3 AND u.blocked_at IS NULL
+    AND ((s.token_hash=$1 AND u.id<>ALL($4::text[])) OR (s.token_hash=$2 AND u.id=$5))`,
+   [ordinary, admin, Date.now(), ENV_ADMIN_IDS, adminId]
   );
   if (user && (user.id !== LOCAL_ADMIN_ID || localAdminAllowed(req))
       && (user.id !== HOSTED_ADMIN_ID || hostedAdminEnabled())) return user;

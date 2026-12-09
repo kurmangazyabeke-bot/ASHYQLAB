@@ -22,11 +22,11 @@ export function thumbnail(family) {
   return `<svg viewBox="0 0 200 100" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">${shapes[family] || shapes[aliases[family]] || shapes.graph}</svg>`;
 }
 
-export function drawPlot(canvas, lab, samples, xKey, lang, light=false, yIndex=0) {
-  const ctx=canvas.getContext('2d'),w=canvas.clientWidth||400,h=260,dpr=window.devicePixelRatio||1;
+export function drawPlot(canvas, lab, samples, xKey, lang, light=false, yIndex=0, options={}) {
+  const ctx=canvas.getContext('2d'),w=canvas.clientWidth||400,h=options.height||260,dpr=window.devicePixelRatio||1;
   canvas.width=w*dpr;canvas.height=h*dpr;ctx.scale(dpr,dpr);ctx.clearRect(0,0,w,h);
   const color=light?'#17765b':'#7ce0c2',ink=light?'#52665e':'#a6c1ba',grid=light?'#dfe7df':'#29453f';
-  const points=samples.map((s,i)=>[xKey==='time'?s.time:s.parameters[xKey],s.values[yIndex],i+1]).sort((a,b)=>a[0]-b[0]);
+  const points=samples.map((s,i)=>[options.xValue?options.xValue(s):xKey==='time'?s.time:s.parameters[xKey],options.yValue?options.yValue(s):s.values[yIndex],i+1,options.pointColor?.(s)??color,options.highlight?.(s)]).filter(([x,y])=>Number.isFinite(x)&&Number.isFinite(y)).sort((a,b)=>a[0]-b[0]);
   const xvals=points.map(p=>p[0]),yvals=points.map(p=>p[1]);let xmin=Math.min(...xvals),xmax=Math.max(...xvals),ymin=Math.min(0,...yvals),ymax=Math.max(...yvals);
   if(!points.length){xmin=0;xmax=1;ymin=0;ymax=1;}if(xmin===xmax){xmin-=1;xmax+=1;}if(ymin===ymax){ymin-=1;ymax+=1;}
   // Leave air above the highest observation and use legible, measured tick labels.
@@ -48,11 +48,12 @@ export function drawPlot(canvas, lab, samples, xKey, lang, light=false, yIndex=0
     const x=px(value);ctx.beginPath();ctx.moveTo(x,bottom);ctx.lineTo(x,bottom+5);ctx.strokeStyle=grid;ctx.stroke();ctx.fillStyle=ink;ctx.fillText(format(value),x,bottom+21);
   }
   const control=xKey==='time'?{label:{kk:'Модель уақыты',ru:'Время модели',en:'Model time'},unit:'s'}:models[lab.model].controls.find(c=>c.key===xKey);
-  let label=`${text(control.label,lang)}${control.unit?' · '+control.unit:''}`;ctx.font='12px "Segoe UI",Arial';while(ctx.measureText(label).width>w-20&&label.length>8)label=label.slice(0,-2).replace(/…$/,'')+'…';ctx.fillStyle=ink;ctx.fillText(label,(left+right)/2,h-7);
+  let label=options.xLabel||`${text(control.label,lang)}${control.unit?' · '+control.unit:''}`;ctx.font='12px "Segoe UI",Arial';while(ctx.measureText(label).width>w-20&&label.length>8)label=label.slice(0,-2).replace(/…$/,'')+'…';ctx.fillStyle=ink;ctx.fillText(label,(left+right)/2,h-7);
   // Scatter points only: joining measurements with changed confounders would imply a false relationship.
-  points.forEach(([x,y,number])=>{
-    const xx=px(x),yy=py(y);ctx.beginPath();ctx.arc(xx,yy,10,0,Math.PI*2);ctx.fillStyle=light?'#17765b13':'#7ce0c21b';ctx.fill();ctx.beginPath();ctx.arc(xx,yy,4.5,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();ctx.strokeStyle=light?'#fff':'#102b25';ctx.lineWidth=1.5;ctx.stroke();
-    if(points.length<=20){ctx.fillStyle=color;ctx.font='600 10px "Segoe UI",Arial';ctx.fillText(String(number),xx,yy-13);}
+  points.forEach(([x,y,number,pointColor,highlight])=>{
+    const xx=px(x),yy=py(y);ctx.beginPath();ctx.arc(xx,yy,10,0,Math.PI*2);ctx.fillStyle=light?'#17765b13':'#7ce0c21b';ctx.fill();ctx.beginPath();ctx.arc(xx,yy,4.5,0,Math.PI*2);ctx.fillStyle=pointColor;ctx.fill();ctx.strokeStyle=light?'#fff':'#102b25';ctx.lineWidth=1.5;ctx.stroke();
+    if(highlight){ctx.beginPath();ctx.arc(xx,yy,8.5,0,Math.PI*2);ctx.strokeStyle='#952e57';ctx.lineWidth=1.7;ctx.stroke();}
+    if(options.numbered!==false&&points.length<=20){ctx.fillStyle=color;ctx.font='600 10px "Segoe UI",Arial';ctx.fillText(String(number),xx,yy-13);}
   });
   if(!points.length){
     const message=lang==='kk'?'График өлшемдерден басталады':lang==='ru'?'График начинается с измерений':'Your measurements start the story';

@@ -1,0 +1,348 @@
+.chemistry-catalog,
+.chemistry-experiment {
+  --chem-ink: #102735;
+  --chem-muted: #4b636f;
+  --chem-line: #d4e1e5;
+  --chem-brass: #efb963;
+  --chem-night: #071624;
+}
+.chemistry-catalog .catalog-main { container-type: inline-size; }
+
+.chemistry-cover.catalog-hero {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: end;
+  gap: 23px;
+  min-height: 420px;
+  margin: 0 0 20px;
+  padding: clamp(23px, 3.35vw, 46px);
+  overflow: hidden;
+  border: 1px solid #243e4e;
+  border-radius: 25px;
+  color: #f6f9fa;
+  background: #071624;
+  box-shadow: 0 22px 52px #07162421;
+}
+.chemistry-cover-photo {
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 58% 16%;
+}
+.chemistry-cover::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(90deg, #061422 1%, #071724ee 24%, #07172493 49%, #07172400 77%),
+    linear-gradient(0deg, #071624f0 0%, #07162400 33%);
+}
+.chemistry-cover-copy { max-width: 55%; }
+.chemistry-cover-subject {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #f3ca88;
+  font-size: 13px;
+  font-weight: 700;
+}
+.chemistry-cover-subject .ui-icon { width: 16px; height: 16px; }
+.chemistry-cover h1 {
+  margin: 13px 0 15px;
+  color: #fbfeff;
+  font-size: clamp(32px, 6.2cqw, 59px);
+  font-weight: 800;
+  letter-spacing: -.055em;
+  line-height: 1.02;
+}
+.chemistry-cover p { margin: 0; color: #cfdee6; max-width: 365px; font-size: 14px; line-height: 1.6; }
+.chemistry-cover-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 22px;
+  min-height: 44px;
+  padding: 10px 14px;
+  border-radius: 9px;
+  color: #12222b;
+  background: #f7c978;
+  font-weight: 800;
+  font-size: 13px;
+  transition: background .18s ease;
+}
+.chemistry-cover-action:hover { background: #ffdc9e; color: #12222b; }
+.chemistry-cover-action .ui-icon { width: 15px; height: 15px; }
+.chemistry-cover-stats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  gap: 12px 18px;
+  max-width: 100%;
+  margin: 0;
+}
+.chemistry-cover-stats div { display: flex; flex-direction: column-reverse; gap: 2px; }
+.chemistry-cover-stats div + div { border-inline-start: 1px solid #96b8c564; padding-inline-start: 18px; }
+.chemistry-cover-stats dd {
+  margin: 0;
+  color: #f9fbfa;
+  font-size: 23px;
+  line-height: 1.1;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+.chemistry-cover-stats dt { color: #cedeeb; font-size: 11px; line-height: 1.35; }
+.chemistry-catalog #lab-grades { scroll-margin-top: 16px; }
+.chemistry-catalog .grade-chip.active {
+  border-color: #102c3a;
+  color: #fff;
+  background: #102c3a;
+}
+.chemistry-catalog .subject-nav-item[aria-current=page] {
+  border-color: #e7cb95;
+  color: #624616;
+  background: #fbedd3;
+}
+.chemistry-catalog .collection-toolbar { margin-block-start: 23px; }
+
+.chemistry-card,
+.chemistry-experiment {
+  --chem-glow: #236777;
+  --chem-signal: #8ddbe1;
+}
+.chemistry-card[data-palette=amber], .chemistry-experiment[data-palette=amber] { --chem-glow: #785435; --chem-signal: #efbf80; }
+.chemistry-card[data-palette=violet], .chemistry-experiment[data-palette=violet] { --chem-glow: #4e507e; --chem-signal: #c3bbfc; }
+.chemistry-card[data-palette=blue], .chemistry-experiment[data-palette=blue] { --chem-glow: #28587d; --chem-signal: #9ccded; }
+.chemistry-card[data-palette=copper], .chemistry-experiment[data-palette=copper] { --chem-glow: #7c493e; --chem-signal: #f4af94; }
+.chemistry-card.lab-card {
+  border-color: #d9e3e6;
+  background: #fff;
+}
+.chemistry-card .card-art.card-scene {
+  height: clamp(150px, 15vw, 220px);
+  isolation: isolate;
+  background: radial-gradient(ellipse at 50% 68%,var(--chem-glow),transparent 69%), #0b1e2c;
+  border-color: #142e3e;
+}
+.chemistry-card .card-art::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: radial-gradient(circle, #b8dfe02c 1px, transparent 1px);
+  background-size: 13px 13px;
+  mask-image: linear-gradient(0deg,#000b,transparent 80%);
+}
+.chemistry-card .card-art canvas[data-preview] {
+  background: transparent;
+  object-fit: contain;
+  filter: drop-shadow(0 10px 12px #0005);
+}
+.chemistry-card .card-art .favorite-button {
+  color: #f1f8fa;
+  background: #0b1c2bcc;
+  border-color: #b4d0de56;
+}
+.chemistry-card .card-art .favorite-button.active { color: #ffc781; background: #172b3a; }
+.chemistry-card-formula {
+  position: absolute;
+  z-index: 1;
+  left: 10px;
+  bottom: 9px;
+  max-width: calc(100% - 20px);
+  padding: 4px 7px;
+  color: var(--chem-signal);
+  background: #091723ef;
+  border: 1px solid #bad6de3b;
+  border-radius: 5px;
+  white-space: normal;
+  font-family: "Segoe UI",sans-serif;
+  font-size: 11px;
+  font-weight: 650;
+  pointer-events: none;
+}
+.chemistry-card .card-meta { color: #566974; }
+.chemistry-card .card-body h3 { font-size: clamp(17px, 1.6vw, 23px); }
+.chemistry-card .card-body .card-open {
+  padding: 7px 10px;
+  border: 1px solid #d7e8e9;
+  border-radius: 8px;
+  color: #12404a;
+  background: #eef7f7;
+}
+.chemistry-card .card-body .card-open:hover { color: #0b2e36; background: #deeeee; }
+
+@media (min-width: 1200px) {
+  .chemistry-catalog .lab-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
+}
+.chemistry-experiment {
+  --accent: #146073;
+  --accent-soft: #e1f1f3;
+  --line: var(--chem-line);
+  --raised: #f2f7f8;
+  --muted: var(--chem-muted);
+}
+.chemistry-experiment .breadcrumb { margin-bottom: 10px; }
+.chemistry-experiment .experiment-topbar {
+  position: relative;
+  isolation: isolate;
+  align-items: center;
+  margin-bottom: 12px;
+  padding: clamp(13px, 2.3vw, 30px) clamp(14px, 3vw, 37px);
+  border: 1px solid var(--chem-line);
+  border-radius: 19px;
+  background: linear-gradient(110deg,#f8fcfc 48%,color-mix(in srgb,var(--chem-signal) 29%,white));
+}
+.chemistry-experiment .experiment-title {
+  color: var(--chem-ink);
+  margin: 0 0 8px;
+  font-size: clamp(24px, 3.5vw, 46px);
+  line-height: 1.08;
+  overflow-wrap: anywhere;
+}
+.chemistry-experiment .experiment-meta { gap: 7px 13px; }
+.chemistry-experiment .lab-tabs { gap: 12px; margin: 0 0 12px; }
+.chemistry-experiment .lab-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 42px;
+  padding: 8px 12px;
+}
+.chemistry-experiment .lab-tab .ui-icon { width: 15px; height: 15px; }
+.chemistry-experiment .research-progress { margin-bottom: 14px; }
+.chemistry-experiment .stage-panel {
+  overflow: hidden;
+  border-color: #c9dce0;
+  border-radius: 20px;
+  box-shadow: 0 14px 36px #13324413;
+}
+.chemistry-experiment .stage-panel > .panel-heading { background: #102734; border-color: #30505e; }
+.chemistry-experiment .equipment-tray {
+  padding-block: 9px;
+  background: #1b3543;
+  border-color: #3a5663;
+}
+.chemistry-experiment .equipment-tray > span { background: #2a4856; border-color: #58717a; }
+.chemistry-experiment .stage3d {
+  --chem-stage-fade: #0b202f;
+  border-color: #355462;
+  background:
+    radial-gradient(ellipse at 52% 67%,color-mix(in srgb,var(--chem-glow) 88%,#102734) 0%,transparent 68%),
+    linear-gradient(155deg,#102838,var(--chem-stage-fade) 57%,#101f35);
+}
+.chemistry-experiment .stage3d::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 1px solid #b5dce92b;
+  pointer-events: none;
+}
+.chemistry-experiment .stage3d .stage-timer,
+.chemistry-experiment .scene3d-badge,
+.chemistry-experiment .scene-navigation > div,
+.chemistry-experiment .stage3d .stage-tools button,
+.chemistry-experiment .stage3d .stage-console-jump {
+  color: #deeff3;
+  background: #102634e8;
+  border-color: #577888;
+}
+.chemistry-experiment .scene3d-badge i { background: var(--chem-signal); }
+.chemistry-experiment .scene-navigation button { color: #deeff3; }
+.chemistry-experiment .scene-navigation button:hover,
+.chemistry-experiment .scene-navigation button:focus-visible,
+.chemistry-experiment .stage3d .stage-tools button:hover,
+.chemistry-experiment .stage3d .stage-tools button[aria-pressed=true] {
+  color: #092832;
+  background: var(--chem-signal);
+}
+.chemistry-experiment .scene3d-loading { color: #d6edf2; background: #102735; }
+.chemistry-experiment .stage-panel:has(.run-indicator.running) .stage3d {
+  --chem-stage-fade: #123746;
+}
+.chemistry-experiment .stage-panel:has(.run-indicator.running) .scene3d-badge i { box-shadow: 0 0 10px 3px var(--chem-signal); }
+.chemistry-experiment .stage-panel:has(.run-indicator.running) .stage3d::before { border-color: #86dbe680; }
+.chemistry-experiment .scene3d-inspector {
+  padding-block: 8px;
+  background: #eaf2f4;
+}
+.chemistry-experiment #protocol-observation:not([hidden]) {
+  padding-block: 9px;
+  color: #284d59;
+  background: #f0f6f7;
+}
+.chemistry-experiment .readings {
+  background: #132c3a;
+  border-color: #294b5b;
+  grid-template-columns: repeat(auto-fit,minmax(min(100%,112px),1fr));
+}
+.chemistry-experiment .reading { padding: 13px 15px; border-color: #385460; }
+.chemistry-experiment .reading::after { background: var(--chem-signal); }
+.chemistry-experiment .reading small { min-height: auto; line-height: 1.35; color: #c8dce3; }
+.chemistry-experiment .reading b { color: #f4feff; font-size: clamp(22px,3vw,36px); }
+.chemistry-experiment .reading .unit { color: var(--chem-signal); }
+.chemistry-experiment .stage-console { background: #e9f2f4; }
+.chemistry-experiment .stage-console-heading { color: var(--chem-ink); background: #f6fbfc; }
+.chemistry-experiment .stage-console-body { padding: 13px; gap: 10px; }
+.chemistry-experiment .stage-console .parameter-control,
+.chemistry-experiment .stage-console .execution-mode,
+.chemistry-experiment .stage-console .practical-panel {
+  border-color: #cbdde2;
+  box-shadow: 0 2px 6px #12374408;
+}
+.chemistry-experiment .stage-console select { border-color: #b0c9d0; }
+.chemistry-experiment .stage-console .scenario-chip[aria-pressed=true] { border-color: #548c98; color: #0b4b5b; }
+.chemistry-experiment .stage-actions .toolbar .primary {
+  border-color: #0e525f;
+  color: #fff;
+  background: linear-gradient(120deg,#142f3c,#086578);
+  box-shadow: 0 3px 8px #0c586e20;
+}
+.chemistry-experiment .stage-actions .toolbar button:disabled { opacity: .58; }
+.chemistry-experiment .stage-actions .result-message { background: #e5f5f5; }
+.chemistry-experiment .experiment-run-guide progress { height: 8px; }
+.chemistry-experiment .stage-panel:fullscreen { border-radius: 0; }
+.chemistry-experiment :is(button,a,select,input):focus-visible,
+.chemistry-catalog :is(button,a,select,input):focus-visible {
+  outline: 2px solid #267c8e;
+  outline-offset: 3px;
+}
+.chemistry-experiment .stage3d :is(button,canvas):focus-visible { outline-color: #b0f5ff; }
+.chemistry-cover a:focus-visible { outline-color: #fff; }
+
+@media (max-width: 1040px) {
+  .chemistry-cover.catalog-hero { min-height: 365px; }
+}
+@media (max-width: 650px) {
+  .chemistry-cover.catalog-hero { gap: 18px; min-height: 0; padding: 160px 17px 19px; border-radius: 19px; }
+  .chemistry-cover-photo { height: 218px; object-position: 77% 51%; }
+  .chemistry-cover::after {
+    inset: 0 0 auto;
+    height: 218px;
+    background: linear-gradient(180deg,transparent 26%,#0716242e 61%,#071624);
+  }
+  .chemistry-cover-copy { max-width: 100%; }
+  .chemistry-cover h1 { margin: 9px 0 10px; font-size: clamp(31px,8.8vw,47px); }
+  .chemistry-cover p { font-size: 13px; }
+  .chemistry-cover-action { margin-top: 14px; }
+  .chemistry-cover-stats { gap: 10px; }
+  .chemistry-cover-stats div + div { padding-inline-start: 10px; }
+  .chemistry-cover-stats dd { font-size: 20px; }
+  .chemistry-card .card-art.card-scene { height: 190px; }
+  .chemistry-experiment .experiment-topbar { display: grid; gap: 10px; }
+  .chemistry-experiment .experiment-topbar .back-catalog { justify-self: start; }
+  .chemistry-experiment .lab-tabs { gap: 2px; }
+  .chemistry-experiment .lab-tab { gap: 4px; padding-inline: 6px; }
+  .chemistry-experiment .reading { padding: 10px 8px; }
+  .chemistry-experiment .readings { grid-template-columns: repeat(auto-fit,minmax(min(100%,86px),1fr)); }
+  .chemistry-experiment .stage-panel { border-radius: 15px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chemistry-cover-action { transition: none; }
+}

@@ -3,7 +3,7 @@
 <head>
     <link rel="icon" type="image/png" href="assets/favicon-book-32.png">
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover">
     <title>AI Педагогикалық Құжаттама — AshyqDoc 2.0 | AshyqLab</title>
     
     <!-- Professional Executive Fonts & Icons -->
@@ -17,9 +17,21 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     
     <link rel="stylesheet" href="./src/styles/docs.css">
-    <link rel="stylesheet" href="./src/styles/cloud-account.css?v=3">
+    <link rel="stylesheet" href="./src/styles/cloud-account.css?v=5">
+  <link rel="stylesheet" href="src/styles/mobile-platform.css">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/app/icon-180.png">
+  <meta name="theme-color" content="#fffaf8">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="AshyqLab">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="stylesheet" href="/src/styles/app-install.css">
+  <script type="module" src="/src/features/pwa/install.js"></script>
+  <link rel="stylesheet" href="src/styles/platform-unified.css?v=5">
+  <script src="src/features/platform/theme-sync.js?v=2"></script>
 </head>
-<body class="docs-app">
+<body class="mobile-platform docs-app">
 
     <!-- ══════════════════════════════════════════ -->
     <!--  OFFICIAL TOP NAVIGATION BAR               -->
@@ -52,7 +64,7 @@
             <div id="ashyqAuthNavSlot"></div>
 
             <!-- Instagram Link -->
-            <a href="https://www.instagram.com/abduali__krm?stkn=MW44Y2RsdGhtYXk3OQ%3D%3D&utm_source=qr" target="_blank" rel="noopener noreferrer" class="header-link-btn header-insta-btn" title="Instagram: @abduali__krm">
+            <a href="https://www.instagram.com/ashyqlab?srtk=Y3owb205MGZkemNs&amp;utm_source=qr" target="_blank" rel="noopener noreferrer" class="header-link-btn header-insta-btn" title="Instagram: @ashyqlab">
                 <i class="fa-brands fa-instagram" style="color: #e1306c;"></i> <span>Instagram</span>
             </a>
             <!-- Language Switcher -->
@@ -258,7 +270,7 @@
                     <div class="config-grid-2">
                         <div class="config-group">
                             <label for="input-teacher-name" class="group-label">Педагогтің Т.А.Ә. (ФИО):</label>
-                            <input type="text" id="input-teacher-name" class="docs-input" placeholder="Құрманғазы Абдуали" />
+                            <input type="text" id="input-teacher-name" class="docs-input" placeholder="Әмір Ізбасар" />
                         </div>
                         <div class="config-group">
                             <label for="input-school-name" class="group-label">Білім беру ұйымы (Мектеп):</label>
@@ -447,7 +459,7 @@
                                 <td class="cell-label"><strong>Бөлім:</strong></td>
                                 <td>Тұрақты электр тогы</td>
                                 <td class="cell-label"><strong>Педагогтің Т.А.Ә.:</strong></td>
-                                <td>Құрманғазы Абдуали</td>
+                                <td>Әмір Ізбасар</td>
                             </tr>
                             <tr>
                                 <td class="cell-label"><strong>Күні:</strong></td>
@@ -530,7 +542,7 @@
 
                         <div class="doc-signature-row">
                             <div class="sig-block">
-                                <span>Пән мұғалімі: _________________ (Құрманғазы Абдуали)</span>
+                                <span>Пән мұғалімі: _________________ (Әмір Ізбасар)</span>
                             </div>
                             <div class="sig-block" style="text-align: right;">
                                 <span>Тексерген оқу ісінің меңгерушісі: _________________</span>
@@ -616,9 +628,9 @@
                     <span class="docs-drawer-link-text">Ойын студиясы</span>
                     <span class="docs-drawer-badge" style="background:#7c3aed;color:#fff;">Play</span>
                 </a>
-                <a href="https://www.instagram.com/abduali__krm?stkn=MW44Y2RsdGhtYXk3OQ%3D%3D&utm_source=qr" target="_blank" rel="noopener noreferrer" class="docs-drawer-link" onclick="toggleDocsDrawer(false)">
+                <a href="https://www.instagram.com/ashyqlab?srtk=Y3owb205MGZkemNs&amp;utm_source=qr" target="_blank" rel="noopener noreferrer" class="docs-drawer-link" onclick="toggleDocsDrawer(false)">
                     <span class="drawer-icon-box" style="background:#fdf2f8;color:#e1306c;"><i class="fa-brands fa-instagram"></i></span>
-                    <span class="docs-drawer-link-text">Instagram (@abduali__krm)</span>
+                    <span class="docs-drawer-link-text">Instagram (@ashyqlab)</span>
                     <span class="docs-drawer-badge" style="background:linear-gradient(45deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888);color:#fff;">Insta</span>
                 </a>
             </nav>
@@ -669,7 +681,7 @@
         }
     </script>
 
-    <script src="./src/features/auth/auth.js?v=3"></script>
+    <script src="./src/features/auth/auth.js?v=5"></script>
     <script src="./src/features/docs/app.js"></script>
     <script src="translator.js"></script>
 </body>

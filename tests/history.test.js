@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { events,eras,sources,eraFor,visibleEvents,validYear } from '../src/features/history/data.js';
+import { events,eras,sources,eraFor,visibleEvents,validYear,nearbyEvents,eventPeriod } from '../src/features/history/data.js';
 import { createProjection,rings,pathFor } from '../src/features/history/geography.js';
 import { settlementsAt,settlements,capitalFor,changesBetween,settlementSources } from '../src/features/history/settlements.js';
 import { prepareCartography,snapshotFor,borderPathFor } from '../src/features/history/cartography.js';
@@ -9,7 +9,7 @@ import { journeys,journeyStep,comparisonMarkup } from '../src/features/history/e
 import { journeyPosition } from '../src/features/history/journey-guide.js';
 import { readView,writeView } from '../src/features/history/view-state.js';
 import { eventStories } from '../src/features/history/event-stories.js';
-import { eventDetailMarkup,relatedEvents } from '../src/features/history/reading-view.js';
+import { eventDetailMarkup,relatedEvents,yearContextMarkup } from '../src/features/history/reading-view.js';
 
 test('Cartographic borders omit artificial regional crop edges and the terrain image matches its recorded frame',()=>{
  const polygon={type:'Feature',geometry:{type:'MultiPolygon',coordinates:[[[[44,37],[80,37],[80,55],[44,55],[44,37]]]]}};
@@ -19,7 +19,7 @@ test('Cartographic borders omit artificial regional crop edges and the terrain i
  for(const file of ['terrain-relief.jpg','terrain-night.jpg'])assert.ok(fs.statSync(new URL('../assets/history/'+file,import.meta.url)).size>100000);
 });
 
-test('All thirty map facts have translated extended records, valid related events and a source',()=>{
+test('All map facts have translated extended records, valid related events and a source',()=>{
  assert.equal(Object.keys(eventStories).length,events.length);
  for(const event of events){const story=eventStories[event.id];assert.ok(story);assert.ok(story.related.length);assert.equal(relatedEvents(event).length,story.related.length);assert.ok(!story.related.includes(event.id));if(story.date)assert.equal(new Date(story.date).getUTCFullYear(),event.year);
   for(const lang of ['kk','ru','en']){assert.ok(story.context[lang].length>50);assert.ok(story.connection[lang].length>40);const html=eventDetailMarkup(event,event.year,lang);assert.ok(html.includes(sources[event.source][1]));assert.ok(!html.includes('undefined'));assert.ok(html.includes('data-read-event='));}
@@ -49,7 +49,8 @@ test('Guided routes terminate and comparison summaries preserve both historical 
  const html=comparisonMarkup(1900,1980,'ru');assert.ok(html.includes('Акмолинск'));assert.ok(html.includes('Целиноград'));assert.ok(html.includes('data-diff-place="astana"'));assert.ok(html.includes('выборке поселений'));
 });
 test('Every historical event has a cited source, a valid interval, coordinates and three translations',()=>{
- assert.equal(new Set(events.map(e=>e.id)).size,events.length);assert.equal(events.length,30);
+ assert.equal(new Set(events.map(e=>e.id)).size,events.length);
+ for(const era of eras)assert.ok(events.filter(event=>eraFor(event.year)===era).length>=3,era.id);
  for(const e of events){assert.ok(sources[e.source]?.[1].startsWith('https://'));assert.ok(e.year<=e.end);assert.ok(e.lon>=46&&e.lon<=88&&e.lat>=40&&e.lat<=56);assert.ok(['site','city','region'].includes(e.precision));for(const lang of ['ru','kk','en']){assert.ok(e.title[lang].length>5);assert.ok(e.body[lang].length>10);}}
 });
 test('Ancient years contain no future towns; names and capitals follow their dates',()=>{
@@ -78,7 +79,22 @@ test('The timeline never displays future events and treats intervals as periods'
  for(const year of [-1500,-500,603,1219,1465,1731,1917,1925,1936,1991,2026])for(const e of visibleEvents(year,{scope:'all'}))assert.ok(e.year<=year);
  assert.ok(visibleEvents(1465).some(e=>e.id==='founding'));assert.ok(!visibleEvents(1464).some(e=>e.id==='founding'));
  assert.ok(visibleEvents(1970,{scope:'year'}).some(e=>e.id==='gold'));assert.ok(!visibleEvents(1971,{scope:'year'}).some(e=>e.id==='gold'));
- assert.deepEqual(visibleEvents(1997,{scope:'all',category:'science'}).map(e=>e.id),['sputnik','gagarin']);assert.deepEqual(visibleEvents(1997,{scope:'all',query:'Гагарин'}).map(e=>e.id),['gagarin']);
+ assert.deepEqual(visibleEvents(1997,{scope:'all',category:'science'}).map(e=>e.id),['academy','sputnik','gagarin','tereshkova']);assert.deepEqual(visibleEvents(1997,{scope:'all',query:'Гагарин'}).map(e=>e.id),['gagarin']);
+});
+
+test('An uncovered year links to dated context without adding future map markers',()=>{
+ const year=2006,{previous,next}=nearbyEvents(year);
+ assert.equal(previous.id,'aral');
+ assert.equal(next.id,'saryarka');
+ assert.equal(visibleEvents(year,{scope:'year'}).length,0);
+ assert.ok(!visibleEvents(year,{scope:'all'}).some(event=>event.id===next.id));
+ for(const lang of ['kk','ru','en']){
+  const html=yearContextMarkup(year,eraFor(year),lang);
+  assert.ok(html.includes(previous.title[lang])&&html.includes(next.title[lang]));
+ }
+ const berel=events.find(event=>event.id==='berel');
+ assert.match(eventPeriod(berel,'ru'),/^≈/);
+ assert.ok(visibleEvents(-350,{scope:'year',query:'Бұқтырма'}).includes(berel));
 });
 test('The map uses the complete attributed country boundary and one projection for markers and land',()=>{
  const geo=JSON.parse(fs.readFileSync(new URL('../assets/history/kazakhstan.geojson',import.meta.url))),metadata=JSON.parse(fs.readFileSync(new URL('../assets/history/boundary-metadata.json',import.meta.url))),project=createProjection(geo),points=rings(geo).flat();

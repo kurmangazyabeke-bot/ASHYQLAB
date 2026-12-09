@@ -248,6 +248,7 @@
     const clock = new THREE.Clock();
     function animate() {
         requestAnimationFrame(animate);
+        if (!homeEffectsAllowed()) return;
 
         const delta = clock.getDelta();
         const time = clock.getElapsedTime();
