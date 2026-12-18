@@ -1,6 +1,8 @@
 (function () {
   'use strict';
 
+  window.__ASHYQ_UNIFIED_HEADER__ = true;
+
   const STORAGE_KEY = 'vsh-theme';
   const SUN_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.93 4.93l1.56 1.56M17.51 17.51l1.56 1.56M2.5 12h2.2M19.3 12h2.2M4.93 19.07l1.56-1.56M17.51 6.49l1.56-1.56"/></svg>';
   const MOON_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>';
@@ -8,22 +10,281 @@
   const FLASK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3"/></svg>';
   const DNA_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 3c0 5 12 5 12 9s-12 4-12 9M18 3c0 5-12 5-12 9s12 4 12 9M8 7h8M8 17h8"/></svg>';
 
+  const NAV_COPY = {
+    kk: {
+      home: 'Басты',
+      labs: 'Зертханалар',
+      subjects: 'Пәндер',
+      slides: 'Слайдтар',
+      docs: 'Құжаттар',
+      games: 'Ойындар',
+      history: 'Тарих атласы',
+      signIn: 'Кіру / Тіркелу',
+      account: 'Жеке кабинет'
+    },
+    ru: {
+      home: 'Главная',
+      labs: 'Лаборатории',
+      subjects: 'Предметы',
+      slides: 'Слайды',
+      docs: 'Документы',
+      games: 'Игры',
+      history: 'Атлас истории',
+      signIn: 'Войти / Регистрация',
+      account: 'Личный кабинет'
+    },
+    en: {
+      home: 'Home',
+      labs: 'Labs',
+      subjects: 'Subjects',
+      slides: 'Slides',
+      docs: 'Docs',
+      games: 'Games',
+      history: 'History Atlas',
+      signIn: 'Sign in / Register',
+      account: 'My Account'
+    }
+  };
+
+  const NAV_ITEMS = [
+    { key: 'home', href: 'index.html' },
+    { key: 'labs', href: 'laboratories.html' },
+    { key: 'subjects', href: 'subjects.html' },
+    { key: 'slides', href: 'presentation.html' },
+    { key: 'docs', href: 'docs.html' },
+    { key: 'games', href: 'studio.html' }
+  ];
+
+  function detectActiveNavKey() {
+    const file = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
+    if (!file || file === 'index.html') return 'home';
+    if (['subjects.html', 'history.html', 'biology.html', 'biology7.html', 'biology8.html'].includes(file)) return 'subjects';
+    if (file === 'presentation.html') return 'slides';
+    if (file === 'docs.html') return 'docs';
+    if (file === 'studio.html') return 'games';
+    if (['account.html', 'admin.html', 'offline.html'].includes(file)) return '';
+    return 'labs';
+  }
+
+  const DEFAULT_MIGRATION_KEY = 'vsh-theme-default-v2';
+
   function getSavedTheme() {
     try {
+      if (!localStorage.getItem(DEFAULT_MIGRATION_KEY)) {
+        localStorage.setItem(DEFAULT_MIGRATION_KEY, '1');
+        localStorage.removeItem(STORAGE_KEY);
+      }
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved === 'light' || saved === 'dark') return saved;
     } catch {}
-    return 'dark';
+    return 'light';
   }
 
   function currentLang() {
-    const raw = document.documentElement.getAttribute('lang') || '';
-    if (['kk', 'ru', 'en'].includes(raw)) return raw;
     try {
       const saved = localStorage.getItem('vsh-lang');
       if (['kk', 'ru', 'en'].includes(saved)) return saved;
     } catch {}
+    const raw = document.documentElement.getAttribute('lang') || '';
+    if (['kk', 'ru', 'en'].includes(raw)) return raw;
     return 'kk';
+  }
+
+  let isSwitchingLang = false;
+
+  function syncUnifiedHeaderCopy() {
+    const lang = currentLang();
+    const copy = NAV_COPY[lang] || NAV_COPY.kk;
+    document.querySelectorAll('[data-uh-label]').forEach(el => {
+      const k = el.dataset.uhLabel;
+      if (copy[k]) el.textContent = copy[k];
+    });
+    document.querySelectorAll('[data-uh-lang]').forEach(btn => {
+      const active = btn.dataset.uhLang === lang;
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-pressed', String(active));
+    });
+    const mobileSignIn = document.getElementById('ashyqUhMobileSignIn');
+    if (mobileSignIn) {
+      const loggedIn = Boolean(window.AshyqAuth?.isLoggedIn?.());
+      mobileSignIn.textContent = loggedIn ? copy.account : copy.signIn;
+    }
+  }
+
+  function switchPlatformLang(lang) {
+    if (!['kk', 'ru', 'en'].includes(lang) || isSwitchingLang) return;
+    isSwitchingLang = true;
+    try {
+      try { localStorage.setItem('vsh-lang', lang); } catch {}
+      document.documentElement.setAttribute('lang', lang);
+      syncUnifiedHeaderCopy();
+      syncButtons(document.documentElement.getAttribute('data-theme') || getSavedTheme());
+
+      if (typeof window.setLang === 'function') {
+        try { window.setLang(lang); } catch {}
+      }
+
+      const accSel = document.getElementById('account-language');
+      if (accSel && accSel.value !== lang) {
+        accSel.value = lang;
+        accSel.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+
+      const nativeLangBtn = document.querySelector(`.lab-header [data-lang="${lang}"]`);
+      if (nativeLangBtn && !nativeLangBtn.classList.contains('active')) {
+        nativeLangBtn.click();
+      }
+    } finally {
+      isSwitchingLang = false;
+    }
+  }
+
+  function ensureAuthAssets() {
+    if (!document.querySelector('link[href*="cloud-account.css"]')) {
+      const link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = 'src/styles/cloud-account.css?v=5';
+      document.head.appendChild(link);
+    }
+    if (!document.querySelector('script[src*="features/auth/auth.js"]')) {
+      const script = document.createElement('script');
+      script.src = 'src/features/auth/auth.js?v=5';
+      script.defer = true;
+      document.body.appendChild(script);
+    }
+  }
+
+  function mountUnifiedHeader() {
+    if (!document.body || document.body.classList.contains('ashyq-home-v3')) return;
+    if (document.getElementById('ashyqUnifiedHeader')) return;
+
+    const activeKey = detectActiveNavKey();
+    const lang = currentLang();
+    const copy = NAV_COPY[lang] || NAV_COPY.kk;
+    const isSubfolder = location.pathname.includes('/src/');
+    const logoSrc = isSubfolder ? '../../assets/logo-book.png' : 'assets/logo-book.png';
+
+    const shell = document.createElement('div');
+    shell.className = 'ashyq-uh-shell';
+    shell.id = 'ashyqUnifiedHeader';
+
+    const desktopLinksHtml = NAV_ITEMS.map(item => {
+      const isActive = activeKey === item.key;
+      return `<a href="${item.href}" class="ashyq-uh-link${isActive ? ' is-active' : ''}"${isActive ? ' aria-current="page"' : ''} data-uh-label="${item.key}">${copy[item.key]}</a>`;
+    }).join('');
+
+    shell.innerHTML = `
+      <header class="ashyq-uh-header" role="banner">
+        <a href="index.html" class="ashyq-uh-logo" aria-label="AshyqLab">
+          <img src="${logoSrc}" alt="" width="52" height="52">
+        </a>
+        <nav class="ashyq-uh-pill" aria-label="AshyqLab">
+          ${desktopLinksHtml}
+        </nav>
+        <div class="ashyq-uh-actions">
+          <div class="ashyq-uh-lang" role="group" aria-label="Language">
+            <button type="button" class="ashyq-uh-lang-btn${lang === 'kk' ? ' active' : ''}" data-uh-lang="kk">ҚАЗ</button>
+            <button type="button" class="ashyq-uh-lang-btn${lang === 'ru' ? ' active' : ''}" data-uh-lang="ru">RU</button>
+            <button type="button" class="ashyq-uh-lang-btn${lang === 'en' ? ' active' : ''}" data-uh-lang="en">EN</button>
+          </div>
+          <button type="button" class="ashyq-uh-theme ashyq-theme-toggle" id="ashyq-global-theme-toggle" data-theme-toggle aria-label="Theme"></button>
+        </div>
+        <button type="button" class="ashyq-uh-burger" id="ashyqUhBurger" aria-label="Menu" aria-controls="ashyqUnifiedMobileOverlay" aria-expanded="false">
+          <span></span><span></span><span></span>
+        </button>
+      </header>
+    `;
+
+    // Move existing #ashyqAuthNavSlot or create one inside the unified header
+    const actionsEl = shell.querySelector('.ashyq-uh-actions');
+    let authSlot = document.getElementById('ashyqAuthNavSlot');
+    if (!authSlot) {
+      authSlot = document.createElement('div');
+      authSlot.id = 'ashyqAuthNavSlot';
+    }
+    actionsEl.appendChild(authSlot);
+    ensureAuthAssets();
+
+    // Mobile White-Sheet Overlay Menu (1:1 identical to index.html)
+    const overlay = document.createElement('div');
+    overlay.className = 'ashyq-uh-overlay';
+    overlay.id = 'ashyqUnifiedMobileOverlay';
+    overlay.hidden = true;
+    const mobileLinksHtml = NAV_ITEMS.map((item, idx) => {
+      const isActive = activeKey === item.key;
+      return `<a href="${item.href}" class="ashyq-uh-mobile-link${isActive ? ' is-active' : ''}" style="--ld: ${(0.03 + idx * 0.04).toFixed(2)}s;" data-uh-label="${item.key}">${copy[item.key]}</a>`;
+    }).join('');
+
+    overlay.innerHTML = `
+      <div class="ashyq-uh-sheet" role="dialog" aria-modal="true" aria-label="Navigation">
+        <nav class="ashyq-uh-mobile-links">
+          ${mobileLinksHtml}
+          <a href="history.html" class="ashyq-uh-mobile-link" style="--ld: 0.27s;" data-uh-label="history">${copy.history}</a>
+        </nav>
+        <div class="ashyq-uh-mobile-controls">
+          <div class="ashyq-uh-mobile-lang" role="group" aria-label="Language">
+            <button type="button" class="ashyq-uh-lang-btn${lang === 'kk' ? ' active' : ''}" data-uh-lang="kk">ҚАЗ</button>
+            <button type="button" class="ashyq-uh-lang-btn${lang === 'ru' ? ' active' : ''}" data-uh-lang="ru">RU</button>
+            <button type="button" class="ashyq-uh-lang-btn${lang === 'en' ? ' active' : ''}" data-uh-lang="en">EN</button>
+          </div>
+          <button type="button" class="ashyq-uh-mobile-theme ashyq-theme-toggle" data-theme-toggle aria-label="Theme"></button>
+        </div>
+        <button type="button" class="ashyq-uh-mobile-signin" id="ashyqUhMobileSignIn">${copy.signIn}</button>
+      </div>
+    `;
+
+    const bgCanvas = document.getElementById('ashyq-ambient-bg-canvas');
+    if (bgCanvas && bgCanvas.parentNode === document.body) {
+      bgCanvas.insertAdjacentElement('afterend', shell);
+    } else {
+      document.body.prepend(shell);
+    }
+    document.body.appendChild(overlay);
+
+    // Wire theme toggles
+    shell.querySelectorAll('[data-theme-toggle]').forEach(btn => btn.addEventListener('click', toggleTheme));
+    overlay.querySelectorAll('[data-theme-toggle]').forEach(btn => btn.addEventListener('click', toggleTheme));
+
+    // Wire language buttons
+    shell.querySelectorAll('[data-uh-lang]').forEach(btn => btn.addEventListener('click', () => switchPlatformLang(btn.dataset.uhLang)));
+    overlay.querySelectorAll('[data-uh-lang]').forEach(btn => btn.addEventListener('click', () => switchPlatformLang(btn.dataset.uhLang)));
+
+    // Wire mobile burger & overlay
+    const burger = shell.querySelector('#ashyqUhBurger');
+    function setMenuOpen(open) {
+      burger.classList.toggle('is-open', open);
+      burger.setAttribute('aria-expanded', String(open));
+      overlay.hidden = !open;
+      document.body.classList.toggle('ashyq-uh-menu-open', open);
+    }
+    burger.addEventListener('click', () => setMenuOpen(overlay.hidden));
+    overlay.addEventListener('click', e => {
+      if (e.target === overlay || e.target.closest('.ashyq-uh-mobile-link')) setMenuOpen(false);
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && !overlay.hidden) setMenuOpen(false);
+    });
+    window.addEventListener('resize', () => {
+      if (window.innerWidth > 860 && !overlay.hidden) setMenuOpen(false);
+    }, { passive: true });
+
+    const mobileSignIn = overlay.querySelector('#ashyqUhMobileSignIn');
+    if (mobileSignIn) {
+      mobileSignIn.addEventListener('click', () => {
+        setMenuOpen(false);
+        if (window.AshyqAuth?.isLoggedIn?.()) {
+          location.assign('account.html');
+        } else if (window.AshyqAuth?.openLogin) {
+          window.AshyqAuth.openLogin('', { goToAccount: true });
+        } else {
+          location.assign('account.html');
+        }
+      });
+    }
+
+    window.addEventListener('ashyq:auth-ready', syncUnifiedHeaderCopy);
+    syncButtons(document.documentElement.getAttribute('data-theme') || getSavedTheme());
+    syncUnifiedHeaderCopy();
   }
 
   function toggleLabel(theme) {
@@ -343,16 +604,17 @@
 
   function boot() {
     initUnifiedAmbientCanvas();
-    mountToggle();
+    mountUnifiedHeader();
     decorateHeroKickers();
 
     const observer = new MutationObserver(() => {
-      const btn = document.getElementById('ashyq-global-theme-toggle');
-      const slot = findHeaderSlot();
-      if (slot && (!btn || btn.parentElement !== slot)) {
-        mountToggle();
-      } else if (!document.querySelector('[data-theme-toggle], #theme-toggle')) {
-        mountToggle();
+      if (!document.getElementById('ashyqUnifiedHeader')) {
+        mountUnifiedHeader();
+      }
+      const uhActions = document.querySelector('#ashyqUnifiedHeader .ashyq-uh-actions');
+      const slots = document.querySelectorAll('#ashyqAuthNavSlot');
+      if (uhActions && slots.length > 1) {
+        slots.forEach(s => { if (s.parentElement !== uhActions) s.remove(); });
       }
       decorateHeroKickers();
     });
@@ -360,6 +622,7 @@
 
     new MutationObserver(() => {
       syncButtons(document.documentElement.getAttribute('data-theme') || getSavedTheme());
+      syncUnifiedHeaderCopy();
     }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
   }
 

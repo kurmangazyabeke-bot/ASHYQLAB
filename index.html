@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="kk" data-theme="dark" class="ashyq-home-html">
+<html lang="kk" data-theme="light" class="ashyq-home-html">
 
 <head>
     <meta charset="UTF-8">
@@ -13,7 +13,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Pixelify+Sans:wght@400;600;700&display=swap" rel="stylesheet">
-    <link href="https://db.onlinewebfonts.com/c/8cb707a9b8a73f8a7403336b861c3074?family=BubbledotICG-FinePos" rel="stylesheet">
+    <link href="https://db.onlinewebfonts.com/c/8cb707a9b8a73f8a7403336b861c3074?family=BubbledotICG-FinePos" rel="stylesheet" media="print" onload="this.media='all'">
 
     <!-- Font Awesome 6.5.2 -->
     <link rel="stylesheet"
@@ -25,23 +25,27 @@
     <script>
       (function () {
         try {
+          if (!localStorage.getItem('vsh-theme-default-v2')) {
+            localStorage.setItem('vsh-theme-default-v2', '1');
+            localStorage.removeItem('vsh-theme');
+          }
           var saved = localStorage.getItem('vsh-theme');
-          if (saved === 'light' || saved === 'dark') document.documentElement.setAttribute('data-theme', saved);
+          document.documentElement.setAttribute('data-theme', saved === 'dark' ? 'dark' : 'light');
         } catch (e) {}
       })();
     </script>
     <link rel="stylesheet" href="src/styles/cloud-account.css?v=5">
-    <link rel="stylesheet" href="src/styles/home-redesign.css?v=12">
+    <link rel="stylesheet" href="src/styles/home-redesign.css?v=24">
     <link rel="stylesheet" href="/src/styles/app-install.css">
 
     <!-- PWA -->
     <link rel="manifest" href="/manifest.webmanifest">
     <link rel="apple-touch-icon" sizes="180x180" href="/assets/app/icon-180.png">
-    <meta name="theme-color" content="#000000">
+    <meta name="theme-color" content="#fafafa">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="AshyqLab">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <script type="module" src="/src/features/pwa/install.js"></script>
 </head>
 
@@ -69,6 +73,7 @@
                     <a href="laboratories.html" class="hero-nav-link" data-hero-i18n="navLabs">Зертханалар</a>
                     <a href="subjects.html" class="hero-nav-link" data-hero-i18n="navSubjects">Пәндер</a>
                     <a href="presentation.html" class="hero-nav-link" data-hero-i18n="navSlides">Слайдтар</a>
+                    <a href="docs.html" class="hero-nav-link" data-hero-i18n="navDocs">Құжаттар</a>
                     <a href="studio.html" class="hero-nav-link" data-hero-i18n="navGames">Ойындар</a>
                 </nav>
 
@@ -78,8 +83,8 @@
                         <button type="button" class="lang-segment" data-lang="ru" onclick="setLang('ru')">RU</button>
                         <button type="button" class="lang-segment" data-lang="en" onclick="setLang('en')">EN</button>
                     </div>
-                    <button type="button" class="hero-theme-btn" id="heroThemeToggle" data-theme-toggle aria-label="Жарық режим" aria-pressed="false">
-                        <i class="fa-solid fa-sun" aria-hidden="true"></i>
+                    <button type="button" class="hero-theme-btn" id="heroThemeToggle" data-theme-toggle aria-label="Қараңғы режим" aria-pressed="true">
+                        <i class="fa-solid fa-moon" aria-hidden="true"></i>
                     </button>
                     <div id="ashyqAuthNavSlot"></div>
                 </div>
@@ -177,8 +182,8 @@
                     <button type="button" class="lang-segment" data-lang="ru" onclick="setLang('ru')">RU</button>
                     <button type="button" class="lang-segment" data-lang="en" onclick="setLang('en')">EN</button>
                 </div>
-                <button type="button" class="hero-mobile-theme-btn" id="heroMobileThemeToggle" data-theme-toggle aria-label="Жарық режим" aria-pressed="false">
-                    <i class="fa-solid fa-sun" aria-hidden="true"></i>
+                <button type="button" class="hero-mobile-theme-btn" id="heroMobileThemeToggle" data-theme-toggle aria-label="Қараңғы режим" aria-pressed="true">
+                    <i class="fa-solid fa-moon" aria-hidden="true"></i>
                 </button>
             </div>
 
@@ -478,6 +483,33 @@
                 </div>
             </section>
 
+            <!-- Creator & Founder Section -->
+            <section class="founder-section" id="founderSection" aria-labelledby="founderNameTitle">
+                <div class="founder-card">
+                    <div class="founder-main">
+                        <div class="founder-avatar" aria-hidden="true">
+                            <img src="assets/logo-book.png" alt="">
+                        </div>
+                        <div class="founder-copy">
+                            <span class="founder-kicker" data-hero-i18n="founderKicker">ЖОБАНЫҢ АВТОРЫ ЖӘНЕ НЕГІЗІН ҚАЛАУШЫ</span>
+                            <h2 class="founder-name" id="founderNameTitle" data-hero-i18n="founderName">Құрманғазы Абдуали</h2>
+                            <p class="founder-role" data-hero-i18n="founderRole">AshyqLab платформасының авторы және негізін қалаушы</p>
+                            <p class="founder-bio" data-hero-i18n="founderBio">Оқушылар мен мұғалімдерге 3D зертханаларды, тарих атласын, AI-құжаттарды, презентацияларды және интерактивті ойындарды бір заманауи білім беру экожүйесінде қолжетімді ету мақсатында жасалған.</p>
+                        </div>
+                    </div>
+                    <div class="founder-badges">
+                        <a href="mailto:kurmangazyabduali@gmail.com" class="founder-pill">
+                            <i class="fa-solid fa-envelope" aria-hidden="true"></i>
+                            <span>kurmangazyabduali@gmail.com</span>
+                        </a>
+                        <a href="https://www.instagram.com/ashyqlab?srtk=Y3owb205MGZkemNs&amp;utm_source=qr" target="_blank" rel="noopener noreferrer" class="founder-pill">
+                            <i class="fa-brands fa-instagram" aria-hidden="true"></i>
+                            <span>@ashyqlab</span>
+                        </a>
+                    </div>
+                </div>
+            </section>
+
             <!-- Footer -->
             <footer class="site-footer">
                 <div class="footer-card">
@@ -487,8 +519,8 @@
                                 <img src="assets/logo-book.png" alt="AshyqLab" class="footer-logo-img">
                                 <span>Ashyq<span class="footer-brand-accent">Lab</span></span>
                             </div>
-                            <p class="footer-created-by">
-                                Created with the support of <strong>Kurmangazy Abduali</strong>.
+                            <p class="footer-created-by" data-hero-i18n="footerFounder">
+                                Жобаның авторы және негізін қалаушы — Құрманғазы Абдуали.
                             </p>
                         </div>
 
@@ -553,7 +585,7 @@
     <script src="lobby.js"></script>
     <script type="module" src="src/features/laboratories/home-preview.js"></script>
     <script src="translator.js"></script>
-    <script src="src/features/home/home-redesign.js?v=6"></script>
+    <script src="src/features/home/home-redesign.js?v=17"></script>
 
     <script>
         const AI_API_KEY = 'server-managed';

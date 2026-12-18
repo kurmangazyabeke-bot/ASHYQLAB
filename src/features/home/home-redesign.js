@@ -24,7 +24,12 @@
       mobileSignIn: 'Кіру / Тіркелу',
       mobileAccount: 'Жеке кабинет',
       workspaceKicker: 'ASHYQLAB 2.0 · ИНТЕРАКТИВТІ КЕҢІСТІК',
-      workspaceTitle: 'Іздеу және құралдар'
+      workspaceTitle: 'Іздеу және құралдар',
+      founderKicker: 'ЖОБАНЫҢ АВТОРЫ ЖӘНЕ НЕГІЗІН ҚАЛАУШЫ',
+      founderName: 'Құрманғазы Абдуали',
+      founderRole: 'AshyqLab платформасының авторы және негізін қалаушы',
+      founderBio: 'Оқушылар мен мұғалімдерге 3D зертханаларды, тарих атласын, AI-құжаттарды, презентацияларды және интерактивті ойындарды бір заманауи білім беру экожүйесінде қолжетімді ету мақсатында жасалған.',
+      footerFounder: 'Жобаның авторы және негізін қалаушы — Құрманғазы Абдуали.'
     },
     ru: {
       trust: '237 лабораторий · 1–11 класс · AshyqLab 2.0',
@@ -48,7 +53,12 @@
       mobileSignIn: 'Войти / Регистрация',
       mobileAccount: 'Личный кабинет',
       workspaceKicker: 'ASHYQLAB 2.0 · ИНТЕРАКТИВНОЕ ПРОСТРАНСТВО',
-      workspaceTitle: 'Поиск и инструменты'
+      workspaceTitle: 'Поиск и инструменты',
+      founderKicker: 'СОЗДАТЕЛЬ И ОСНОВАТЕЛЬ ПРОЕКТА',
+      founderName: 'Курмангазы Абдуали',
+      founderRole: 'Создатель и основатель платформы AshyqLab',
+      founderBio: 'Платформа создана для того, чтобы сделать 3D-лаборатории, исторический атлас, AI-документы, презентации и образовательные игры доступными ученикам и педагогам в одном современном пространстве.',
+      footerFounder: 'Создатель и основатель проекта — Курмангазы Абдуали.'
     },
     en: {
       trust: '237 Virtual Labs · Grades 1–11 · AshyqLab 2.0',
@@ -72,7 +82,12 @@
       mobileSignIn: 'Sign in / Register',
       mobileAccount: 'My Account',
       workspaceKicker: 'ASHYQLAB 2.0 · INTERACTIVE WORKSPACE',
-      workspaceTitle: 'Search & Tools'
+      workspaceTitle: 'Search & Tools',
+      founderKicker: 'CREATOR & FOUNDER OF THE PROJECT',
+      founderName: 'Kurmangazy Abduali',
+      founderRole: 'Creator & Founder of AshyqLab',
+      founderBio: 'Built to bring interactive 3D science laboratories, Kazakhstan historical atlas, AI lesson documents, presentations, and game studio together into one modern learning platform.',
+      footerFounder: 'Creator & Founder of AshyqLab — Kurmangazy Abduali.'
     }
   };
 
@@ -462,25 +477,31 @@
     if (metaTheme) metaTheme.setAttribute('content', isLight ? '#fafafa' : '#000000');
   }
 
-  function setHomeTheme(theme) {
-    const next = theme === 'light' ? 'light' : 'dark';
+  function setHomeTheme(theme, persist = false) {
+    const next = theme === 'dark' ? 'dark' : 'light';
     document.documentElement.setAttribute('data-theme', next);
-    try { localStorage.setItem('vsh-theme', next); } catch {}
+    if (persist) {
+      try { localStorage.setItem('vsh-theme', next); } catch {}
+    }
     syncThemeButtons();
   }
 
   function initThemeToggle() {
-    let initial = 'dark';
+    let initial = 'light';
     try {
+      if (!localStorage.getItem('vsh-theme-default-v2')) {
+        localStorage.setItem('vsh-theme-default-v2', '1');
+        localStorage.removeItem('vsh-theme');
+      }
       const saved = localStorage.getItem('vsh-theme');
       if (saved === 'light' || saved === 'dark') initial = saved;
     } catch {}
-    setHomeTheme(initial);
+    setHomeTheme(initial, false);
 
     document.querySelectorAll('[data-theme-toggle]').forEach(btn => {
       btn.addEventListener('click', () => {
         const isLight = document.documentElement.getAttribute('data-theme') === 'light';
-        setHomeTheme(isLight ? 'dark' : 'light');
+        setHomeTheme(isLight ? 'dark' : 'light', true);
       });
     });
   }
@@ -605,6 +626,332 @@
   }
 
   // --------------------------------------------------------------------------
+  // 6. 3D Curved Panoramic Subject Carousel (Concave Cylinder + Proximity Pause)
+  // --------------------------------------------------------------------------
+  function initCurvedSubjectsCarousel() {
+    const grid = document.getElementById('dashboardGrid');
+    if (!grid || grid.dataset.curvedReady === '1') return;
+    grid.dataset.curvedReady = '1';
+
+    const originalCards = Array.from(grid.querySelectorAll('.subject-card'));
+    if (!originalCards.length) return;
+    originalCards.forEach((card, idx) => {
+      card.dataset.origIdx = String(idx);
+      card.classList.remove('is-collapsed');
+    });
+
+    // Wrap #dashboardGrid in curved 3D stage & viewport
+    const stage = document.createElement('div');
+    stage.className = 'curved-carousel-stage';
+    const viewport = document.createElement('div');
+    viewport.className = 'curved-carousel-viewport';
+
+    const prevBtn = document.createElement('button');
+    prevBtn.type = 'button';
+    prevBtn.className = 'curved-nav-btn prev';
+    prevBtn.setAttribute('aria-label', 'Previous');
+    prevBtn.innerHTML = '<i class="fa-solid fa-chevron-left" aria-hidden="true"></i>';
+
+    const nextBtn = document.createElement('button');
+    nextBtn.type = 'button';
+    nextBtn.className = 'curved-nav-btn next';
+    nextBtn.setAttribute('aria-label', 'Next');
+    nextBtn.innerHTML = '<i class="fa-solid fa-chevron-right" aria-hidden="true"></i>';
+
+    grid.parentNode.insertBefore(stage, grid);
+    viewport.appendChild(grid);
+    stage.append(viewport, prevBtn, nextBtn);
+    grid.classList.add('curved-carousel-track');
+
+    let ringCards = [];
+    let clones = [];
+    let scrollPos = 0;
+    let targetNudge = 0;
+    let speedFactor = 1;
+    let pointerX = -9999;
+    let pointerY = -9999;
+    let pointerActive = false;
+    let isDragging = false;
+    let dragMoved = false;
+    let dragStartX = 0;
+    let dragStartPos = 0;
+    let stageVisible = true;
+    let rafId = null;
+    let lastTime = performance.now();
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    function syncCloneTranslations() {
+      clones.forEach(clone => {
+        const src = originalCards[Number(clone.dataset.cloneOf)];
+        if (!src) return;
+        const srcTitle = src.querySelector('.subject-title-small');
+        const dstTitle = clone.querySelector('.subject-title-small');
+        if (srcTitle && dstTitle) dstTitle.textContent = srcTitle.textContent;
+        const srcUnit = src.querySelector('.badge-unit');
+        const dstUnit = clone.querySelector('.badge-unit');
+        if (srcUnit && dstUnit) dstUnit.textContent = srcUnit.textContent;
+        const srcLinks = src.querySelectorAll('.exp-name');
+        const dstLinks = clone.querySelectorAll('.exp-name');
+        srcLinks.forEach((s, i) => {
+          if (dstLinks[i]) dstLinks[i].textContent = s.textContent;
+        });
+      });
+    }
+
+    function rebuildRing() {
+      clones.forEach(c => c.remove());
+      clones = [];
+
+      const activeOriginals = originalCards.filter(
+        c => c.style.display !== 'none' && !c.classList.contains('search-hidden')
+      );
+
+      originalCards.forEach(c => {
+        c.classList.remove('is-collapsed');
+        if (!activeOriginals.includes(c)) {
+          c.classList.add('is-offscreen');
+          c.style.opacity = '0';
+          c.style.pointerEvents = 'none';
+        }
+      });
+
+      if (activeOriginals.length === 0) {
+        ringCards = [];
+        return;
+      }
+
+      if (activeOriginals.length === 1) {
+        ringCards = [activeOriginals[0]];
+        scrollPos = 0;
+        prevBtn.style.display = 'none';
+        nextBtn.style.display = 'none';
+        layoutCards();
+        return;
+      }
+
+      prevBtn.style.display = '';
+      nextBtn.style.display = '';
+
+      // Tile enough copies (at least 10 cards) so wrapping occurs invisibly off-screen
+      const minSlots = 12;
+      const copies = Math.max(2, Math.ceil(minSlots / activeOriginals.length));
+      ringCards = [...activeOriginals];
+
+      for (let copy = 1; copy < copies; copy++) {
+        for (const orig of activeOriginals) {
+          const clone = orig.cloneNode(true);
+          clone.dataset.cloneOf = orig.dataset.origIdx;
+          clone.dataset.isClone = '1';
+          clone.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
+          grid.appendChild(clone);
+          clones.push(clone);
+          ringCards.push(clone);
+        }
+      }
+
+      scrollPos = scrollPos % ringCards.length;
+      layoutCards();
+    }
+
+    function computeProximityFactor() {
+      if (isDragging || reduceMotion.matches) return 0;
+      if (!pointerActive) return 1;
+      const rect = stage.getBoundingClientRect();
+      const dx = pointerX < rect.left ? rect.left - pointerX : (pointerX > rect.right ? pointerX - rect.right : 0);
+      const dy = pointerY < rect.top ? rect.top - pointerY : (pointerY > rect.bottom ? pointerY - rect.bottom : 0);
+      const dist = Math.hypot(dx, dy);
+      // Full stop when cursor is inside or within 68px of the carousel; smooth brake between 68px..175px
+      const stopZone = 68;
+      const slowZone = 175;
+      if (dist <= stopZone) return 0;
+      if (dist >= slowZone) return 1;
+      return (dist - stopZone) / (slowZone - stopZone);
+    }
+
+    function layoutCards() {
+      const n = ringCards.length;
+      if (!n) return;
+
+      const stageW = viewport.clientWidth || 1080;
+      const isNarrow = window.innerWidth <= 720;
+      const cardW = isNarrow ? 226 : 246;
+      const gap = isNarrow ? 12 : 12;
+      const stepPx = cardW + gap;
+
+      if (n === 1) {
+        const card = ringCards[0];
+        card.classList.remove('is-offscreen');
+        card.style.visibility = 'visible';
+        card.style.opacity = '1';
+        card.style.pointerEvents = 'auto';
+        card.style.zIndex = '20';
+        card.style.left = '50%';
+        card.style.transform = 'scale(1)';
+        return;
+      }
+
+      // Concave panoramic cylinder using per-card perspective (no preserve-3d -> 100% native click hit-testing everywhere!)
+      const radius = Math.max(isNarrow ? 680 : 1080, stageW * 0.98);
+      const arcStep = stepPx / radius;
+
+      for (let i = 0; i < n; i++) {
+        const card = ringCards[i];
+        let offset = ((i - scrollPos) % n + n) % n;
+        if (offset > n / 2) offset -= n;
+
+        const theta = offset * arcStep;
+        const absTheta = Math.abs(theta);
+
+        if (absTheta > 1.15) {
+          card.classList.add('is-offscreen');
+          card.style.opacity = '0';
+          card.style.pointerEvents = 'none';
+          continue;
+        }
+
+        // Smooth evenly-spaced horizontal position + concave scale + inward Y-rotation
+        const x = offset * (cardW + gap) * 0.96;
+        const curveRise = 1 - Math.cos(theta);
+        const scale = 0.90 + curveRise * 0.92;
+        const rotY = -(theta * 180) / Math.PI;
+
+        let alpha = 1;
+        if (absTheta > 0.88) {
+          alpha = Math.max(0, 1 - (absTheta - 0.88) / 0.26);
+        }
+
+        card.classList.toggle('is-offscreen', alpha <= 0.02);
+        card.style.visibility = alpha > 0.02 ? 'visible' : 'hidden';
+        card.style.opacity = alpha.toFixed(3);
+        card.style.pointerEvents = alpha > 0.25 ? 'auto' : 'none';
+        card.style.zIndex = String(Math.round(20 + curveRise * 200));
+        card.style.left = `calc(50% + ${x.toFixed(1)}px)`;
+        card.style.transform = `perspective(920px) rotateY(${rotY.toFixed(2)}deg) scale(${scale.toFixed(4)})`;
+      }
+    }
+
+    function tick(now) {
+      if (!stageVisible || document.hidden) {
+        rafId = null;
+        return;
+      }
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
+      lastTime = now;
+
+      if (ringCards.length > 1) {
+        const targetFactor = computeProximityFactor();
+        // Smooth velvet braking when cursor approaches, smooth acceleration when cursor moves away
+        const ease = targetFactor < speedFactor ? 11 : 4.5;
+        speedFactor += (targetFactor - speedFactor) * Math.min(1, dt * ease);
+        if (Math.abs(speedFactor) < 0.002 && targetFactor === 0) speedFactor = 0;
+
+        // Auto-glide speed: ~0.24 cards/sec (calm, effortless panoramic cruise)
+        if (!isDragging) {
+          scrollPos += 0.24 * speedFactor * dt;
+        }
+
+        // Smooth manual arrow step impulse
+        if (Math.abs(targetNudge) > 0.001) {
+          const step = targetNudge * Math.min(1, dt * 8.5);
+          scrollPos += step;
+          targetNudge -= step;
+        }
+
+        const n = ringCards.length;
+        scrollPos = ((scrollPos % n) + n) % n;
+        layoutCards();
+      }
+
+      rafId = requestAnimationFrame(tick);
+    }
+
+    function start() {
+      if (rafId || !stageVisible || document.hidden) return;
+      lastTime = performance.now();
+      rafId = requestAnimationFrame(tick);
+    }
+
+    // Track mouse proximity anywhere on screen
+    window.addEventListener('pointermove', e => {
+      if (e.pointerType !== 'mouse') return;
+      pointerX = e.clientX;
+      pointerY = e.clientY;
+      pointerActive = true;
+    }, { passive: true });
+
+    window.addEventListener('pointerleave', () => {
+      pointerActive = false;
+    });
+    document.addEventListener('mouseleave', () => {
+      pointerActive = false;
+    });
+
+    // Pointer drag on stage (never intercepts clicks on links or arrow buttons)
+    stage.addEventListener('pointerdown', e => {
+      if (e.target.closest('a, button')) return;
+      isDragging = true;
+      dragMoved = false;
+      dragStartX = e.clientX;
+      dragStartPos = scrollPos;
+      stage.classList.add('is-dragging');
+    });
+
+    window.addEventListener('pointermove', e => {
+      if (!isDragging) return;
+      const dx = e.clientX - dragStartX;
+      if (Math.abs(dx) > 6) dragMoved = true;
+      const stepPx = window.innerWidth <= 720 ? 244 : 270;
+      scrollPos = dragStartPos - dx / stepPx;
+      layoutCards();
+    }, { passive: true });
+
+    window.addEventListener('pointerup', () => {
+      if (!isDragging) return;
+      isDragging = false;
+      stage.classList.remove('is-dragging');
+      setTimeout(() => { dragMoved = false; }, 0);
+    });
+
+    // Only suppress accidental click on the SAME frame as a real drag, NEVER block real link clicks
+    stage.addEventListener('click', e => {
+      if (dragMoved && !e.target.closest('a.exp-link')) {
+        e.preventDefault();
+        e.stopPropagation();
+        dragMoved = false;
+      }
+    }, true);
+
+    prevBtn.addEventListener('click', () => { targetNudge -= 1; start(); });
+    nextBtn.addEventListener('click', () => { targetNudge += 1; start(); });
+
+    // Re-sync whenever category filter tabs are clicked
+    document.querySelectorAll('.subj-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        requestAnimationFrame(() => rebuildRing());
+      });
+    });
+
+    // Sync clone translations when language changes
+    new MutationObserver(() => {
+      setTimeout(syncCloneTranslations, 30);
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+
+    window.addEventListener('resize', layoutCards, { passive: true });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) start(); });
+
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver(entries => {
+        stageVisible = Boolean(entries[0]?.isIntersecting);
+        if (stageVisible) start();
+      }, { threshold: 0.01 });
+      io.observe(stage);
+    }
+
+    rebuildRing();
+    start();
+  }
+
+  // --------------------------------------------------------------------------
   // Init
   // --------------------------------------------------------------------------
   function boot() {
@@ -613,6 +960,7 @@
     initAmbientBackground();
     initStatsCounters();
     initMobileMenu();
+    initCurvedSubjectsCarousel();
 
     new MutationObserver(() => {
       applyHeroCopy();

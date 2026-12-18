@@ -1070,3 +1070,549 @@ body:not(.ashyq-home-v3) .lang-segment.active {
     animation: none !important;
   }
 }
+
+/* ==========================================================================
+   UNIFIED GLOBAL HEADER (1:1 IDENTICAL TO INDEX.HTML ON ALL 54 PAGES)
+   ========================================================================== */
+
+body.ashyq-uh-menu-open {
+  overflow: hidden !important;
+}
+
+.ashyq-uh-shell {
+  position: relative;
+  z-index: 60;
+  flex-shrink: 0;
+  width: 100%;
+  padding: clamp(14px, 2vh, 24px) clamp(14px, 3vw, 32px) clamp(8px, 1.4vh, 14px);
+  display: flex;
+  justify-content: center;
+  box-sizing: border-box;
+  font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+
+.ashyq-uh-shell *,
+.ashyq-uh-shell *::before,
+.ashyq-uh-shell *::after,
+.ashyq-uh-overlay *,
+.ashyq-uh-overlay *::before,
+.ashyq-uh-overlay *::after {
+  box-sizing: border-box;
+}
+
+.ashyq-uh-header {
+  width: 100%;
+  max-width: 980px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(10px, 1.5vw, 18px);
+}
+
+/* Circular white logo badge (exact index.html match) */
+.ashyq-uh-logo {
+  flex: 0 0 auto;
+  width: clamp(42px, 4.4vw, 48px);
+  height: clamp(42px, 4.4vw, 48px);
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.16);
+  display: grid;
+  place-items: center;
+  text-decoration: none !important;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:root[data-theme="light"] .ashyq-uh-logo {
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid rgba(15, 23, 42, 0.09);
+  box-shadow: 0 6px 22px rgba(15, 23, 42, 0.08);
+}
+
+.ashyq-uh-logo:hover {
+  transform: scale(1.04);
+}
+
+.ashyq-uh-logo img {
+  width: 72% !important;
+  height: 72% !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  max-width: none !important;
+  max-height: none !important;
+  object-fit: contain !important;
+  display: block !important;
+}
+
+/* White floating nav pill (exact index.html match) */
+.ashyq-uh-pill {
+  flex: 1 1 auto;
+  max-width: 580px;
+  height: clamp(44px, 5vw, 48px);
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #ffffff;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.16);
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  gap: 2px;
+}
+
+:root[data-theme="light"] .ashyq-uh-pill {
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid rgba(15, 23, 42, 0.09);
+  box-shadow: 0 6px 22px rgba(15, 23, 42, 0.08);
+}
+
+.ashyq-uh-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  padding: 0 clamp(8px, 1.15vw, 13px);
+  font-family: "Inter", "Segoe UI", system-ui, sans-serif;
+  font-weight: 500;
+  font-size: clamp(12.5px, 1.2vw, 14.5px);
+  letter-spacing: -0.01em;
+  color: #2e2e2e !important;
+  text-decoration: none !important;
+  white-space: nowrap;
+  opacity: 0.5;
+  transition: opacity 0.2s ease;
+}
+
+.ashyq-uh-link:hover {
+  opacity: 0.78;
+  color: #2e2e2e !important;
+}
+
+.ashyq-uh-link.is-active {
+  opacity: 1;
+  color: #111111 !important;
+}
+
+.ashyq-uh-link.is-active::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 5px;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: #111111;
+  transform: translateX(-50%);
+  box-shadow: -5px 0 0 #111111, 5px 0 0 #111111;
+}
+
+/* Right actions: language pill + theme button + auth slot */
+.ashyq-uh-actions {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ashyq-uh-lang {
+  height: clamp(44px, 5vw, 48px);
+  padding: 4px;
+  border-radius: 999px;
+  background: #28282a;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.16);
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+:root[data-theme="light"] .ashyq-uh-lang {
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid rgba(15, 23, 42, 0.1);
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
+}
+
+.ashyq-uh-lang-btn {
+  border: 0 !important;
+  background: transparent !important;
+  color: rgba(200, 200, 200, 0.72) !important;
+  font-family: "Inter", "Segoe UI", system-ui, sans-serif !important;
+  font-size: 11.5px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.02em;
+  height: 100%;
+  min-width: 34px;
+  padding: 0 9px !important;
+  border-radius: 999px !important;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease;
+}
+
+.ashyq-uh-lang-btn:hover {
+  color: #ffffff !important;
+}
+
+.ashyq-uh-lang-btn.active {
+  background: rgba(255, 255, 255, 0.16) !important;
+  color: #ffffff !important;
+  box-shadow: none !important;
+}
+
+:root[data-theme="light"] .ashyq-uh-lang-btn {
+  color: #52525b !important;
+}
+
+:root[data-theme="light"] .ashyq-uh-lang-btn:hover {
+  color: #09090b !important;
+}
+
+:root[data-theme="light"] .ashyq-uh-lang-btn.active {
+  background: #18181b !important;
+  color: #ffffff !important;
+}
+
+/* Circular theme button inside unified header */
+.ashyq-uh-theme.ashyq-theme-toggle {
+  width: clamp(44px, 5vw, 48px) !important;
+  height: clamp(44px, 5vw, 48px) !important;
+  min-width: clamp(44px, 5vw, 48px) !important;
+  min-height: clamp(44px, 5vw, 48px) !important;
+  border-radius: 50% !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  background: #28282a !important;
+  color: #c8c8c8 !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.16) !important;
+}
+
+.ashyq-uh-theme.ashyq-theme-toggle:hover {
+  background: #323234 !important;
+  color: #ffffff !important;
+  transform: translateY(-1px);
+}
+
+:root[data-theme="light"] .ashyq-uh-theme.ashyq-theme-toggle {
+  background: rgba(255, 255, 255, 0.94) !important;
+  border: 1px solid rgba(15, 23, 42, 0.1) !important;
+  color: #18181b !important;
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08) !important;
+}
+
+:root[data-theme="light"] .ashyq-uh-theme.ashyq-theme-toggle:hover {
+  background: #ffffff !important;
+  color: #09090b !important;
+  border-color: rgba(15, 23, 42, 0.22) !important;
+}
+
+/* Auth slot inside unified header (matches index.html Sign-in pill) */
+.ashyq-uh-actions #ashyqAuthNavSlot {
+  display: inline-flex;
+  align-items: center;
+  position: relative;
+}
+
+.ashyq-uh-actions #ashyqAuthNavSlot .cloud-account-button {
+  height: clamp(44px, 5vw, 48px) !important;
+  min-height: clamp(44px, 5vw, 48px) !important;
+  padding: 0 18px !important;
+  border-radius: 999px !important;
+  background: #28282a !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  color: #c8c8c8 !important;
+  font-family: "Inter", "Segoe UI", system-ui, sans-serif !important;
+  font-weight: 500 !important;
+  font-size: clamp(13px, 1.3vw, 14.5px) !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.16) !important;
+  white-space: nowrap;
+  transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.ashyq-uh-actions #ashyqAuthNavSlot .cloud-account-button:hover {
+  background: #323234 !important;
+  color: #ffffff !important;
+  transform: translateY(-1px);
+}
+
+:root[data-theme="light"] .ashyq-uh-actions #ashyqAuthNavSlot .cloud-account-button {
+  background: #18181b !important;
+  color: #ffffff !important;
+  border-color: #18181b !important;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.14) !important;
+}
+
+:root[data-theme="light"] .ashyq-uh-actions #ashyqAuthNavSlot .cloud-account-button:hover {
+  background: #27272a !important;
+  color: #ffffff !important;
+}
+
+/* Mobile circular burger button */
+.ashyq-uh-burger {
+  display: none;
+  position: relative;
+  z-index: 9999;
+  width: 48px;
+  height: 48px;
+  border: 0;
+  border-radius: 50%;
+  background: #28282a;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.16);
+  padding: 0;
+  cursor: pointer;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  transition: background 0.25s ease, transform 0.2s ease;
+}
+
+:root[data-theme="light"] .ashyq-uh-burger {
+  background: #18181b;
+}
+
+.ashyq-uh-burger span {
+  display: block;
+  width: 18px;
+  height: 1.5px;
+  border-radius: 2px;
+  background: #ffffff;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease, background 0.25s ease;
+}
+
+.ashyq-uh-burger.is-open {
+  background: #ffffff !important;
+}
+
+.ashyq-uh-burger.is-open span {
+  background: #111111 !important;
+}
+
+.ashyq-uh-burger.is-open span:nth-child(1) {
+  transform: translateY(6.5px) rotate(45deg);
+}
+
+.ashyq-uh-burger.is-open span:nth-child(2) {
+  opacity: 0;
+}
+
+.ashyq-uh-burger.is-open span:nth-child(3) {
+  transform: translateY(-6.5px) rotate(-45deg);
+}
+
+/* Mobile white-sheet overlay (exact index.html match) */
+.ashyq-uh-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9990;
+  background: rgba(0, 0, 0, 0.62);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 78px 16px 24px;
+  font-family: "Inter", "Segoe UI", system-ui, sans-serif;
+}
+
+.ashyq-uh-overlay[hidden] {
+  display: none !important;
+}
+
+.ashyq-uh-sheet {
+  width: 100%;
+  max-width: 380px;
+  background: #ffffff;
+  border-radius: 28px;
+  padding: 22px 18px 20px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.ashyq-uh-mobile-links {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ashyq-uh-mobile-link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 16px 15px;
+  border-radius: 16px;
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: #2e2e2e !important;
+  text-decoration: none !important;
+  opacity: 0.6;
+  transition: background 0.18s ease, opacity 0.18s ease;
+}
+
+.ashyq-uh-mobile-link:hover {
+  background: rgba(0, 0, 0, 0.04);
+  opacity: 0.9;
+}
+
+.ashyq-uh-mobile-link.is-active {
+  opacity: 1;
+  font-weight: 600;
+  color: #111111 !important;
+}
+
+.ashyq-uh-mobile-link.is-active::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 7px;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: #111111;
+  transform: translateX(-50%);
+  box-shadow: -5px 0 0 #111111, 5px 0 0 #111111;
+}
+
+.ashyq-uh-mobile-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ashyq-uh-mobile-lang {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: #f1f1f3;
+}
+
+.ashyq-uh-mobile-lang .ashyq-uh-lang-btn {
+  height: 36px;
+  color: #52525b !important;
+}
+
+.ashyq-uh-mobile-lang .ashyq-uh-lang-btn.active {
+  background: #18181b !important;
+  color: #ffffff !important;
+}
+
+.ashyq-uh-mobile-theme.ashyq-theme-toggle {
+  width: 44px !important;
+  height: 44px !important;
+  min-width: 44px !important;
+  min-height: 44px !important;
+  border-radius: 50% !important;
+  background: #f1f1f3 !important;
+  color: #18181b !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+.ashyq-uh-mobile-signin {
+  width: 100%;
+  height: 48px;
+  border: 0;
+  border-radius: 999px;
+  background: #28282a;
+  color: #ffffff;
+  font-family: "Inter", "Segoe UI", system-ui, sans-serif;
+  font-size: 14.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+@media (max-width: 860px) {
+  .ashyq-uh-header {
+    justify-content: space-between;
+  }
+  .ashyq-uh-pill,
+  .ashyq-uh-actions {
+    display: none !important;
+  }
+  .ashyq-uh-logo {
+    width: 48px;
+    height: 48px;
+  }
+  .ashyq-uh-burger {
+    display: inline-flex;
+  }
+}
+
+/* ==========================================================================
+   HIDE OLD PER-PAGE DUPLICATE HEADERS & KEEP ONLY WORKSPACE ACTION SUB-BARS
+   ========================================================================== */
+
+body:not(.ashyq-home-v3) .lab-header,
+body:not(.ashyq-home-v3) .account-header,
+body:not(.ashyq-home-v3) .slideai-header,
+body:not(.ashyq-home-v3) .ashyq-universal-nav,
+body:not(.ashyq-home-v3) #ashyqMobileDrawer,
+body:not(.ashyq-home-v3) #ashyqDrawerOverlay {
+  display: none !important;
+}
+
+/* AshyqDoc (docs.html): turn old .docs-header into compact document-status bar */
+body.docs-app .ashyq-uh-shell {
+  padding-top: 12px;
+  padding-bottom: 8px;
+}
+
+body.docs-app .docs-header {
+  height: auto !important;
+  min-height: 46px !important;
+  padding: 6px 18px !important;
+  margin: 0 auto 8px !important;
+  width: min(1440px, calc(100% - 24px)) !important;
+  border-radius: 16px !important;
+  border: 1px solid var(--u-border) !important;
+}
+
+body.docs-app .docs-header .header-desktop-only,
+body.docs-app .docs-header .docs-desktop-lang,
+body.docs-app .docs-header .header-insta-btn,
+body.docs-app .docs-header .docs-hamburger-btn {
+  display: none !important;
+}
+
+/* Game Studio (studio.html): turn old <nav> into compact studio action strip */
+body:not(.ashyq-home-v3):has(#save-studio-game) > nav {
+  position: relative !important;
+  top: auto !important;
+  z-index: 20 !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+body:not(.ashyq-home-v3):has(#save-studio-game) > nav .studio-nav-row {
+  height: auto !important;
+  padding: 4px 0 8px !important;
+  justify-content: center !important;
+}
+
+body:not(.ashyq-home-v3):has(#save-studio-game) > nav .studio-nav-brand,
+body:not(.ashyq-home-v3):has(#save-studio-game) > nav .studio-nav-center,
+body:not(.ashyq-home-v3):has(#save-studio-game) > nav .lang-segmented-control,
+body:not(.ashyq-home-v3):has(#save-studio-game) > nav a[href*="instagram"],
+body:not(.ashyq-home-v3):has(#save-studio-game) > nav a[href="index.html"],
+body:not(.ashyq-home-v3):has(#save-studio-game) > nav .studio-hamburger-btn,
+body:not(.ashyq-home-v3):has(#save-studio-game) > nav #studioHamburgerBtn {
+  display: none !important;
+}
+
+/* Ensure Account / Subjects / Catalog / History top spacing stays crisp */
+body[data-account-page] .account-main {
+  margin-top: 12px;
+}
+
+body:not(.ashyq-home-v3) .subjects-main,
+body:not(.ashyq-home-v3) .catalog-shell,
+body:not(.ashyq-home-v3) .atlas-page,
+body:not(.ashyq-home-v3) .credits-main {
+  padding-top: 8px;
+}

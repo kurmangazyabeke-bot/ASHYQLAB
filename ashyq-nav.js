@@ -3,7 +3,10 @@
  * Self-contained navigation component with embedded styles for standalone labs & simulators.
  */
 (function() {
-    // 1. Pages that have their own dedicated navigation headers - SKIP injection completely
+    // 1. Pages that have the unified header or dedicated navigation headers - SKIP injection completely
+    if (window.__ASHYQ_UNIFIED_HEADER__ || document.getElementById('ashyqUnifiedHeader')) {
+        return;
+    }
     const currentFile = window.location.pathname.split('/').pop().toLowerCase() || 'index.html';
     const excludedPages = ['index.html', 'docs.html', 'presentation.html', 'studio.html', 'subjects.html', ''];
     if (excludedPages.includes(currentFile)) {
