@@ -52,7 +52,16 @@ function matches(value, example) {
 export function parseGameItems(text, template) {
   const example = gameExamples[template];
   let items;
-  try { items = JSON.parse(String(text).trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '')); } catch {}
+  const cleaned = String(text).trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '');
+  try {
+    items = JSON.parse(cleaned);
+  } catch {
+    const start = cleaned.indexOf('[');
+    const end = cleaned.lastIndexOf(']');
+    if (start !== -1 && end > start) {
+      try { items = JSON.parse(cleaned.slice(start, end + 1)); } catch {}
+    }
+  }
   const invalid = () => { throw new Error('ИИ вернул неполные данные игры. Вопросы в редакторе сохранены. Повторите генерацию.'); };
   if (!example || !Array.isArray(items) || !items.length || items.length > 20) invalid();
   for (const item of items) {
