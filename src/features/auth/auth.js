@@ -464,9 +464,17 @@
         headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)
       });
       const data = await response.json().catch(() => ({}));
+      const remainingHeader = response.headers.get('X-Ashyq-Credits-Remaining');
+      if (data.credits) this.applyCreditsUpdate(data.credits);
+      else if (remainingHeader !== null && remainingHeader !== '') this.applyCreditsBalance(Number(remainingHeader));
       if (!response.ok || !Object.keys(data).length) {
         const error = new Error(data.error || t('Сервер қолжетімсіз.', 'Сервер недоступен.', 'The server is unavailable.'));
         error.status = response.status;
+        if (data.code) error.code = data.code;
+        if (response.status === 402 && data.code === 'INSUFFICIENT_CREDITS') {
+          if (typeof data.available === 'number') this.applyCreditsBalance(data.available);
+          this.showInsufficientCreditsNotice(error.message);
+        }
         if (response.status === 401 && endpoint !== 'auth' && version === stateVersion) {
           setUser(null);
           emit('ashyq:auth-ready', null);
@@ -622,18 +630,204 @@
       }
     },
 
+    applyCreditsUpdate(credits) {
+      if (!this.currentUser || !credits) return;
+      this.currentUser.credits = {...(this.currentUser.credits || {}), ...credits};
+      this.mountNavUi();
+      emit('ashyq:credits-updated', this.currentUser.credits);
+    },
+
+    applyCreditsBalance(balance) {
+      if (!this.currentUser || this.currentUser.isAdmin || !Number.isFinite(balance)) return;
+      this.currentUser.credits = {
+        ...(this.currentUser.credits || {unlimited: false, maxFree: 200, monthlyRefill: 100, instagramBonusAmount: 50}),
+        balance: Math.max(0, Math.floor(balance))
+      };
+      this.mountNavUi();
+      emit('ashyq:credits-updated', this.currentUser.credits);
+    },
+
+    showInsufficientCreditsNotice(message) {
+      if (window.AshyqNotify?.alert) {
+        window.AshyqNotify.alert(message, {
+          tone: 'warning',
+          title: t('Кредит жеткіліксіз', 'Недостаточно кредитов', 'Insufficient credits')
+        });
+      } else {
+        this.showToast(message, 'error');
+      }
+    },
+
+    async refreshCredits() {
+      if (!this.currentUser) return null;
+      const res = await this.api('auth', {action: 'credits'});
+      if (res.credits) this.applyCreditsUpdate(res.credits);
+      return res;
+    },
+
+    async claimInstagramBonus() {
+      if (!this.currentUser) {
+        this.showToast(
+          t(
+            '50 бонустық кредит алу үшін аккаунтқа кіріңіз!',
+            'Войдите в аккаунт, чтобы получить бонусные 50 кредитов за Instagram!',
+            'Sign in to claim your +50 Instagram bonus credits!'
+          ),
+          'info'
+        );
+        return null;
+      }
+      if (this.currentUser.isAdmin || this.currentUser.credits?.instagramBonusClaimed) return null;
+      try {
+        const res = await this.api('auth', {action: 'claim_instagram_bonus'});
+        if (res.credits) this.applyCreditsUpdate(res.credits);
+        if (res.awarded) {
+          const msg = t(
+            '🎉 Instagram сілтемесіне өткеніңіз үшін +50 бонустық кредит берілді!',
+            '🎉 Вам начислено +50 бонусных кредитов за переход в Instagram @ashyqlab!',
+            '🎉 You received +50 bonus credits for visiting @ashyqlab on Instagram!'
+          );
+          if (window.AshyqNotify?.toast) window.AshyqNotify.toast(msg, 'success', 4800);
+          else this.showToast(msg, 'success');
+        }
+        return res;
+      } catch (err) {
+        console.warn('Instagram bonus claim error:', err?.message);
+        return null;
+      }
+    },
+
+    async openCreditsModal() {
+      if (!this.currentUser) {
+        this.openLogin();
+        return;
+      }
+      const existing = $('#ashyqCreditsBackdrop');
+      if (existing) existing.remove();
+
+      const backdrop = document.createElement('div');
+      backdrop.id = 'ashyqCreditsBackdrop';
+      backdrop.className = 'ashyq-credits-backdrop';
+      backdrop.setAttribute('role', 'dialog');
+      backdrop.setAttribute('aria-modal', 'true');
+
+      const close = () => {
+        window.removeEventListener('keydown', onKey);
+        backdrop.remove();
+      };
+      const onKey = e => { if (e.key === 'Escape') close(); };
+      backdrop.addEventListener('click', e => { if (e.target === backdrop) close(); });
+      window.addEventListener('keydown', onKey);
+
+      const reasonLabel = reason => {
+        const map = {
+          registration_bonus: t('Тіркелу бонусы', 'Бонус за регистрацию', 'Registration bonus'),
+          monthly_refill: t('Ай сайынғы толықтыру', 'Ежемесячное пополнение', 'Monthly auto-refill'),
+          instagram_bonus: t('Instagram бонусы (@ashyqlab)', 'Бонус за Instagram (@ashyqlab)', 'Instagram bonus (@ashyqlab)'),
+          presentation_create: t('Презентация генерациясы', 'Генерация презентации', 'Presentation generation'),
+          document_create: t('Құжат жасау (AI)', 'Создание документа (AI)', 'Document creation (AI)'),
+          game_create: t('Интерактивті ойын жасау', 'Создание интерактивной игры', 'Interactive game creation'),
+          ai_game_generate: t('Ойынға AI тест генерациясы', 'AI-генерация теста для игры', 'AI game test generation'),
+          ai_doc_edit: t('Құжатты AI өңдеу', 'AI-редактирование документа', 'AI document edit'),
+          ai_slide_regenerate: t('Слайдты AI жаңарту', 'AI-перегенерация слайда', 'AI slide regeneration'),
+          ai_image_generate: t('AI сурет генерациясы', 'AI-генерация изображения', 'AI image generation'),
+          ai_action: t('AI көмекші / Чат-бот', 'AI-функция / Чат-бот', 'AI assistant / Chatbot')
+        };
+        if (String(reason || '').startsWith('refund:')) {
+          return t('Қайтару (қате)', 'Возврат (ошибка генерации)', 'Refund (error)');
+        }
+        return map[reason] || String(reason || '');
+      };
+
+      const renderModal = (credits, history = []) => {
+        const c = credits || this.currentUser.credits || {balance: 200, unlimited: false, maxFree: 200, monthlyRefill: 100};
+        const pct = c.unlimited ? 100 : Math.min(100, Math.round(((c.balance || 0) / (c.maxFree || 200)) * 100));
+        const igClaimed = Boolean(c.instagramBonusClaimed);
+        const igUrl = 'https://www.instagram.com/ashyqlab?srtk=Y3owb205MGZkemNs&utm_source=qr';
+
+        backdrop.innerHTML = '<div class="ashyq-credits-card">'
+          + '<div class="ashyq-credits-head">'
+          + '<h2 class="ashyq-credits-title">🪙 ' + t('Кредиттер (Токендер)', 'Кредиты (Токены)', 'Credits (Tokens)') + '</h2>'
+          + '<button type="button" class="ashyq-credits-close" id="ashyqCreditsClose" aria-label="' + t('Жабу', 'Закрыть', 'Close') + '">✕</button>'
+          + '</div>'
+          + '<div class="ashyq-credits-hero">'
+          + '<div class="ashyq-credits-balance-row">'
+          + '<div><div style="font-size:11.5px;font-weight:800;text-transform:uppercase;opacity:.7;margin-bottom:4px;">'
+          + (c.unlimited ? t('Админ · Шексіз баланс', 'Админ · Безлимитный баланс', 'Admin · Unlimited balance') : t('Қолжетімді баланс', 'Доступный баланс', 'Available balance'))
+          + '</div><div class="ashyq-credits-big">' + (c.unlimited ? '∞' : escape(String(c.balance))) + (c.unlimited ? '' : ' <span style="font-size:15px;opacity:.6;font-weight:700;">/ ' + (c.maxFree || 200) + '</span>') + '</div></div>'
+          + '<span style="font-size:12px;font-weight:800;padding:5px 10px;border-radius:999px;background:rgba(79,70,229,.12);color:#4f46e5;">'
+          + (c.unlimited ? t('Безлимит', 'Безлимит', 'Unlimited') : t('Тегін тариф', 'Бесплатный тариф', 'Free plan'))
+          + '</span></div>'
+          + '<div class="ashyq-credits-bar"><span style="width:' + pct + '%"></span></div>'
+          + '<div style="font-size:12px;opacity:.8;line-height:1.45;">'
+          + (c.unlimited
+            ? t('Администратор аккаунты үшін барлық AI функциялар мен генерациялар шектеусіз.', 'Для аккаунта администратора все функции и генерации безлимитны.', 'Admin account has unlimited credits across all features.')
+            : t('Тіркелгенде 200 кредит беріледі. Ай сайын +100 кредит автоматты қосылады (тегін аккаунт лимиті — 200 кредит).',
+                'При регистрации выдаётся 200 кредитов. Каждый месяц автоматически добавляется +100 кредитов (лимит бесплатного аккаунта — максимум 200).',
+                'You start with 200 credits on sign-up and automatically receive +100 every month (capped at 200 for free accounts).'))
+          + '</div></div>'
+          + (!c.unlimited ? '<div class="ashyq-ig-bonus-box">'
+            + '<div style="flex:1;min-width:210px;">'
+            + '<div style="font-size:13px;font-weight:800;margin-bottom:3px;">📸 Instagram @ashyqlab · +50 🪙</div>'
+            + '<div style="font-size:12px;opacity:.85;line-height:1.4;">'
+            + (igClaimed
+              ? t('Бонустық 50 кредит аккаунтыңызға сәтті есептелді ✓', 'Бонусные 50 кредитов уже начислены на ваш аккаунт ✓', 'Your +50 Instagram bonus credits have been claimed ✓')
+              : t('50 бонустық кредит алу үшін Instagram сілтемесіне өтіңіз', 'Перейди по ссылке на Instagram, чтобы получить бонусные 50 кредитов', 'Visit our Instagram link to get 50 bonus credits'))
+            + '</div></div>'
+            + '<a href="' + igUrl + '" target="_blank" rel="noopener noreferrer" class="ashyq-ig-bonus-cta">'
+            + (igClaimed ? '✓ @ashyqlab' : 'Instagram (+50 🪙) →')
+            + '</a></div>' : '')
+          + '<div style="font-size:11.5px;font-weight:800;text-transform:uppercase;opacity:.65;margin-bottom:8px;">'
+          + t('Функциялар құны', 'Стоимость функций', 'Credit Pricing') + '</div>'
+          + '<div class="ashyq-credits-rates">'
+          + '<div class="ashyq-rate-row"><span>🧪 ' + t('Зертханалар (237)', 'Лаборатории (237)', 'Labs (237)') + '</span><span style="color:#059669;">' + t('Тегін (0)', 'Бесплатно (0)', 'Free (0)') + '</span></div>'
+          + '<div class="ashyq-rate-row"><span>🤖 ' + t('AI-чат / AI-тест', 'AI-функции и чат', 'AI Tools & Chat') + '</span><span>5 🪙</span></div>'
+          + '<div class="ashyq-rate-row"><span>📄 ' + t('Құжат жасау', 'Создание документа', 'Document Creation') + '</span><span>15 🪙</span></div>'
+          + '<div class="ashyq-rate-row"><span>🎮 ' + t('Ойын жасау', 'Создание игры', 'Game Creation') + '</span><span>15 🪙</span></div>'
+          + '<div class="ashyq-rate-row" style="grid-column:1/-1;"><span>📊 ' + t('Презентация генерациясы (SlideAI)', 'Генерация презентации (SlideAI)', 'Presentation Generation (SlideAI)') + '</span><span>20 🪙</span></div>'
+          + '</div>'
+          + (history.length ? '<div style="font-size:11.5px;font-weight:800;text-transform:uppercase;opacity:.65;margin-bottom:8px;">'
+            + t('Соңғы операциялар', 'История операций', 'Recent Activity') + '</div>'
+            + '<div class="ashyq-credits-history">'
+            + history.slice(0, 12).map(row => '<div class="ashyq-ledger-row"><span>' + escape(reasonLabel(row.reason)) + '</span>'
+              + '<span style="font-weight:900;color:' + (row.delta >= 0 ? '#059669' : '#dc2626') + ';">'
+              + (row.delta >= 0 ? '+' : '') + row.delta + ' 🪙</span></div>').join('')
+            + '</div>' : '')
+          + '</div>';
+
+        $('#ashyqCreditsClose')?.addEventListener('click', close);
+      };
+
+      renderModal(this.currentUser.credits, []);
+      document.body.appendChild(backdrop);
+
+      try {
+        const fresh = await this.refreshCredits();
+        if (backdrop.isConnected && fresh) {
+          renderModal(fresh.credits, fresh.history || []);
+        }
+      } catch {}
+    },
+
     async saveGame(game) {
       if (!this.currentUser) { this.openLogin(); return false; }
       const version = stateVersion;
       try {
-        const {game: saved} = await this.api('games', {action: 'save', game});
+        const {game: saved, credits, charged} = await this.api('games', {action: 'save', game});
         if (version !== stateVersion) return false;
+        if (credits) this.applyCreditsUpdate(credits);
         this.games = [saved, ...this.games.filter(item => item.id !== saved.id)];
         emit('ashyq:library-ready');
         channel?.postMessage('works');
+        if (charged > 0) {
+          this.showToast(
+            t(`Ойын жасалды (-${charged} кредит).`, `Игра создана (-${charged} кредитов).`, `Game created (-${charged} credits).`),
+            'success'
+          );
+        }
         return saved;
       } catch (error) {
-        this.showToast(error.message, 'error');
+        if (error.code !== 'INSUFFICIENT_CREDITS') this.showToast(error.message, 'error');
         return false;
       }
     },
@@ -731,7 +925,23 @@
         entry.addEventListener('click', () => this.openLogin('', {goToAccount: true}));
       }
       const hadFocus = slot.contains(document.activeElement);
-      slot.replaceChildren(entry);
+      if (this.currentUser) {
+        const c = this.currentUser.credits || {balance: 200, unlimited: Boolean(this.currentUser.isAdmin)};
+        const pill = document.createElement('button');
+        pill.type = 'button';
+        pill.id = 'ashyqCreditsPill';
+        pill.className = 'cloud-credits-pill'
+          + (c.unlimited ? ' is-unlimited' : (Number(c.balance) < 20 ? ' is-low' : ''));
+        pill.setAttribute('aria-label', t('Кредиттер балансы', 'Баланс кредитов', 'Credits balance'));
+        pill.title = c.unlimited
+          ? t('Админ · Шексіз кредит', 'Админ · Безлимитные кредиты', 'Admin · Unlimited credits')
+          : t('Кредиттер: ', 'Кредиты: ', 'Credits: ') + c.balance + ' / ' + (c.maxFree || 200);
+        pill.innerHTML = '<span>🪙</span><span>' + (c.unlimited ? '∞' : escape(String(c.balance ?? 200))) + '</span>';
+        pill.addEventListener('click', () => this.openCreditsModal());
+        slot.replaceChildren(pill, entry);
+      } else {
+        slot.replaceChildren(entry);
+      }
       if (hadFocus) entry.focus({preventScroll: true});
     },
 
@@ -769,6 +979,10 @@
   }, true);
 
   document.addEventListener('click', event => {
+    const igLink = event.target.closest?.('a[href*="instagram.com/ashyqlab"]');
+    if (igLink) {
+      auth.claimInstagramBonus();
+    }
     const button = event.target.closest('#btn-generate,#btn-generate-doc,[onclick*="aiOpenGenerator"],[onclick*="sendAIMsg"],#btn-ai-enhance,#btn-ai-add-slide,#btn-ai-add-quiz');
     if (button && !auth.isLoggedIn()) {
       event.preventDefault();
@@ -778,29 +992,54 @@
   }, true);
 
   const nativeFetch = window.fetch.bind(window);
+  function syncCreditsFromFetch(response) {
+    try {
+      const rem = response.headers?.get?.('X-Ashyq-Credits-Remaining');
+      if (rem !== null && rem !== undefined && rem !== '') {
+        auth.applyCreditsBalance(Number(rem));
+      }
+      if (response.status === 402) {
+        response.clone().json().then(d => {
+          if (d?.code === 'INSUFFICIENT_CREDITS') {
+            if (typeof d.available === 'number') auth.applyCreditsBalance(d.available);
+            auth.showInsufficientCreditsNotice(d.error);
+          }
+        }).catch(() => {});
+      }
+    } catch {}
+    return response;
+  }
+
   window.AshyqCloud = {
     async fetch(url, options = {}) {
       if (!await auth.requireAuth()) throw new Error(generationReason());
       const provider = String(url).includes('generativelanguage') ? 'gemini' : 'openai';
       const page = location.pathname.split('/').filter(Boolean).at(-1)?.replace(/\.html$/, '');
       const section = {docs: 'documents', studio: 'games', presentation: 'presentations'}[page];
-      return nativeFetch('/api/generate', {
+      const feature = window.__ashyqGenerateFeature
+        || (section === 'games' ? 'ai_game_generate' : section === 'documents' ? 'ai_doc_edit' : 'ai_action');
+      const res = await nativeFetch('/api/generate', {
         method: 'POST', credentials: 'same-origin',
         headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({provider, section, request: JSON.parse(options.body || '{}')}),
+        body: JSON.stringify({provider, section, feature, request: JSON.parse(options.body || '{}')}),
         signal: options.signal
       });
+      return syncCreditsFromFetch(res);
     }
   };
 
   window.fetch = function (resource, options) {
-    let host;
-    try { host = new URL(typeof resource === 'string' ? resource : resource?.url, location.href).hostname; }
+    let urlObj;
+    try { urlObj = new URL(typeof resource === 'string' ? resource : resource?.url, location.href); }
     catch {}
-    if (['generativelanguage.googleapis.com', 'api.openai.com', 'gen.pollinations.ai'].includes(host)) {
+    if (urlObj && ['generativelanguage.googleapis.com', 'api.openai.com', 'gen.pollinations.ai'].includes(urlObj.hostname)) {
       return window.AshyqCloud.fetch(resource, options);
     }
-    return nativeFetch(resource, options);
+    const promise = nativeFetch(resource, options);
+    if (urlObj && urlObj.origin === location.origin && urlObj.pathname.startsWith('/api/')) {
+      return promise.then(syncCreditsFromFetch);
+    }
+    return promise;
   };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => auth.init());

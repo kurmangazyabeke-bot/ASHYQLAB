@@ -11,7 +11,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.1/css/all.min.css" crossorigin="anonymous">
     <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet" href="src/styles/cloud-account.css?v=5">
+    <link rel="stylesheet" href="src/styles/cloud-account.css?v=6">
     <link rel="stylesheet" href="src/styles/live-session.css?v=1">
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
@@ -1678,10 +1678,22 @@
             }
         }
 
-        function finishEditorPreparation() {
+        async function finishEditorPreparation() {
             if (!Array.isArray(state.editorData.items) || state.editorData.items.length === 0) {
                 alert('Кем дегенде 1 сұрақ немесе элемент қосыңыз.');
                 return;
+            }
+            const isNewGame = !state.editorData.id || state.editorData.userId !== window.AshyqAuth?.currentUser?.id;
+            if (isNewGame) {
+                if (!await window.AshyqAuth.requireAuth()) return;
+                const finishBtn = document.getElementById('studio-finish-prep-btn');
+                if (finishBtn) finishBtn.disabled = true;
+                try {
+                    const saved = await saveStudioGame(true);
+                    if (!saved) return;
+                } finally {
+                    if (finishBtn) finishBtn.disabled = false;
+                }
             }
             if (typeof playSfx === 'function') playSfx('correct');
             state.view = 'ready';
@@ -1987,11 +1999,12 @@
                         
                         <div class="flex flex-wrap items-center gap-2.5">
                              <button id="studio-ai-open" type="button" onclick="aiOpenGenerator(event)" aria-controls="studio-ai-form" aria-expanded="${aiFormOpen}" ${aiGenerating ? 'disabled' : ''} class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2.5 rounded-xl transition flex items-center cursor-pointer text-xs font-bold shadow-sm">
-                                <span class="mr-1.5 text-sm">✨</span> AI Генерация
+                                <span class="mr-1.5 text-sm">✨</span> AI Генерация <span class="ashyq-cost-tag">5 🪙</span>
                              </button>
                              <button id="studio-finish-prep-btn" type="button" onclick="finishEditorPreparation()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2.5 rounded-xl transition flex items-center cursor-pointer text-xs font-extrabold shadow-sm gap-1.5">
                                 <span>✓</span>
                                 <span>Аяқтау</span>
+                                ${!state.editorData.id ? '<span class="ashyq-cost-tag">15 🪙</span>' : ''}
                              </button>
                         </div>
                     </div>
@@ -2332,11 +2345,12 @@
         }
 
         async function saveStudioGame(quiet = false) {
-            if (quiet && !window.AshyqAuth?.isLoggedIn()) return;
-            if (!quiet && !await window.AshyqAuth.requireAuth()) return;
+            if (quiet && !window.AshyqAuth?.isLoggedIn()) return false;
+            if (!quiet && !await window.AshyqAuth.requireAuth()) return false;
             const own = state.editorData.userId === window.AshyqAuth.currentUser.id;
             const saved = await window.AshyqAuth.saveGame({...state.editorData, id: own ? state.editorData.id : undefined, template: state.activeTemplate});
-            if (saved) { state.editorData.id = saved.id; state.editorData.userId = saved.userId; if (!quiet) window.AshyqAuth.showToast('Ойын аккаунтқа сақталды', 'success'); }
+            if (saved) { state.editorData.id = saved.id; state.editorData.userId = saved.userId; if (!quiet) window.AshyqAuth.showToast('Ойын аккаунтқа сақталды', 'success'); return saved; }
+            return false;
         }
         let studioSaveTimer;
         document.addEventListener('input', () => { if (state.view === 'editor' && state.editorData.id) { clearTimeout(studioSaveTimer); studioSaveTimer=setTimeout(()=>saveStudioGame(true),1500); } });
@@ -8145,7 +8159,7 @@
 
     <script src="src/vendor/qr-svg.js?v=1"></script>
     <script src="src/features/games/live-session.js?v=1"></script>
-    <script src="src/features/auth/auth.js?v=5"></script>
+    <script src="src/features/auth/auth.js?v=6"></script>
     <script src="translator.js"></script>
 </body>
 </html>

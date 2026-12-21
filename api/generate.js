@@ -1,6 +1,7 @@
 import { api, currentUser, failure } from '../server/security.js';
 import { limited } from '../server/db.js';
 import { requireSection } from '../server/maintenance.js';
+import { CREDIT_COSTS, spendCredits, refundCredits } from '../server/credits.js';
 
 function normalizeBaseUrl(raw) {
   const value = String(raw || '').trim().replace(/\/+$/, '');
@@ -172,6 +173,25 @@ export default api(async (req, res) => {
     throw failure(400, 'Некорректный запрос генерации.');
   }
 
+  const feature = String(req.body.feature || '').trim().toLowerCase();
+  let cost = CREDIT_COSTS.ai_action; // 5 credits default for AI tools & chat
+  let reason = 'ai_action';
+  if (feature === 'document_create') {
+    cost = CREDIT_COSTS.document_create; // 15 credits
+    reason = 'document_create';
+  } else if (feature === 'presentation_create') {
+    cost = CREDIT_COSTS.presentation_create; // 20 credits
+    reason = 'presentation_create';
+  } else if (feature === 'ai_game_generate' || section === 'games') {
+    cost = CREDIT_COSTS.ai_game_generate; // 5 credits
+    reason = feature || 'ai_game_generate';
+  } else if (feature === 'ai_doc_edit') {
+    cost = CREDIT_COSTS.ai_doc_edit; // 5 credits
+    reason = 'ai_doc_edit';
+  }
+
+  const spendResult = await spendCredits(user, cost, reason, { section: section || 'ai', feature: reason });
+
   const body = {
     contents,
     generationConfig: {
@@ -193,6 +213,9 @@ export default api(async (req, res) => {
   }
 
   if (!result.ok) {
+    if (spendResult?.charged > 0) {
+      await refundCredits(user, spendResult.charged, reason, { status: result.status });
+    }
     throw failure(
       result.status === 429 ? 429 : 502,
       result.status === 429
@@ -201,12 +224,16 @@ export default api(async (req, res) => {
     );
   }
 
+  if (spendResult?.credits && !spendResult.credits.unlimited) {
+    res.setHeader('X-Ashyq-Credits-Remaining', String(spendResult.credits.balance));
+  }
+
   if (provider === 'openai') {
     const text = result.data.candidates?.[0]?.content?.parts
       ?.filter(part => !part.thought)
       .map(part => part.text || '')
       .join('') || '';
-    return res.json({ choices: [{ message: { content: text } }] });
+    return res.json({ choices: [{ message: { content: text } }], credits: spendResult?.credits });
   }
-  res.json(result.data);
+  res.json({ ...result.data, credits: spendResult?.credits });
 });

@@ -16,8 +16,8 @@
     <!-- Export Libraries (html2pdf for PDF) -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     
-    <link rel="stylesheet" href="./src/styles/docs.css">
-    <link rel="stylesheet" href="./src/styles/cloud-account.css?v=5">
+    <link rel="stylesheet" href="./src/styles/docs.css?v=2">
+    <link rel="stylesheet" href="./src/styles/cloud-account.css?v=6">
   <link rel="stylesheet" href="src/styles/mobile-platform.css">
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/app/icon-180.png">
@@ -279,11 +279,64 @@
                     </div>
                 </div>
 
+                <!-- Optional Interactive Games Pre-Generation Selector -->
+                <div class="config-section">
+                    <div class="doc-games-opt-card" id="doc-games-option-card">
+                        <label class="doc-games-opt-head" for="toggle-doc-games">
+                            <div class="doc-games-opt-title-wrap">
+                                <span class="doc-games-opt-title">🎮 Интерактивті ойындарды бірге құрастыру</span>
+                                <span class="doc-games-opt-sub">Қосымша ойын қоссаңыз: әр ойын +15 🪙</span>
+                            </div>
+                            <span class="doc-games-switch">
+                                <input type="checkbox" id="toggle-doc-games" />
+                                <span class="doc-games-slider"></span>
+                            </span>
+                        </label>
+
+                        <div id="doc-games-selector-body" class="doc-games-selector-body hidden">
+                            <div class="doc-games-count-row">
+                                <span class="doc-games-mini-label">Ойын саны:</span>
+                                <div class="doc-games-count-pills" id="doc-games-count-pills">
+                                    <button type="button" class="doc-count-pill" data-games-count="1">1</button>
+                                    <button type="button" class="doc-count-pill active" data-games-count="2">2</button>
+                                    <button type="button" class="doc-count-pill" data-games-count="3">3</button>
+                                    <button type="button" class="doc-count-pill" data-games-count="4">4</button>
+                                </div>
+                            </div>
+
+                            <div class="doc-games-mini-label" style="margin-bottom:6px;">Қай ойындарды құрастыру керек?</div>
+                            <div class="doc-games-pick-grid" id="doc-games-pick-grid">
+                                <button type="button" class="doc-game-pick-btn active" data-game-tpl="quiz">
+                                    <span>🎯 Викторина / Тест</span>
+                                    <span class="doc-pick-cost">+15 🪙</span>
+                                </button>
+                                <button type="button" class="doc-game-pick-btn active" data-game-tpl="match">
+                                    <span>🔗 Жұбын тап</span>
+                                    <span class="doc-pick-cost">+15 🪙</span>
+                                </button>
+                                <button type="button" class="doc-game-pick-btn" data-game-tpl="truefalse">
+                                    <span>⚖️ Шындық / Жалған</span>
+                                    <span class="doc-pick-cost">+15 🪙</span>
+                                </button>
+                                <button type="button" class="doc-game-pick-btn" data-game-tpl="blitz">
+                                    <span>⚡ Спид-Блиц x3</span>
+                                    <span class="doc-pick-cost">+15 🪙</span>
+                                </button>
+                            </div>
+
+                            <div id="doc-games-cost-summary" class="doc-games-cost-line">
+                                Құжат (15 🪙) + 2 ойын (30 🪙) = 45 🪙
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
                 <!-- Generate Action Button & Progress Bar -->
                 <div class="generate-section">
                     <button id="btn-generate-doc" class="btn-generate-doc">
                         <i class="fa-solid fa-file-circle-check" id="btn-gen-icon"></i>
                         <span id="btn-gen-text">Ресми құжатты қалыптастыру</span>
+                        <span class="ashyq-cost-tag" id="doc-total-cost-badge">15 🪙</span>
                     </button>
 
                     <div id="gen-progress" class="gen-progress-box hidden">
@@ -681,8 +734,8 @@
         }
     </script>
 
-    <script src="./src/features/auth/auth.js?v=5"></script>
-    <script src="./src/features/docs/app.js"></script>
+    <script src="./src/features/auth/auth.js?v=6"></script>
+    <script src="./src/features/docs/app.js?v=2"></script>
     <script src="translator.js"></script>
 </body>
 </html>

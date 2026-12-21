@@ -4,6 +4,10 @@ function connection(){const url=process.env.DATABASE_URL||process.env.POSTGRES_U
 const schema=[
  `CREATE TABLE IF NOT EXISTS ashyq_users (id TEXT PRIMARY KEY,email TEXT UNIQUE NOT NULL,name TEXT NOT NULL,password_hash TEXT,google_sub TEXT UNIQUE,profile JSONB NOT NULL DEFAULT '{}',created_at BIGINT NOT NULL)`,
  `ALTER TABLE ashyq_users ADD COLUMN IF NOT EXISTS blocked_at BIGINT, ADD COLUMN IF NOT EXISTS last_login_at BIGINT, ADD COLUMN IF NOT EXISTS email_verified BOOLEAN NOT NULL DEFAULT FALSE`,
+ `ALTER TABLE ashyq_users ADD COLUMN IF NOT EXISTS credits INTEGER NOT NULL DEFAULT 200, ADD COLUMN IF NOT EXISTS credits_refill_month TEXT, ADD COLUMN IF NOT EXISTS instagram_bonus_claimed BOOLEAN NOT NULL DEFAULT FALSE`,
+ `UPDATE ashyq_users SET credits = 200, credits_refill_month = to_char(CURRENT_DATE, 'YYYY-MM') WHERE credits_refill_month IS NULL`,
+ `CREATE TABLE IF NOT EXISTS ashyq_credit_ledger (id BIGSERIAL PRIMARY KEY,user_id TEXT NOT NULL REFERENCES ashyq_users(id) ON DELETE CASCADE,delta INTEGER NOT NULL,balance_after INTEGER NOT NULL,reason TEXT NOT NULL,meta JSONB NOT NULL DEFAULT '{}',created_at BIGINT NOT NULL)`,
+ `CREATE INDEX IF NOT EXISTS ashyq_credit_ledger_user ON ashyq_credit_ledger(user_id,created_at DESC)`,
  `CREATE TABLE IF NOT EXISTS ashyq_email_otps (id TEXT PRIMARY KEY,purpose TEXT NOT NULL CHECK(purpose IN ('register','login')),email TEXT NOT NULL,user_id TEXT REFERENCES ashyq_users(id) ON DELETE CASCADE,code_hash TEXT NOT NULL,payload JSONB NOT NULL DEFAULT '{}',attempts INTEGER NOT NULL DEFAULT 0,resend_after BIGINT NOT NULL,expires_at BIGINT NOT NULL,created_at BIGINT NOT NULL)`,
  `CREATE INDEX IF NOT EXISTS ashyq_email_otps_lookup ON ashyq_email_otps(email,expires_at)`,
  `CREATE TABLE IF NOT EXISTS ashyq_sessions (token_hash TEXT PRIMARY KEY,user_id TEXT NOT NULL REFERENCES ashyq_users(id) ON DELETE CASCADE,expires_at BIGINT NOT NULL)`,

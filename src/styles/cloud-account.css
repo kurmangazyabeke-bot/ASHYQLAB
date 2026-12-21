@@ -203,3 +203,297 @@ body { top: 0 !important; }
 @media (prefers-reduced-motion: reduce) {
   .cloud-dialog[open], #cloud-account-toast { animation: none; transition: none; }
 }
+
+/* ==========================================================================
+   ASHYQLAB CREDITS / TOKENS PILL, MODAL & INSTAGRAM +50 BONUS BANNER
+   ========================================================================== */
+.cloud-nav-slot {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cloud-credits-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 38px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  background: linear-gradient(135deg, rgba(255, 251, 235, 0.96), rgba(254, 243, 199, 0.94));
+  color: #92400e !important;
+  font: 800 12.5px/1 var(--platform-font, 'Inter', 'Segoe UI', sans-serif);
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(245, 158, 11, 0.16);
+  transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
+  white-space: nowrap;
+}
+
+.cloud-credits-pill:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 18px rgba(245, 158, 11, 0.25);
+}
+
+.cloud-credits-pill.is-low {
+  border-color: rgba(239, 68, 68, 0.45);
+  background: linear-gradient(135deg, #fef2f2, #fee2e2);
+  color: #b91c1c !important;
+}
+
+.cloud-credits-pill.is-unlimited {
+  border-color: rgba(124, 58, 237, 0.38);
+  background: linear-gradient(135deg, #f5f3ff, #ede9fe);
+  color: #5b21b6 !important;
+}
+
+:root[data-theme="dark"] .cloud-credits-pill {
+  background: linear-gradient(135deg, rgba(120, 53, 15, 0.48), rgba(146, 64, 14, 0.38));
+  border-color: rgba(251, 191, 36, 0.4);
+  color: #fde68a !important;
+}
+
+:root[data-theme="dark"] .cloud-credits-pill.is-low {
+  background: rgba(153, 27, 27, 0.45);
+  border-color: rgba(248, 113, 113, 0.48);
+  color: #fecaca !important;
+}
+
+:root[data-theme="dark"] .cloud-credits-pill.is-unlimited {
+  background: rgba(91, 33, 182, 0.42);
+  border-color: rgba(167, 139, 250, 0.48);
+  color: #ddd6fe !important;
+}
+
+/* Credits Modal */
+.ashyq-credits-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 12500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: rgba(15, 23, 42, 0.46);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  font-family: "Inter", "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+}
+
+.ashyq-credits-card {
+  width: 100%;
+  max-width: 540px;
+  max-height: min(90vh, 760px);
+  overflow-y: auto;
+  border-radius: 26px;
+  background: #ffffff;
+  border: 1px solid rgba(15, 23, 42, 0.1);
+  box-shadow: 0 28px 70px rgba(15, 23, 42, 0.24);
+  padding: 24px;
+  color: #0f172a;
+}
+
+:root[data-theme="dark"] .ashyq-credits-card {
+  background: #11162b;
+  border-color: rgba(255, 255, 255, 0.13);
+  color: #f8fafc;
+  box-shadow: 0 30px 76px rgba(0, 0, 0, 0.62);
+}
+
+.ashyq-credits-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.ashyq-credits-title {
+  margin: 0 !important;
+  padding: 0 !important;
+  border: none !important;
+  text-transform: none !important;
+  font-size: 20px;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+}
+
+.ashyq-credits-title::after {
+  display: none !important;
+  content: none !important;
+}
+
+.ashyq-credits-close {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  background: #f8fafc;
+  color: #475569;
+  font-size: 16px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+:root[data-theme="dark"] .ashyq-credits-close {
+  background: #1a213d;
+  border-color: rgba(255, 255, 255, 0.14);
+  color: #cbd5e1;
+}
+
+.ashyq-credits-hero {
+  border-radius: 20px;
+  padding: 18px 20px;
+  background: linear-gradient(135deg, rgba(79, 70, 229, 0.08), rgba(245, 158, 11, 0.12));
+  border: 1px solid rgba(79, 70, 229, 0.18);
+  margin-bottom: 16px;
+}
+
+.ashyq-credits-balance-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.ashyq-credits-big {
+  font-size: 36px;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.ashyq-credits-bar {
+  width: 100%;
+  height: 9px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.25);
+  overflow: hidden;
+  margin-bottom: 10px;
+}
+
+.ashyq-credits-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #4f46e5, #f59e0b);
+  transition: width 0.3s ease;
+}
+
+.ashyq-ig-bonus-box {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, rgba(225, 48, 108, 0.1), rgba(245, 158, 11, 0.1));
+  border: 1.5px solid rgba(225, 48, 108, 0.28);
+  margin-bottom: 16px;
+}
+
+.ashyq-ig-bonus-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 15px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #f09433 0%, #e6683c 25%, #dc2743 55%, #bc1888 100%);
+  color: #ffffff !important;
+  font-size: 12.5px;
+  font-weight: 800;
+  text-decoration: none !important;
+  box-shadow: 0 8px 18px rgba(220, 39, 67, 0.28);
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+
+.ashyq-ig-bonus-cta:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.06);
+}
+
+.ashyq-credits-rates {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+@media (max-width: 520px) {
+  .ashyq-credits-rates { grid-template-columns: 1fr; }
+}
+
+.ashyq-rate-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(148, 163, 184, 0.1);
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.ashyq-credits-history {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 190px;
+  overflow-y: auto;
+}
+
+.ashyq-ledger-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 11px;
+  border-radius: 10px;
+  background: rgba(148, 163, 184, 0.08);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.ashyq-cost-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.22);
+  font-size: 10.5px;
+  font-weight: 900;
+  margin-left: 4px;
+}
+
+.ig-bonus-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, rgba(225, 48, 108, 0.12), rgba(245, 158, 11, 0.14));
+  border: 1px solid rgba(225, 48, 108, 0.28);
+  color: #be123c;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+:root[data-theme="dark"] .ig-bonus-note {
+  background: linear-gradient(135deg, rgba(225, 48, 108, 0.22), rgba(245, 158, 11, 0.18));
+  border-color: rgba(251, 113, 133, 0.35);
+  color: #fda4af;
+}
+
+@media (max-width: 660px) {
+  .cloud-credits-pill {
+    height: 34px;
+    padding: 0 9px;
+    font-size: 11.5px;
+  }
+}

@@ -12,9 +12,21 @@ export async function hashPassword(password){const salt=randomBytes(16).toString
 export async function verifyPassword(password,stored){const [scheme,salt,encoded]=String(stored||'').split('$');if(scheme!=='scrypt'||!salt||!encoded)return false;const key=await scrypt(password,salt,64,{N:16384,r:8,p:1,maxmem:64*1024*1024}),expected=Buffer.from(encoded,'hex');return expected.length===key.length&&timingSafeEqual(expected,key);}
 export function publicUser(user) {
  const {school, subject, role, avatar, avatarColor} = user.profile || {};
+ const admin = isAdminUser(user);
+ const now = new Date();
+ const fallbackMonth = `${now.getUTCFullYear()}-${String(now.getUTCMonth() + 1).padStart(2, '0')}`;
  return {
   id: user.id, email: ENV_ADMIN_IDS.includes(user.id) ? ADMIN_LOGIN : user.email, name: user.name, school, subject, role, avatar, avatarColor,
-  isAdmin: isAdminUser(user),
+  isAdmin: admin,
+  credits: {
+   balance: admin ? null : Math.max(0, Math.floor(Number(user.credits ?? 200))),
+   unlimited: admin,
+   maxFree: 200,
+   monthlyRefill: 100,
+   instagramBonusAmount: 50,
+   instagramBonusClaimed: Boolean(user.instagram_bonus_claimed),
+   refillMonth: user.credits_refill_month || fallbackMonth
+  },
   createdAt: new Date(Number(user.created_at)).toISOString()
  };
 }
@@ -75,4 +87,4 @@ export async function currentUser(req, required = true) {
  if (required) throw failure(401, 'Войдите в аккаунт или зарегистрируйтесь.');
  return null;
 }
-export function api(handler){return async(req,res)=>{res.setHeader('Cache-Control','no-store');res.setHeader('X-Content-Type-Options','nosniff');try{if(!['GET','POST'].includes(req.method))throw failure(405,'Метод не поддерживается.');if(req.method==='POST'){if(!String(req.headers['content-type']||'').startsWith('application/json'))throw failure(415,'Требуется JSON.');if(req.headers.origin&&new URL(req.headers.origin).host!==req.headers.host)throw failure(403,'Недопустимый источник запроса.');}if(typeof req.body==='string')req.body=JSON.parse(req.body);req.body||={};await handler(req,res);}catch(error){const status=error.status||500;if(status===500)console.error('API request failed:',error.code||error.name);res.status(status).json({error:status===500?'Не удалось выполнить запрос. Повторите попытку.':error.message});}};}
+export function api(handler){return async(req,res)=>{res.setHeader('Cache-Control','no-store');res.setHeader('X-Content-Type-Options','nosniff');try{if(!['GET','POST'].includes(req.method))throw failure(405,'Метод не поддерживается.');if(req.method==='POST'){if(!String(req.headers['content-type']||'').startsWith('application/json'))throw failure(415,'Требуется JSON.');if(req.headers.origin&&new URL(req.headers.origin).host!==req.headers.host)throw failure(403,'Недопустимый источник запроса.');}if(typeof req.body==='string')req.body=JSON.parse(req.body);req.body||={};await handler(req,res);}catch(error){const status=error.status||500;if(status===500)console.error('API request failed:',error.code||error.name);const payload={error:status===500?'Не удалось выполнить запрос. Повторите попытку.':error.message};if(error.code==='INSUFFICIENT_CREDITS'){payload.code=error.code;payload.required=error.required;payload.available=error.available;}res.status(status).json(payload);}};}

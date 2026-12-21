@@ -3,6 +3,7 @@ import { pipeline } from 'node:stream/promises';
 import { api, currentUser } from '../server/security.js';
 import { limited } from '../server/db.js';
 import { requireSection } from '../server/maintenance.js';
+import { CREDIT_COSTS, spendCredits, refundCredits } from '../server/credits.js';
 
 export default api(async (req, res) => {
  const user = await currentUser(req);
@@ -14,6 +15,25 @@ export default api(async (req, res) => {
   await limited('generation:' + user.id, 30, 900000);
  }
  if (['pdf', 'pptx', 'image-upload'].includes(route)) await limited('slides:' + user.id, 60, 900000);
+
+ let chargeAmount = 0;
+ let chargeReason = '';
+ if (route === 'generate') {
+  chargeAmount = CREDIT_COSTS.presentation_create;
+  chargeReason = 'presentation_create';
+ } else if (route === 'regenerate') {
+  chargeAmount = CREDIT_COSTS.ai_slide_regenerate;
+  chargeReason = 'ai_slide_regenerate';
+ } else if (route === 'image-generate') {
+  chargeAmount = CREDIT_COSTS.ai_image_generate;
+  chargeReason = 'ai_image_generate';
+ }
+
+ let spendResult = null;
+ if (chargeAmount > 0) {
+  spendResult = await spendCredits(user, chargeAmount, chargeReason, { route });
+ }
+
  const {handleSlideRequest} = await import('../server/vendor/slideai.js');
  const headers = new Headers();
  for (const key of ['accept', 'content-type', 'x-stream-stages']) {
@@ -23,7 +43,21 @@ export default api(async (req, res) => {
   method: req.method, headers,
   body: req.method === 'POST' ? JSON.stringify(req.body) : undefined
  });
- const output = await handleSlideRequest(user, route, id, request);
+
+ let output;
+ try {
+  output = await handleSlideRequest(user, route, id, request);
+ } catch (err) {
+  if (spendResult?.charged > 0) await refundCredits(user, spendResult.charged, chargeReason, { route });
+  throw err;
+ }
+
+ if (output.status >= 400 && spendResult?.charged > 0) {
+  await refundCredits(user, spendResult.charged, chargeReason, { route, status: output.status });
+ } else if (spendResult?.credits && !spendResult.credits.unlimited) {
+  res.setHeader('X-Ashyq-Credits-Remaining', String(spendResult.credits.balance));
+ }
+
  res.statusCode = output.status;
  for (const [key, value] of output.headers) {
   if (key !== 'connection') res.setHeader(key, value);

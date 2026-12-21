@@ -760,17 +760,100 @@ document.addEventListener('DOMContentLoaded', async function () {
     renderTopicChips();
     handleTopicCurriculumCheck();
 
-    // Initial Standalone Games Widget
-    try {
-        const initSubj = selectSubject.value;
-        const initGrade = selectGrade.value;
-        const initTopic = inputTopic.value || 'Тізбек бөлігі үшін Ом заңы және кедергі';
-        const initIsKz = selectLanguage.value === 'Қазақша';
-        const initGames = createQMJGames(initTopic, initSubj, initGrade, '', '', [], null, initIsKz);
-        renderExternalGamesWidget(initGames, { lang: selectLanguage.value, topic: initTopic, resolvedTopic: initTopic });
-    } catch(e) {
-        console.warn('Initial games widget setup error:', e);
+    // ── Pre-Generation Interactive Games Selector (Opt-In) ──
+    const toggleDocGames = document.getElementById('toggle-doc-games');
+    const docGamesSelectorBody = document.getElementById('doc-games-selector-body');
+    const docGamesCountPills = document.getElementById('doc-games-count-pills');
+    const docGamesPickGrid = document.getElementById('doc-games-pick-grid');
+    const docGamesCostSummary = document.getElementById('doc-games-cost-summary');
+    const docTotalCostBadge = document.getElementById('doc-total-cost-badge');
+
+    function getSelectedDocGameTemplates() {
+        if (!toggleDocGames || !toggleDocGames.checked) return [];
+        return Array.from(document.querySelectorAll('#doc-games-pick-grid .doc-game-pick-btn.active'))
+            .map(b => b.dataset.gameTpl)
+            .filter(Boolean);
     }
+
+    function updateDocGamesCostUI() {
+        const enabled = Boolean(toggleDocGames && toggleDocGames.checked);
+        if (docGamesSelectorBody) docGamesSelectorBody.classList.toggle('hidden', !enabled);
+        const picked = getSelectedDocGameTemplates();
+        const gameCount = picked.length;
+        const totalCost = 15 + gameCount * 15;
+
+        if (docTotalCostBadge) docTotalCostBadge.textContent = `${totalCost} 🪙`;
+
+        if (docGamesCountPills) {
+            docGamesCountPills.querySelectorAll('.doc-count-pill').forEach(btn => {
+                btn.classList.toggle('active', Number(btn.dataset.gamesCount) === gameCount);
+            });
+        }
+
+        if (docGamesCostSummary) {
+            const uiLang = (localStorage.getItem('vsh-lang') || document.documentElement.lang || 'kk').toLowerCase();
+            if (uiLang.startsWith('ru')) {
+                docGamesCostSummary.textContent = gameCount > 0
+                    ? `Документ (15 🪙) + ${gameCount} игр × 15 🪙 = ${totalCost} 🪙`
+                    : 'Только документ: 15 🪙';
+            } else if (uiLang.startsWith('en')) {
+                docGamesCostSummary.textContent = gameCount > 0
+                    ? `Document (15 🪙) + ${gameCount} game(s) × 15 🪙 = ${totalCost} 🪙`
+                    : 'Document only: 15 🪙';
+            } else {
+                docGamesCostSummary.textContent = gameCount > 0
+                    ? `Құжат (15 🪙) + ${gameCount} ойын (${gameCount * 15} 🪙) = ${totalCost} 🪙`
+                    : 'Тек құжат: 15 🪙';
+            }
+        }
+    }
+
+    if (toggleDocGames) {
+        toggleDocGames.addEventListener('change', () => {
+            if (toggleDocGames.checked && getSelectedDocGameTemplates().length === 0) {
+                const btns = docGamesPickGrid ? Array.from(docGamesPickGrid.querySelectorAll('.doc-game-pick-btn')) : [];
+                btns.slice(0, 2).forEach(b => b.classList.add('active'));
+            }
+            updateDocGamesCostUI();
+        });
+    }
+
+    if (docGamesCountPills) {
+        docGamesCountPills.addEventListener('click', (e) => {
+            const btn = e.target.closest('.doc-count-pill');
+            if (!btn) return;
+            const targetCount = Math.max(1, Math.min(4, Number(btn.dataset.gamesCount) || 1));
+            const btns = Array.from(docGamesPickGrid.querySelectorAll('.doc-game-pick-btn'));
+            const currentActive = btns.filter(b => b.classList.contains('active'));
+            if (currentActive.length < targetCount) {
+                for (const b of btns) {
+                    if (btns.filter(x => x.classList.contains('active')).length >= targetCount) break;
+                    b.classList.add('active');
+                }
+            } else if (currentActive.length > targetCount) {
+                for (let i = currentActive.length - 1; i >= targetCount; i--) {
+                    currentActive[i].classList.remove('active');
+                }
+            }
+            updateDocGamesCostUI();
+        });
+    }
+
+    if (docGamesPickGrid) {
+        docGamesPickGrid.addEventListener('click', (e) => {
+            const btn = e.target.closest('.doc-game-pick-btn');
+            if (!btn) return;
+            btn.classList.toggle('active');
+            const remaining = getSelectedDocGameTemplates().length;
+            if (remaining === 0 && toggleDocGames) {
+                toggleDocGames.checked = false;
+            }
+            updateDocGamesCostUI();
+        });
+    }
+
+    updateDocGamesCostUI();
+    renderExternalGamesWidget([], { lang: selectLanguage.value, topic: '', resolvedTopic: '' });
 
     // ── Zoom Stepper ──
     if (btnZoomIn && btnZoomOut && zoomLevelText) {
@@ -979,6 +1062,16 @@ document.addEventListener('DOMContentLoaded', async function () {
             resolvedLessonObj = curriculumMatch.lessonObjectives;
         }
 
+        const selectedGameTemplates = getSelectedDocGameTemplates();
+        const requiredCredits = 15 + selectedGameTemplates.length * 15;
+        const userCredits = window.AshyqAuth?.currentUser?.credits;
+        if (userCredits && !userCredits.unlimited && Number(userCredits.balance) < requiredCredits) {
+            const msg = `Недостаточно кредитов: требуется ${requiredCredits} (документ 15 + ${selectedGameTemplates.length} игр × 15), доступно ${userCredits.balance}.`;
+            if (window.AshyqAuth?.showInsufficientCreditsNotice) window.AshyqAuth.showInsufficientCreditsNotice(msg);
+            else showToast(msg, 'error');
+            return;
+        }
+
         btnGenerate.disabled = true;
         btnGenIcon.className = 'fa-solid fa-spinner fa-spin';
         btnGenText.textContent = 'ИИ ресми құжатты түзуде...';
@@ -987,6 +1080,7 @@ document.addEventListener('DOMContentLoaded', async function () {
         docStatusText.textContent = 'ИИ құжатты қалыптастыруда...';
 
         try {
+            window.__ashyqGenerateFeature = 'document_create';
             setGenProgress(45, `«${docTypeName}» құжатының ғылыми мазмұны түзілуде...`);
             const htmlResult = await callUniversalDocAI({
                 category: activeCategory,
@@ -1004,7 +1098,8 @@ document.addEventListener('DOMContentLoaded', async function () {
                 resolvedObjective,
                 resolvedLessonObj,
                 teacher,
-                school
+                school,
+                selectedGameTemplates
             });
 
             setGenProgress(85, 'Кестелер мен ресми реквизиттерді біріктіру...');
@@ -1013,20 +1108,30 @@ document.addEventListener('DOMContentLoaded', async function () {
             // Insert generated document
             a4DocumentPaper.innerHTML = htmlResult;
 
-            // Render Standalone Interactive Games Widget below A4 sheet
+            // Render & save ONLY user-selected Interactive Games (if enabled!)
             try {
-                const generatedGames = createQMJGames(
-                    resolvedTopic || topic,
-                    subject,
-                    grade,
-                    resolvedObjective,
-                    resolvedLessonObj,
-                    [],
-                    window._lastAiInteractiveGames,
-                    isKazakh
-                );
-                renderExternalGamesWidget(generatedGames, { lang, topic, resolvedTopic });
-                await Promise.all(generatedGames.map(game => window.AshyqAuth.saveGame(window._ashyqCurrentQmjGames[game.id])));
+                if (selectedGameTemplates.length > 0) {
+                    const generatedGames = createQMJGames(
+                        resolvedTopic || topic,
+                        subject,
+                        grade,
+                        resolvedObjective,
+                        resolvedLessonObj,
+                        [],
+                        window._lastAiInteractiveGames,
+                        isKazakh,
+                        selectedGameTemplates
+                    );
+                    renderExternalGamesWidget(generatedGames, { lang, topic, resolvedTopic });
+                    for (const game of generatedGames) {
+                        const saved = await window.AshyqAuth.saveGame(window._ashyqCurrentQmjGames[game.id]);
+                        if (saved && window._ashyqCurrentQmjGames[game.id]) {
+                            window._ashyqCurrentQmjGames[game.id]._savedToCloud = true;
+                        }
+                    }
+                } else {
+                    renderExternalGamesWidget([], { lang, topic, resolvedTopic });
+                }
             } catch(ge) {
                 console.warn('External games widget update error:', ge);
             }
@@ -1071,6 +1176,7 @@ document.addEventListener('DOMContentLoaded', async function () {
             showToast(err.message || 'Құжатты жасау кезінде қате орын алды', 'error');
             docStatusText.textContent = 'Генерация қатесі';
         } finally {
+            window.__ashyqGenerateFeature = null;
             btnGenerate.disabled = false;
             btnGenIcon.className = 'fa-solid fa-file-circle-check';
             btnGenText.textContent = 'Ресми құжатты қалыптастыру';
@@ -1143,6 +1249,7 @@ ${currentHtml}
 МАҢЫЗДЫ: ТЕК толық жаңартылған таза HTML кодын қайтар (ешқандай маркдаун \`\`\`htmlсіз, тек A4 ішіндегі дайын элементтерді). Барлық кестелер, реквизиттер мен құрылымдар қатаң сақталсын.`;
 
         try {
+            window.__ashyqGenerateFeature = 'ai_doc_edit';
             let updatedHtml = await fetchFastAIText(prompt);
             if (updatedHtml) {
                 updatedHtml = cleanHtmlCode(updatedHtml);
@@ -1154,6 +1261,8 @@ ${currentHtml}
         } catch (e) {
             console.error('Smart AI Error', e);
             showToast('ИИ операциясы кезінде қате орын алды: ' + e.message, 'error');
+        } finally {
+            window.__ashyqGenerateFeature = null;
         }
     }
 
@@ -1372,7 +1481,7 @@ function cleanHtmlCode(str) {
    AI PROMPT & DETERMINISTIC BUILDER ENGINE
 ─────────────────────────────────────────────── */
 async function callUniversalDocAI(params) {
-    const { category, docTypeId, docTypeName, subject, grade, lang, format, lessonType, birtutasValues, topic, resolvedTopic, resolvedUnit, resolvedObjective, resolvedLessonObj, teacher, school } = params;
+    const { category, docTypeId, docTypeName, subject, grade, lang, format, lessonType, birtutasValues, topic, resolvedTopic, resolvedUnit, resolvedObjective, resolvedLessonObj, teacher, school, selectedGameTemplates = [] } = params;
 
     // 1. Prepare JSON prompt schema based on document type
     const jsonSchemaInstruction = getDocJsonSchema(docTypeId, lang);
@@ -1389,7 +1498,9 @@ async function callUniversalDocAI(params) {
 1. ОҚУ МАҚСАТЫ: Қазақстан стандартының нақты кодын (мысалы 9.6.1.1, 8.4.2.5, 7.2.2.3, 8.1.2.3) және нақты оқу мақсатын қамтысын.
 2. САБАҚ БАРЫСЫ (ҚМЖ): Сабақтың 4 кезеңіне де нақты мысалдар, мұғалім сұрақтары, формулалар, есептер мен дескрипторларды (1-10 балл) толық, мазмұнды жаз. Ешқандай жалпылама шаблондық сөздерсіз, нақты осы тақырыптың ғылыми фактілері мен есептерін бер.
 3. БЖБ (СОР) / ТЖБ (СОЧ): Тапсырмалар НАҚТЫ сандық мәндері, формулалары, реакция теңдеулері немесе кодтары бар толық есептер мен сұрақтардан тұруы тиіс (жалпылама сөздерге қатаң тыйым салынады). 1-нұсқа мен 2-нұсқа өзара параллель, күрделілігі теңдей, бірақ мәндері әртүрлі болуы қажет. Балл қою кестесінде әрбір қадамға (формула, есептеу, қорытынды) жеке-жеке 1 баллдық нақты дескрипторлар жазылсын.
-4. ИНТЕРАКТИВТІ ОЙЫНДАР (ҚМЖ): 'interactiveGames' құрамында осы сабақтың тапсырмалары мен тақырыбы бойынша 4 ойын жиынтығын құрастыр: quiz (4 сұрақ, 4 нұсқалы, correct:0), match (4 жұп термин-анықтама), truefalse (4 тұжырым), blitz (4 жылдам тест).
+4. ИНТЕРАКТИВТІ ОЙЫНДАР (ҚМЖ): ${Array.isArray(selectedGameTemplates) && selectedGameTemplates.length > 0
+    ? `'interactiveGames' құрамында ТЕК мына таңдалған ойындарды құрастыр (${selectedGameTemplates.join(', ')}): quiz (4 сұрақ, 4 нұсқалы, correct:0), match (4 жұп термин-анықтама), truefalse (4 тұжырым), blitz (4 жылдам тест).`
+    : `'interactiveGames' өрісін бос объект {} ретінде қалдыр (пайдаланушы тек құжат сұрады).`}
 
 ${jsonSchemaInstruction}`;
 
@@ -1853,9 +1964,10 @@ window.openQmjGame = async function(gameId, template, payloadStr) {
         }
         if (gameObj) {
             localStorage.setItem('ashyq_game_' + gameId, JSON.stringify(gameObj));
-            if (window.AshyqAuth && typeof window.AshyqAuth.saveGame === 'function') {
+            if (!gameObj._savedToCloud && window.AshyqAuth && typeof window.AshyqAuth.saveGame === 'function') {
                 const saved = await window.AshyqAuth.saveGame(gameObj);
                 if (!saved) { preview?.close(); return; }
+                gameObj._savedToCloud = true;
             }
         }
     } catch(e) {
@@ -1881,9 +1993,10 @@ window.copyQmjGameLink = async function(gameId, template, payloadStr) {
         }
         if (gameObj) {
             localStorage.setItem('ashyq_game_' + gameId, JSON.stringify(gameObj));
-            if (window.AshyqAuth && typeof window.AshyqAuth.saveGame === 'function') {
+            if (!gameObj._savedToCloud && window.AshyqAuth && typeof window.AshyqAuth.saveGame === 'function') {
                 const saved = await window.AshyqAuth.saveGame(gameObj);
                 if (!saved) return;
+                gameObj._savedToCloud = true;
             }
         }
     } catch(e) {
@@ -1997,7 +2110,7 @@ function generateDefaultBlitzItems(topic, subject, grade, isKazakh) {
     ];
 }
 
-function createQMJGames(topicText, subject, grade, learningObj, lessonObj, stages, rawGames, isKazakh) {
+function createQMJGames(topicText, subject, grade, learningObj, lessonObj, stages, rawGames, isKazakh, selectedTemplates = null) {
     const timestamp = Date.now();
     const cleanTopic = (topicText || 'Сабақ тақырыбы').trim();
 
@@ -2098,8 +2211,11 @@ function createQMJGames(topicText, subject, grade, learningObj, lessonObj, stage
         }
     ];
 
+    const allowed = Array.isArray(selectedTemplates) ? new Set(selectedTemplates) : null;
+    const filteredGames = allowed ? games.filter(g => allowed.has(g.template)) : games;
+
     // Save to memory registry and localStorage
-    games.forEach(g => {
+    filteredGames.forEach(g => {
         const payloadObj = {
             id: g.id,
             template: g.template,
@@ -2116,7 +2232,7 @@ function createQMJGames(topicText, subject, grade, learningObj, lessonObj, stage
         } catch(e) {}
     });
 
-    return games;
+    return filteredGames;
 }
 
 function renderInteractiveGamesWidgetHtml(games, params) {

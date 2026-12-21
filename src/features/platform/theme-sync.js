@@ -143,12 +143,12 @@
     if (!document.querySelector('link[href*="cloud-account.css"]')) {
       const link = document.createElement('link');
       link.rel = 'stylesheet';
-      link.href = 'src/styles/cloud-account.css?v=5';
+      link.href = 'src/styles/cloud-account.css?v=6';
       document.head.appendChild(link);
     }
     if (!document.querySelector('script[src*="features/auth/auth.js"]')) {
       const script = document.createElement('script');
-      script.src = 'src/features/auth/auth.js?v=5';
+      script.src = 'src/features/auth/auth.js?v=6';
       script.defer = true;
       document.body.appendChild(script);
     }

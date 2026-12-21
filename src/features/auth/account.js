@@ -94,12 +94,34 @@ function renderShell() {
   renderedUser = user.id;
   const tab = currentTab();
   const profileMeta = [user.role, user.school, user.subject].filter(Boolean).map(escape).join(' · ');
+  const c = user.credits || {balance: 200, unlimited: Boolean(user.isAdmin), maxFree: 200, monthlyRefill: 100, instagramBonusClaimed: false};
+  const igUrl = 'https://www.instagram.com/ashyqlab?srtk=Y3owb205MGZkemNs&utm_source=qr';
+  const creditsStrip = '<section class="ashyq-credits-hero" id="account-credits-card" style="margin:0 0 20px;">'
+    + '<div class="ashyq-credits-balance-row" style="flex-wrap:wrap;">'
+    + '<div><div style="font-size:11px;font-weight:800;text-transform:uppercase;opacity:.7;margin-bottom:4px;">🪙 '
+    + t('Менің кредиттерім (токендер)', 'Мои кредиты (токены)', 'My Credits (Tokens)') + '</div>'
+    + '<div class="ashyq-credits-big" style="font-size:30px;">' + (c.unlimited ? '∞' : escape(String(c.balance ?? 200)))
+    + (c.unlimited ? ' <span style="font-size:14px;opacity:.7;font-weight:700;">' + t('Шексіз (Админ)', 'Безлимит (Админ)', 'Unlimited (Admin)') + '</span>'
+      : ' <span style="font-size:14px;opacity:.65;font-weight:700;">/ ' + (c.maxFree || 200) + ' · ' + t('ай сайын +100 (макс. 200)', 'каждый месяц +100 (макс. 200)', '+100 monthly (max 200)') + '</span>')
+    + '</div></div>'
+    + '<button type="button" class="account-secondary" id="account-open-credits-modal">🪙 ' + t('Тарифтер мен тарих', 'Тарифы и история', 'Pricing & History') + '</button>'
+    + '</div>'
+    + (!c.unlimited ? '<div class="ashyq-ig-bonus-box" style="margin:12px 0 0;">'
+      + '<div style="flex:1;min-width:200px;font-size:12.5px;font-weight:700;">📸 '
+      + (c.instagramBonusClaimed
+        ? t('Instagram бонусы (+50 кредит) алынды ✓', 'Бонус за Instagram (+50 кредитов) уже начислен ✓', 'Instagram +50 bonus credits claimed ✓')
+        : t('50 бонустық кредит алу үшін Instagram сілтемесіне өтіңіз', 'Перейди по ссылке на Instagram, чтобы получить бонусные 50 кредитов', 'Visit our Instagram link to get 50 bonus credits'))
+      + '</div><a href="' + igUrl + '" target="_blank" rel="noopener noreferrer" class="ashyq-ig-bonus-cta">'
+      + (c.instagramBonusClaimed ? '✓ @ashyqlab' : 'Instagram (+50 🪙) →') + '</a></div>' : '')
+    + '</section>';
+
   main.innerHTML = '<section class="account-hero"><div class="account-hero-person">' + auth.avatarMarkup(user)
     + '<div><p class="account-kicker">' + label('account') + '</p><h1>' + escape(user.name) + '</h1>'
     + '<p class="account-hero-email">' + escape(user.email) + '</p>'
     + (profileMeta ? '<p class="account-hero-meta">' + profileMeta + '</p>' : '')
     + '</div></div><a class="account-hero-link" data-tab="profile" href="?tab=profile">'
     + t('Профильді өңдеу', 'Редактировать профиль', 'Edit profile') + icon('arrow') + '</a></section>'
+    + creditsStrip
     + '<div class="account-layout"><aside class="account-sidebar"><nav aria-label="' + label('account') + '">'
     + sections.map(([id, symbol]) => '<a data-tab="' + id + '" href="?tab=' + id + '"'
       + (tab === id ? ' aria-current="page"' : '') + '>' + icon(symbol) + '<span>' + label(id) + '</span></a>').join('')
@@ -109,6 +131,7 @@ function renderShell() {
     + newLinks() + '</div><button class="account-logout" type="button" data-action="logout">'
     + icon('back') + t('Аккаунттан шығу', 'Выйти из аккаунта', 'Sign out') + '</button></aside>'
     + '<section class="account-content" id="account-panel" aria-labelledby="account-section-title"></section></div>';
+  $('#account-open-credits-modal')?.addEventListener('click', () => auth.openCreditsModal());
   if (tab === 'profile') renderProfile();
   else if (tab === 'progress') renderProgress();
   else renderLibrary();
@@ -444,6 +467,10 @@ main.addEventListener('click', async event => {
   } finally {
     button.disabled = false;
   }
+});
+
+window.addEventListener('ashyq:credits-updated', () => {
+  if (ready && auth.currentUser) renderShell();
 });
 
 $('#account-language').addEventListener('change', event => {

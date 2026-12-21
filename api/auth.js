@@ -11,6 +11,10 @@ import {
 } from '../server/local-admin.js';
 import { updateProfile } from '../server/profile.js';
 import { isEmailDeliveryConfigured, sendOtpEmail } from '../server/mailer.js';
+import {
+  FREE_INITIAL_CREDITS, currentMonthKey, syncUserCredits,
+  claimInstagramBonus, formatCreditSummary, getCreditHistory
+} from '../server/credits.js';
 
 const OTP_TTL_MS = 10 * 60 * 1000;
 const OTP_RESEND_COOLDOWN_MS = 45 * 1000;
@@ -74,8 +78,21 @@ export default api(async (req, res) => {
 
   const { action } = req.body;
   if (action === 'session') {
-    const user = await currentUser(req, false);
+    const rawUser = await currentUser(req, false);
+    const user = rawUser ? await syncUserCredits(rawUser) : null;
     return res.json({ user: user ? publicUser(user) : null });
+  }
+  if (action === 'credits') {
+    const user = await syncUserCredits(await currentUser(req));
+    return res.json({
+      credits: formatCreditSummary(user),
+      history: await getCreditHistory(user, 20)
+    });
+  }
+  if (action === 'claim_instagram_bonus') {
+    const user = await currentUser(req);
+    const result = await claimInstagramBonus(user);
+    return res.json(result);
   }
   if (action === 'logout') {
     await revokeSession(req);
@@ -153,14 +170,21 @@ export default api(async (req, res) => {
          WHERE id=$3 RETURNING *`,
         [payload.sub, picture, existing.id]
       );
-      return res.json({ user: await establishSession(linked, res), isNewUser: false });
+      const synced = await syncUserCredits(linked);
+      return res.json({ user: await establishSession(synced, res), isNewUser: false });
     }
     const displayName = String(payload.name || googleEmail.split('@')[0] || 'AshyqLab').trim().slice(0, 100);
+    const nowMs = Date.now();
     const [created] = await query(
-      `INSERT INTO ashyq_users(id,email,name,google_sub,profile,created_at,email_verified)
-       VALUES($1,$2,$3,$4,$5::jsonb,$6,TRUE) RETURNING *`,
-      [randomUUID(), googleEmail, displayName, payload.sub, JSON.stringify(picture ? { avatar: picture } : {}), Date.now()]
+      `INSERT INTO ashyq_users(id,email,name,google_sub,profile,created_at,email_verified,credits,credits_refill_month,instagram_bonus_claimed)
+       VALUES($1,$2,$3,$4,$5::jsonb,$6,TRUE,$7,$8,FALSE) RETURNING *`,
+      [randomUUID(), googleEmail, displayName, payload.sub, JSON.stringify(picture ? { avatar: picture } : {}), nowMs, FREE_INITIAL_CREDITS, currentMonthKey(nowMs)]
     );
+    await query(
+      `INSERT INTO ashyq_credit_ledger(user_id,delta,balance_after,reason,meta,created_at)
+       VALUES($1,$2,$2,'registration_bonus','{"provider":"google"}'::jsonb,$3)`,
+      [created.id, FREE_INITIAL_CREDITS, nowMs]
+    ).catch(() => {});
     return res.status(201).json({ user: await establishSession(created, res), isNewUser: true });
   }
 
@@ -204,10 +228,15 @@ export default api(async (req, res) => {
       let user;
       try {
         user = (await query(
-          `INSERT INTO ashyq_users(id,email,name,password_hash,profile,created_at,email_verified)
-           VALUES($1,$2,$3,$4,$5::jsonb,$6,TRUE) RETURNING *`,
-          [randomUUID(), consumed.email, data.name, data.passwordHash, JSON.stringify(data.profile || {}), now]
+          `INSERT INTO ashyq_users(id,email,name,password_hash,profile,created_at,email_verified,credits,credits_refill_month,instagram_bonus_claimed)
+           VALUES($1,$2,$3,$4,$5::jsonb,$6,TRUE,$7,$8,FALSE) RETURNING *`,
+          [randomUUID(), consumed.email, data.name, data.passwordHash, JSON.stringify(data.profile || {}), now, FREE_INITIAL_CREDITS, currentMonthKey(now)]
         ))[0];
+        await query(
+          `INSERT INTO ashyq_credit_ledger(user_id,delta,balance_after,reason,meta,created_at)
+           VALUES($1,$2,$2,'registration_bonus','{"provider":"email"}'::jsonb,$3)`,
+          [user.id, FREE_INITIAL_CREDITS, now]
+        ).catch(() => {});
       } catch (error) {
         if (error.code === '23505') throw failure(409, 'Этот адрес уже зарегистрирован. Войдите в аккаунт.');
         throw error;
@@ -221,7 +250,8 @@ export default api(async (req, res) => {
         [consumed.user_id]
       );
       if (!user) throw failure(401, 'Аккаунт не найден.');
-      return res.json({ user: await establishSession(user, res) });
+      const synced = await syncUserCredits(user);
+      return res.json({ user: await establishSession(synced, res) });
     }
 
     throw failure(400, 'Неизвестный тип подтверждения.');

@@ -29,7 +29,8 @@
       founderName: 'Құрманғазы Абдуали',
       founderRole: 'AshyqLab платформасының авторы және негізін қалаушы',
       founderBio: 'Оқушылар мен мұғалімдерге 3D зертханаларды, тарих атласын, AI-құжаттарды, презентацияларды және интерактивті ойындарды бір заманауи білім беру экожүйесінде қолжетімді ету мақсатында жасалған.',
-      footerFounder: 'Жобаның авторы және негізін қалаушы — Құрманғазы Абдуали.'
+      footerFounder: 'Жобаның авторы және негізін қалаушы — Құрманғазы Абдуали.',
+      igBonusHint: '50 бонустық кредит алу үшін Instagram сілтемесіне өтіңіз'
     },
     ru: {
       trust: '237 лабораторий · 1–11 класс · AshyqLab 2.0',
@@ -58,7 +59,8 @@
       founderName: 'Курмангазы Абдуали',
       founderRole: 'Создатель и основатель платформы AshyqLab',
       founderBio: 'Платформа создана для того, чтобы сделать 3D-лаборатории, исторический атлас, AI-документы, презентации и образовательные игры доступными ученикам и педагогам в одном современном пространстве.',
-      footerFounder: 'Создатель и основатель проекта — Курмангазы Абдуали.'
+      footerFounder: 'Создатель и основатель проекта — Курмангазы Абдуали.',
+      igBonusHint: 'Перейди по ссылке на Instagram, чтобы получить бонусные 50 кредитов'
     },
     en: {
       trust: '237 Virtual Labs · Grades 1–11 · AshyqLab 2.0',
@@ -87,7 +89,8 @@
       founderName: 'Kurmangazy Abduali',
       founderRole: 'Creator & Founder of AshyqLab',
       founderBio: 'Built to bring interactive 3D science laboratories, Kazakhstan historical atlas, AI lesson documents, presentations, and game studio together into one modern learning platform.',
-      footerFounder: 'Creator & Founder of AshyqLab — Kurmangazy Abduali.'
+      footerFounder: 'Creator & Founder of AshyqLab — Kurmangazy Abduali.',
+      igBonusHint: 'Visit our Instagram link to get 50 bonus credits'
     }
   };
 
