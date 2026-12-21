@@ -12,6 +12,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.1/css/all.min.css" crossorigin="anonymous">
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="src/styles/cloud-account.css?v=5">
+    <link rel="stylesheet" href="src/styles/live-session.css?v=1">
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
         :root {
@@ -1670,15 +1671,32 @@
             const root = document.getElementById('app-root');
             if (state.view === 'templates') root.innerHTML = renderMarketplace();
             else if (state.view === 'editor') root.innerHTML = renderEditor();
+            else if (state.view === 'ready') root.innerHTML = renderGameReady();
             else if (state.view === 'game') {
                 root.innerHTML = renderGameUI();
                 initGameEngine();
             }
         }
 
+        function finishEditorPreparation() {
+            if (!Array.isArray(state.editorData.items) || state.editorData.items.length === 0) {
+                alert('Кем дегенде 1 сұрақ немесе элемент қосыңыз.');
+                return;
+            }
+            if (typeof playSfx === 'function') playSfx('correct');
+            state.view = 'ready';
+            render();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function returnToEditorPreservingDraft() {
+            state.view = 'editor';
+            render();
+        }
+
         function navigate(view, data) {
             state.view = view;
-            if (view === 'editor') {
+            if (view === 'editor' && data !== '__resume__') {
                 aiNotice = null;
                 aiFormOpen = false;
                 aiTopic = '';
@@ -1967,12 +1985,13 @@
                             </div>
                         </div>
                         
-                        <div class="flex items-center gap-2.5">
+                        <div class="flex flex-wrap items-center gap-2.5">
                              <button id="studio-ai-open" type="button" onclick="aiOpenGenerator(event)" aria-controls="studio-ai-form" aria-expanded="${aiFormOpen}" ${aiGenerating ? 'disabled' : ''} class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2.5 rounded-xl transition flex items-center cursor-pointer text-xs font-bold shadow-sm">
                                 <span class="mr-1.5 text-sm">✨</span> AI Генерация
                              </button>
-                             <button onclick="playSfx('boost'); navigate('game')" class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-xl transition flex items-center cursor-pointer text-xs font-extrabold shadow-sm">
-                                <span class="mr-1.5 text-xs">▶</span> Ойынды бастау
+                             <button id="studio-finish-prep-btn" type="button" onclick="finishEditorPreparation()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2.5 rounded-xl transition flex items-center cursor-pointer text-xs font-extrabold shadow-sm gap-1.5">
+                                <span>✓</span>
+                                <span>Аяқтау</span>
                              </button>
                         </div>
                     </div>
@@ -2027,9 +2046,122 @@
                                     </button>
                                     ${renderAITopicForm()}
                                 </div>
+
+                                <div class="mt-4 p-4 bg-emerald-50/70 rounded-xl border border-emerald-200 text-center">
+                                    <p class="text-slate-900 font-bold text-xs">Ойын дайын болды ма?</p>
+                                    <p class="text-slate-500 text-[11px] mt-1 leading-relaxed">«Аяқтау» батырмасын басыңыз — ойынды бастау, QR-код (Kahoot / Quizizz) және сілтеме мәзірі ашылады.</p>
+                                    <button type="button" onclick="finishEditorPreparation()" class="mt-3 w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs rounded-xl transition shadow-sm flex items-center justify-center gap-1.5">
+                                        <span>✓</span>
+                                        <span>Дайындықты аяқтау →</span>
+                                    </button>
+                                </div>
                             </div>
                         </div>
                         
+                    </div>
+                </div>
+            `;
+        }
+
+        // --- 5B. GAME READY / LAUNCH SCREEN (AFTER "АЯҚТАУ / ЗАВЕРШИТЬ") ---
+        function renderGameReady() {
+            const t = TEMPLATES.find(temp => temp.id === state.activeTemplate) || TEMPLATES[0];
+            const items = Array.isArray(state.editorData.items) ? state.editorData.items : [];
+            const escHtml = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+            const previewList = items.slice(0, 8).map((item, idx) => {
+                const label = liveItemLabel(item, idx);
+                return `
+                    <div class="flex items-center gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200 text-left">
+                        <span class="w-6 h-6 rounded-full bg-blue-600 text-white text-[11px] font-black flex items-center justify-center shrink-0">${idx + 1}</span>
+                        <span class="text-xs sm:text-sm font-bold text-slate-800 truncate">${escHtml(label)}</span>
+                    </div>
+                `;
+            }).join('');
+
+            return `
+                <div class="fade-in max-w-5xl mx-auto">
+                    <!-- Top Navigation Strip -->
+                    <div class="flex flex-wrap items-center justify-between gap-3 mb-6 pb-4 border-b border-slate-200">
+                        <button type="button" onclick="playSfx('click'); returnToEditorPreservingDraft()" class="bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 px-4 py-2 rounded-xl text-xs font-extrabold transition shadow-sm flex items-center gap-2">
+                            <span>←</span>
+                            <span>Редакторға оралу</span>
+                        </button>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button type="button" onclick="saveStudioGame()" class="bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 px-4 py-2 rounded-xl text-xs font-bold transition shadow-sm flex items-center gap-1.5">
+                                <span>☁️</span>
+                                <span>Аккаунтқа сақтау</span>
+                            </button>
+                            <button type="button" onclick="playSfx('click'); navigate('templates')" class="bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-700 px-3.5 py-2 rounded-xl text-xs font-bold transition">
+                                Барлық ойындар
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Ready Hero Banner -->
+                    <div class="bg-white rounded-3xl border border-slate-200 shadow-lg p-6 sm:p-8 mb-6 text-center">
+                        <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-extrabold uppercase tracking-wider mb-3">
+                            <span>✓</span>
+                            <span>Ойын дайын · ${escHtml(t.emoji || '🎯')} ${escHtml(t.name)}</span>
+                        </div>
+                        <h1 class="text-2xl sm:text-3xl font-black text-slate-900 mb-2">${escHtml(state.editorData.title || t.name)}</h1>
+                        <div class="flex flex-wrap items-center justify-center gap-2.5 text-xs font-bold text-slate-600 mb-7">
+                            <span class="px-3 py-1 rounded-full bg-slate-100 border border-slate-200">📋 ${items.length} элемент</span>
+                            <span class="px-3 py-1 rounded-full bg-slate-100 border border-slate-200">⏱️ Таймер: ${state.editorData.settings?.timer || 0} сек</span>
+                        </div>
+
+                        <!-- Launch Options Grid -->
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-left">
+                            <!-- 1. Live QR (Operator Board) -->
+                            <div class="p-5 rounded-2xl border-2 border-violet-300 bg-violet-50/60 flex flex-col justify-between gap-4 shadow-sm">
+                                <div>
+                                    <div class="text-3xl mb-2">📡</div>
+                                    <h3 class="text-base font-black text-slate-900 mb-1">Live QR (Доска — Оператор)</h3>
+                                    <p class="text-xs text-slate-600 leading-relaxed">Тақтаға QR-код пен PIN шығарыңыз. Оқушылар телефоннан қосылып, <b>Ойын форматы (Kahoot)</b> және <b>Бақылау кестесі (Quizizz)</b> арқылы нәтижелер тікелей көрінеді.</p>
+                                </div>
+                                <button id="studio-live-host-btn" type="button" onclick="playSfx('boost'); window.AshyqLive && window.AshyqLive.openHostLauncher()" class="ashyq-live-btn w-full" style="padding:12px 16px;font-size:13px;">
+                                    <span>📡</span>
+                                    <span>QR-кодпен Live ашу</span>
+                                </button>
+                            </div>
+
+                            <!-- 2. Play Solo / On Board -->
+                            <div class="p-5 rounded-2xl border-2 border-blue-200 bg-blue-50/50 flex flex-col justify-between gap-4 shadow-sm">
+                                <div>
+                                    <div class="text-3xl mb-2">🎮</div>
+                                    <h3 class="text-base font-black text-slate-900 mb-1">Ойынды бастау</h3>
+                                    <p class="text-xs text-slate-600 leading-relaxed">Дайындалған ойынды бірден осы экранда немесе интерактивті тақтада жеке режимде іске қосыңыз.</p>
+                                </div>
+                                <button id="studio-ready-play-btn" type="button" onclick="playSfx('boost'); navigate('game')" class="w-full py-3 px-4 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-extrabold text-xs transition shadow-sm flex items-center justify-center gap-2 cursor-pointer">
+                                    <span>▶</span>
+                                    <span>Ойынды бастау</span>
+                                </button>
+                            </div>
+
+                            <!-- 3. Join by PIN / QR -->
+                            <div class="p-5 rounded-2xl border-2 border-emerald-200 bg-emerald-50/50 flex flex-col justify-between gap-4 shadow-sm">
+                                <div>
+                                    <div class="text-3xl mb-2">📱</div>
+                                    <h3 class="text-base font-black text-slate-900 mb-1">Live кодпен қосылу</h3>
+                                    <p class="text-xs text-slate-600 leading-relaxed">Басқа оператор ашқан Live-бөлмеге 6 таңбалы PIN код арқылы қатысушы ретінде қосылыңыз.</p>
+                                </div>
+                                <button id="studio-live-join-btn" type="button" onclick="playSfx('click'); window.AshyqLive && window.AshyqLive.openJoinModal()" class="ashyq-live-btn ashyq-live-btn--join w-full" style="padding:12px 16px;font-size:13px;">
+                                    <span>📱</span>
+                                    <span>Кодпен қосылу (PIN)</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Prepared Questions Preview -->
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                        <div class="flex items-center justify-between mb-3">
+                            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-600">Дайындалған сұрақтар / элементтер (${items.length})</h3>
+                            <button type="button" onclick="playSfx('click'); returnToEditorPreservingDraft()" class="text-xs font-bold text-blue-600 hover:text-blue-800">✎ Өзгерту</button>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            ${previewList}
+                        </div>
+                        ${items.length > 8 ? `<p class="text-xs font-semibold text-slate-400 text-center mt-3">+ тағы ${items.length - 8} элемент</p>` : ''}
                     </div>
                 </div>
             `;
@@ -2210,13 +2342,22 @@
         document.addEventListener('input', () => { if (state.view === 'editor' && state.editorData.id) { clearTimeout(studioSaveTimer); studioSaveTimer=setTimeout(()=>saveStudioGame(true),1500); } });
         // --- 6. GAME CONTAINER & HUD WRAPPER ---
         function renderGameUI() {
+            const isLiveStudent = Boolean(window.AshyqLive && window.AshyqLive.isStudentActive());
             return `
                 <div class="fade-in max-w-5xl mx-auto min-h-canvas flex flex-col rounded-3xl overflow-hidden shadow-xl border border-slate-200 bg-white relative">
                     <!-- Game HUD Bar -->
-                    <div class="bg-slate-50 text-slate-800 px-6 py-3.5 flex justify-between items-center z-20 border-b border-slate-200">
-                        <button onclick="playSfx('click'); navigate('editor', state.activeTemplate)" class="text-slate-700 hover:text-slate-900 font-bold bg-white px-3.5 py-1.5 rounded-lg transition border border-slate-300 text-xs flex items-center gap-1.5 shadow-sm">
-                            <span>←</span> Редактор
-                        </button>
+                    <div class="bg-slate-50 text-slate-800 px-6 py-3.5 flex flex-wrap justify-between items-center gap-2 z-20 border-b border-slate-200">
+                        ${isLiveStudent
+                            ? window.AshyqLive.getStudentHudHtml()
+                            : `<div class="flex items-center gap-2">
+                                <button onclick="playSfx('click'); returnToEditorPreservingDraft()" class="text-slate-700 hover:text-slate-900 font-bold bg-white px-3.5 py-1.5 rounded-lg transition border border-slate-300 text-xs flex items-center gap-1.5 shadow-sm">
+                                    <span>←</span> Редактор
+                                </button>
+                                <button type="button" onclick="playSfx('boost'); window.AshyqLive && window.AshyqLive.openHostLauncher()" class="ashyq-live-btn" style="padding:6px 12px;font-size:11.5px;border-radius:9px;">
+                                    <span>📡</span> Live QR
+                                </button>
+                              </div>`
+                        }
                         
                         <div class="flex items-center gap-3">
                             <span class="text-xs font-black tracking-wider text-slate-900 uppercase">${state.editorData.title}</span>
@@ -2236,6 +2377,57 @@
             `;
         }
 
+        // --- LIVE CLASSROOM TELEMETRY BRIDGE (ALL 23 ENGINES) ---
+        function liveItemIndex(item, fallbackIdx) {
+            if (item && typeof item === 'object' && Number.isInteger(item._liveIdx)) return item._liveIdx;
+            return Math.max(0, Number(fallbackIdx) || 0);
+        }
+
+        function liveItemLabel(item, fallbackIdx) {
+            if (!item || typeof item !== 'object') return `Тапсырма #${(fallbackIdx || 0) + 1}`;
+            return String(item.q || item.statement || item.term || item.front || item.cat || item.text || item.clue || item.phrase || item.target || item.eq || item.title || `Тапсырма #${(fallbackIdx || 0) + 1}`).slice(0, 140);
+        }
+
+        function liveReportStep(isCorrect, points = 0, answerText = '', opts = {}) {
+            if (!window.AshyqLive || !window.AshyqLive.isStudentActive()) return;
+            const curStep = typeof opts.step === 'number' ? opts.step : state.gameData.step;
+            const curItem = opts.item !== undefined ? opts.item : (state.gameData.runItems || [])[curStep];
+            const itemIndex = typeof opts.itemIndex === 'number' ? opts.itemIndex : liveItemIndex(curItem, curStep);
+            const questionLabel = opts.questionLabel || liveItemLabel(curItem, itemIndex);
+            window.AshyqLive.recordAnswer({
+                itemIndex,
+                questionLabel,
+                isCorrect: Boolean(isCorrect),
+                points: Math.max(0, Math.floor(Number(points) || 0)),
+                answerText: String(answerText || '').slice(0, 140),
+                totalScore: state.gameData.score,
+                allowRetry: Boolean(opts.allowRetry)
+            });
+        }
+
+        window.AshyqStudioBridge = {
+            getCurrentGame: () => ({
+                template: state.activeTemplate,
+                title: state.editorData.title,
+                items: state.editorData.items,
+                settings: state.editorData.settings
+            }),
+            getCurrentScore: () => state.gameData.score,
+            launchLiveGame: (session) => {
+                if (!session || !session.gamePayload) return;
+                const payload = session.gamePayload;
+                state.activeTemplate = session.template || payload.template || 'quiz';
+                state.editorData = {
+                    title: payload.title || session.title || 'AshyqLab Live',
+                    items: Array.isArray(payload.items) ? payload.items : [],
+                    settings: payload.settings || { timer: 45, shuffle: true }
+                };
+                state.view = 'game';
+                render();
+            },
+            goHome: () => navigate('templates')
+        };
+
         // --- 7. GAME ENGINES DISPATCHER ---
         function initGameEngine() {
             state.gameData.step = 0;
@@ -2244,10 +2436,13 @@
             state.gameData.streak = 0;
             
             const canvas = document.getElementById('game-canvas');
+            const indexedItems = (state.editorData.items || []).map((item, idx) =>
+                item && typeof item === 'object' ? { ...item, _liveIdx: idx } : item
+            );
             if (state.editorData.settings.shuffle) {
-                state.gameData.runItems = [...state.editorData.items].sort(() => Math.random() - 0.5);
+                state.gameData.runItems = [...indexedItems].sort(() => Math.random() - 0.5);
             } else {
-                state.gameData.runItems = [...state.editorData.items];
+                state.gameData.runItems = indexedItems;
             }
 
             const temp = state.activeTemplate;
@@ -2294,6 +2489,10 @@
         // --- WIN / SUMMARY SCREEN ---
         function renderWinScreen(canvas, total, isPerfect) {
             playSfx('win');
+            if (window.AshyqLive && window.AshyqLive.isStudentActive()) {
+                window.AshyqLive.finish(state.gameData.score);
+                return;
+            }
             canvas.innerHTML = `
                 <div class="text-center p-8 sm:p-10 bg-white border ${isPerfect?'border-emerald-300 shadow-xl':'border-slate-200 shadow-lg'} rounded-3xl max-w-md w-full animate-[pop_0.4s_cubic-bezier(0.34,1.56,0.64,1)]">
                     <div class="text-6xl mb-3 animate-bounce">${isPerfect ? '🏆' : '🎉'}</div>
@@ -2424,9 +2623,11 @@
             btns.forEach(b => { b.onclick = null; b.classList.add('pointer-events-none'); });
             
             const isCorrect = userAns === trueAns;
+            let earnedPts = 0;
             if (isCorrect) {
                 playSfx('correct');
-                state.gameData.score += 50 * state.gameData.combo;
+                earnedPts = 50 * state.gameData.combo;
+                state.gameData.score += earnedPts;
                 state.gameData.streak++;
                 if (state.gameData.streak % 2 === 0) state.gameData.combo++;
             } else {
@@ -2435,6 +2636,8 @@
                 state.gameData.streak = 0;
             }
             updateHudScore();
+            const quizCurItem = (state.gameData.runItems || [])[state.gameData.step];
+            liveReportStep(isCorrect, earnedPts, quizCurItem?.ans?.[userAns] || '');
             
             const cb = document.getElementById('qbtn-' + trueAns);
             if (cb) {
@@ -2544,6 +2747,7 @@
                 playSfx('wrong');
             }
             updateHudScore();
+            liveReportStep(isCorrect, isCorrect ? 50 : 0, userSelection ? 'Шындық' : 'Жалған');
 
             const clickedBtn = userSelection ? document.getElementById('tf-true-btn') : document.getElementById('tf-false-btn');
             if (clickedBtn) {
@@ -2653,6 +2857,12 @@
                     matchState.matchedCount++;
                     state.gameData.score += 50;
                     updateHudScore();
+                    const matchedItem = (state.gameData.runItems || [])[matchState.selectedTerm.id];
+                    liveReportStep(true, 50, matchedItem?.def || dEl.innerText.trim(), {
+                        item: matchedItem,
+                        itemIndex: liveItemIndex(matchedItem, matchState.selectedTerm.id),
+                        allowRetry: true
+                    });
 
                     const counter = document.getElementById('match-counter');
                     if (counter) counter.innerText = `${matchState.matchedCount} / ${matchState.total}`;
@@ -2665,6 +2875,12 @@
                     }
                 } else {
                     playSfx('wrong');
+                    const wrongTermItem = (state.gameData.runItems || [])[matchState.selectedTerm.id];
+                    liveReportStep(false, 0, dEl.innerText.trim(), {
+                        item: wrongTermItem,
+                        itemIndex: liveItemIndex(wrongTermItem, matchState.selectedTerm.id),
+                        allowRetry: true
+                    });
                     tEl.classList.add('!bg-rose-500', '!text-white', '!border-rose-600', 'animate-shake');
                     dEl.classList.add('!bg-rose-500', '!text-white', '!border-rose-600', 'animate-shake');
                     setTimeout(() => {
@@ -2740,10 +2956,10 @@
                     
                     <!-- Action Verdict Buttons -->
                     <div class="grid grid-cols-2 gap-4 w-full">
-                        <button onclick="playSfx('click'); state.gameData.step++; runEngineFlashcards(document.getElementById('game-canvas'))" class="py-4 bg-white hover:bg-slate-100 text-slate-700 font-black text-sm rounded-2xl border-2 border-slate-300 transition shadow-sm active:scale-95 flex items-center justify-center gap-2">
+                        <button onclick="playSfx('click'); liveReportStep(false, 0, 'Қайталау'); state.gameData.step++; runEngineFlashcards(document.getElementById('game-canvas'))" class="py-4 bg-white hover:bg-slate-100 text-slate-700 font-black text-sm rounded-2xl border-2 border-slate-300 transition shadow-sm active:scale-95 flex items-center justify-center gap-2">
                             <span>↺</span> ҚАЙТАЛАУ [←]
                         </button>
-                        <button onclick="playSfx('correct'); state.gameData.score+=50; updateHudScore(); state.gameData.step++; runEngineFlashcards(document.getElementById('game-canvas'))" class="py-4 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-black text-sm rounded-2xl shadow-lg transition active:scale-95 flex items-center justify-center gap-2">
+                        <button onclick="playSfx('correct'); state.gameData.score+=50; updateHudScore(); liveReportStep(true, 50, 'Білдім'); state.gameData.step++; runEngineFlashcards(document.getElementById('game-canvas'))" class="py-4 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-black text-sm rounded-2xl shadow-lg transition active:scale-95 flex items-center justify-center gap-2">
                             <span>✓</span> БІЛДІМ! (+50) [→]
                         </button>
                     </div>
@@ -2756,11 +2972,13 @@
                     e.preventDefault();
                     toggleFlashcard();
                 } else if (e.key === 'ArrowLeft') {
+                    liveReportStep(false, 0, 'Қайталау');
                     state.gameData.step++;
                     runEngineFlashcards(document.getElementById('game-canvas'));
                 } else if (e.key === 'ArrowRight') {
                     state.gameData.score += 50;
                     updateHudScore();
+                    liveReportStep(true, 50, 'Білдім');
                     state.gameData.step++;
                     runEngineFlashcards(document.getElementById('game-canvas'));
                 }
@@ -2841,6 +3059,8 @@
                 playSfx('wrong');
             }
             updateHudScore();
+            const oddCurItem = (state.gameData.runItems || [])[state.gameData.step];
+            liveReportStep(isCorrect, isCorrect ? 50 : 0, oddCurItem?.items?.[userAns] || '');
             
             const cb = document.getElementById('oddbtn-' + trueAns);
             if (cb) {
@@ -3188,6 +3408,7 @@
                 const points = 100 * balloonEngine.combo;
                 state.gameData.score += points;
                 updateHudScore();
+                liveReportStep(true, points, b.text || '', { allowRetry: true });
 
                 const comboText = balloonEngine.combo > 1 ? ` (x${balloonEngine.combo} COMBO!)` : '';
                 spawnFloatingTag(`+${points} 🎯${comboText}`, popX, popY, '#10b981');
@@ -3218,6 +3439,7 @@
 
             } else {
                 playSfx('wrong');
+                liveReportStep(false, 0, b.text || '', { allowRetry: true });
                 balloonEngine.streak = 0;
                 balloonEngine.combo = 1;
 
@@ -3308,6 +3530,10 @@
 
         function renderBalloonGameOver(canvas) {
             playSfx('wrong');
+            if (window.AshyqLive && window.AshyqLive.isStudentActive()) {
+                window.AshyqLive.finish(state.gameData.score);
+                return;
+            }
             if (balloonEngine.animId) {
                 cancelAnimationFrame(balloonEngine.animId);
                 balloonEngine.animId = null;
@@ -3782,6 +4008,7 @@
                 const points = 100 * spaceRaceEngine.combo;
                 state.gameData.score += points;
                 updateHudScore();
+                liveReportStep(true, points, gate.text || '', { allowRetry: true });
 
                 if (gateCard) gateCard.classList.add('correct-warp');
 
@@ -3813,6 +4040,7 @@
 
             } else {
                 playSfx('wrong');
+                liveReportStep(false, 0, gate.text || '', { allowRetry: true });
                 spaceRaceEngine.streak = 0;
                 spaceRaceEngine.combo = 1;
 
@@ -4077,6 +4305,10 @@
 
         function renderSpaceGameOver(canvas) {
             playSfx('wrong');
+            if (window.AshyqLive && window.AshyqLive.isStudentActive()) {
+                window.AshyqLive.finish(state.gameData.score);
+                return;
+            }
             if (spaceRaceEngine.animId) {
                 cancelAnimationFrame(spaceRaceEngine.animId);
                 spaceRaceEngine.animId = null;
@@ -4442,6 +4674,7 @@
                 const points = (100 + speedBonus) * blitzEngine.overdriveLevel;
                 state.gameData.score += points;
                 updateHudScore();
+                liveReportStep(true, points, blitzEngine.currentOptions?.[selectedIdx]?.text || '');
 
                 if (selectedBtn) selectedBtn.classList.add('blitz-correct-burst');
 
@@ -4454,6 +4687,7 @@
 
             } else {
                 playSfx('wrong');
+                liveReportStep(false, 0, blitzEngine.currentOptions?.[selectedIdx]?.text || '');
                 blitzEngine.streak = 0;
                 blitzEngine.overdriveLevel = 1;
 
@@ -4523,6 +4757,10 @@
         }
 
         function renderBlitzSummary(canvas, totalSteps, isFinished) {
+            if (window.AshyqLive && window.AshyqLive.isStudentActive()) {
+                window.AshyqLive.finish(state.gameData.score);
+                return;
+            }
             playSfx(isFinished ? 'win' : 'wrong');
             if (blitzEngine.animId) {
                 cancelAnimationFrame(blitzEngine.animId);
@@ -5006,6 +5244,7 @@
                 const points = 100 * meteorEngine.combo;
                 state.gameData.score += points;
                 updateHudScore();
+                liveReportStep(true, points, meteor.text || '', { allowRetry: true });
 
                 // Spawn Supernova Blast Rings & Sparks
                 meteorEngine.shockwaves.push({
@@ -5047,6 +5286,7 @@
 
             } else {
                 playSfx('wrong');
+                liveReportStep(false, 0, meteor.text || '', { allowRetry: true });
                 meteorEngine.streak = 0;
                 meteorEngine.combo = 1;
                 meteorEngine.lives--;
@@ -5328,6 +5568,10 @@
 
         function renderMeteorGameOver(canvas) {
             playSfx('wrong');
+            if (window.AshyqLive && window.AshyqLive.isStudentActive()) {
+                window.AshyqLive.finish(state.gameData.score);
+                return;
+            }
             if (meteorEngine.animId) {
                 cancelAnimationFrame(meteorEngine.animId);
                 meteorEngine.animId = null;
@@ -5776,6 +6020,11 @@
 
             state.gameData.score += 100;
             updateHudScore();
+            const spinNum = Math.max(1, (wheelEngine.totalSpins || 5) - (wheelEngine.spinsLeft || 0));
+            liveReportStep(true, 100, item.text || 'Бонус', {
+                itemIndex: spinNum - 1,
+                questionLabel: 'Айналдыру #' + spinNum
+            });
 
             const scoreDisplay = document.getElementById('wheel-score-display');
             if (scoreDisplay) scoreDisplay.innerText = state.gameData.score;
@@ -5948,6 +6197,10 @@
             if (scoreEl) scoreEl.innerText = state.gameData.score;
 
             mysteryBoxState.openedCount++;
+            liveReportStep(true, points, text, {
+                itemIndex: mysteryBoxState.openedCount - 1,
+                questionLabel: 'Қорап #' + mysteryBoxState.openedCount
+            });
             const prog = document.getElementById('box-progress');
             if (prog) prog.innerText = `${mysteryBoxState.openedCount} / ${mysteryBoxState.total}`;
 
@@ -6092,7 +6345,9 @@
             if (userChoice === 'A') bucketState.countA++;
             else bucketState.countB++;
 
-            if (userChoice === correctB) {
+            const curBucketEl = bucketState.elements[bucketState.curIdx];
+            const bucketOk = userChoice === correctB;
+            if (bucketOk) {
                 playSfx('correct');
                 state.gameData.score += 20;
                 if (targetZone) {
@@ -6107,6 +6362,10 @@
                 }
             }
             updateHudScore();
+            liveReportStep(bucketOk, bucketOk ? 20 : 0, userChoice === 'A' ? bucketState.bA : bucketState.bB, {
+                itemIndex: bucketState.curIdx,
+                questionLabel: curBucketEl?.text || ('Элемент #' + (bucketState.curIdx + 1))
+            });
             bucketState.curIdx++;
             setTimeout(() => renderBucketStep(document.getElementById('game-canvas')), 260);
         }
@@ -6213,9 +6472,19 @@
                 playSfx('win');
                 state.gameData.score = 100;
                 updateHudScore();
+                liveReportStep(true, 100, ladderSteps.join(' → '), {
+                    itemIndex: 0,
+                    questionLabel: data.title || 'Ранжирлеу баспалдағы',
+                    allowRetry: true
+                });
                 renderWinScreen(document.getElementById('game-canvas'), 100, true);
             } else {
                 playSfx('wrong');
+                liveReportStep(false, 0, ladderSteps.join(' → '), {
+                    itemIndex: 0,
+                    questionLabel: data.title || 'Ранжирлеу баспалдағы',
+                    allowRetry: true
+                });
                 const listEl = document.getElementById('ladder-list');
                 if (listEl) {
                     listEl.classList.add('animate-shake');
@@ -6320,6 +6589,7 @@
                 playSfx('wrong');
             }
             updateHudScore();
+            liveReportStep(success, success ? 25 : 0, userStep ? 'Қауіпсіз' : 'Мина');
             state.gameData.step++;
             setTimeout(() => runEngineMinefield(document.getElementById('game-canvas')), 300);
         }
@@ -6392,9 +6662,19 @@
                 playSfx('win');
                 state.gameData.score += 60;
                 updateHudScore();
+                liveReportStep(true, 60, currentYears.join(' → '), {
+                    itemIndex: 0,
+                    questionLabel: 'Хронологиялық рет',
+                    allowRetry: true
+                });
                 renderWinScreen(document.getElementById('game-canvas'), 60, true);
             } else {
                 playSfx('wrong');
+                liveReportStep(false, 0, currentYears.join(' → '), {
+                    itemIndex: 0,
+                    questionLabel: 'Хронологиялық рет',
+                    allowRetry: true
+                });
                 const list = document.getElementById('timeline-events-list');
                 if (list) {
                     list.classList.add('animate-shake');
@@ -6509,6 +6789,14 @@
                     state.gameData.score += points;
                     memoryState.combo = Math.min(3, memoryState.combo + 1);
                     updateHudScore();
+                    const memIdx = Number(e1.dataset.id);
+                    const memItem = (state.gameData.runItems || [])[memIdx];
+                    liveReportStep(true, points, memItem?.pair2 || e2.innerText.trim(), {
+                        item: memItem,
+                        itemIndex: liveItemIndex(memItem, memIdx),
+                        questionLabel: memItem ? `${memItem.pair} ↔ ${memItem.pair2}` : e1.innerText.trim(),
+                        allowRetry: true
+                    });
                     
                     const scoreDisplay = document.getElementById('mem-score-display');
                     if (scoreDisplay) scoreDisplay.innerText = state.gameData.score;
@@ -6534,6 +6822,14 @@
                     }
                 } else {
                     playSfx('wrong');
+                    const wrongMemIdx = Number(e1.dataset.id);
+                    const wrongMemItem = (state.gameData.runItems || [])[wrongMemIdx];
+                    liveReportStep(false, 0, e2.innerText.trim(), {
+                        item: wrongMemItem,
+                        itemIndex: liveItemIndex(wrongMemItem, wrongMemIdx),
+                        questionLabel: wrongMemItem ? `${wrongMemItem.pair} ↔ ${wrongMemItem.pair2}` : e1.innerText.trim(),
+                        allowRetry: true
+                    });
                     memoryState.combo = 1;
                     setTimeout(() => {
                         e1.classList.remove('is-flipped');
@@ -6678,6 +6974,12 @@
                 wordSearchState.foundWords.push(matchedWord);
                 state.gameData.score += 35;
                 updateHudScore();
+                const wsIdx = wordSearchState.words.indexOf(matchedWord);
+                liveReportStep(true, 35, matchedWord, {
+                    itemIndex: wsIdx >= 0 ? wsIdx : wordSearchState.foundWords.length - 1,
+                    questionLabel: 'Сөз #' + ((wsIdx >= 0 ? wsIdx : wordSearchState.foundWords.length - 1) + 1),
+                    allowRetry: true
+                });
 
                 const scoreEl = document.getElementById('ws-score');
                 if (scoreEl) scoreEl.innerText = state.gameData.score;
@@ -6835,6 +7137,16 @@
 
         function checkClozeResults(rawText) {
             const isAllCorrect = clozeState.userAnswers.every((ans, idx) => ans === clozeState.correctAnswers[idx]);
+            const perBlankPts = Math.max(10, Math.round(50 / Math.max(1, clozeState.correctAnswers.length)));
+            clozeState.correctAnswers.forEach((correctWord, idx) => {
+                const userWord = clozeState.userAnswers[idx] || '';
+                const ok = userWord === correctWord;
+                liveReportStep(ok, ok ? perBlankPts : 0, userWord, {
+                    itemIndex: idx,
+                    questionLabel: 'Бос орын #' + (idx + 1),
+                    allowRetry: true
+                });
+            });
 
             if (isAllCorrect) {
                 playSfx('correct');
@@ -7072,6 +7384,7 @@
                 playSfx('win');
                 state.gameData.score += 50;
                 updateHudScore();
+                liveReportStep(true, 50, builtWord, { allowRetry: true });
 
                 const container = document.getElementById('anagram-slots-container');
                 if (container) {
@@ -7086,6 +7399,7 @@
                 }, 1000);
             } else {
                 playSfx('wrong');
+                liveReportStep(false, 0, builtWord, { allowRetry: true });
                 const container = document.getElementById('anagram-slots-container');
                 if (container) {
                     Array.from(container.children).forEach(el => {
@@ -7188,10 +7502,12 @@
                 playSfx('win');
                 state.gameData.score += 50;
                 updateHudScore();
+                liveReportStep(true, 50, built, { allowRetry: true });
                 state.gameData.step++;
                 setTimeout(() => runEngineSentence(document.getElementById('game-canvas')), 900);
             } else {
                 playSfx('wrong');
+                liveReportStep(false, 0, built, { allowRetry: true });
                 alert('Сөйлем реті әлі дұрыс емес. Қайта реттеп көріңіз!');
             }
         }
@@ -7262,6 +7578,9 @@
                 liq.className = 'w-full bg-gradient-to-t from-indigo-500 to-teal-400 text-white rounded-b-[40px] flex items-center justify-center text-xs font-mono font-black shadow-lg transition-all duration-500';
             }
             
+            if (!needed.includes(r)) {
+                liveReportStep(false, 0, r, { allowRetry: true });
+            }
             if (needed.every(n => mixedReagents.includes(n))) {
                 playSfx('win');
                 if (liq) {
@@ -7270,6 +7589,7 @@
                 }
                 state.gameData.score += 50;
                 updateHudScore();
+                liveReportStep(true, 50, mixedReagents.join(' + '), { allowRetry: true });
                 setTimeout(() => {
                     state.gameData.step++;
                     runEngineReaction(document.getElementById('game-canvas'));
@@ -7357,12 +7677,14 @@
                 if (beam) beam.style.transform = 'rotate(0deg)';
                 state.gameData.score += 50;
                 updateHudScore();
+                liveReportStep(true, 50, 'x = ' + val, { allowRetry: true });
                 setTimeout(() => {
                     state.gameData.step++;
                     runEngineScale(document.getElementById('game-canvas'));
                 }, 900);
             } else {
                 playSfx('wrong');
+                liveReportStep(false, 0, 'x = ' + val, { allowRetry: true });
                 const diff = (val - target) * 3;
                 if (beam) beam.style.transform = `rotate(${diff > 0 ? 12 : -12}deg)`;
             }
@@ -7450,12 +7772,14 @@
                 playSfx('correct');
                 state.gameData.score += 50;
                 updateHudScore();
+                liveReportStep(true, 50, selected, { allowRetry: true });
                 setTimeout(() => {
                     state.gameData.step++;
                     runEngineEquation(document.getElementById('game-canvas'));
                 }, 700);
             } else {
                 playSfx('wrong');
+                liveReportStep(false, 0, selected, { allowRetry: true });
             }
         }
 
@@ -7637,6 +7961,12 @@
             await window.AshyqAuth.ready;
             try {
                 const params = new URLSearchParams(window.location.search);
+                const liveCode = params.get('live') || params.get('pin');
+                if (liveCode && window.AshyqLive) {
+                    render();
+                    window.AshyqLive.openJoinModal(liveCode);
+                    return;
+                }
                 const template = params.get('template');
                 const gameId = params.get('gameId');
                 const payload = params.get('payload') || params.get('data');
@@ -7813,6 +8143,8 @@
         }
     </script>
 
+    <script src="src/vendor/qr-svg.js?v=1"></script>
+    <script src="src/features/games/live-session.js?v=1"></script>
     <script src="src/features/auth/auth.js?v=5"></script>
     <script src="translator.js"></script>
 </body>

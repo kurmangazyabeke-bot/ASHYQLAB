@@ -17,7 +17,13 @@ const schema=[
  `CREATE INDEX IF NOT EXISTS ashyq_signin_days_date ON ashyq_signin_days(day)`,
  `CREATE TABLE IF NOT EXISTS ashyq_admin_audit (id BIGSERIAL PRIMARY KEY,actor_id TEXT NOT NULL,target_id TEXT NOT NULL,action TEXT NOT NULL,created_at BIGINT NOT NULL)`,
  `CREATE TABLE IF NOT EXISTS ashyq_maintenance (section TEXT PRIMARY KEY,until_at BIGINT,updated_at BIGINT NOT NULL,updated_by TEXT NOT NULL)`,
- `CREATE TABLE IF NOT EXISTS ashyq_limits (key TEXT PRIMARY KEY,count INTEGER NOT NULL,expires_at BIGINT NOT NULL)`
+ `CREATE TABLE IF NOT EXISTS ashyq_limits (key TEXT PRIMARY KEY,count INTEGER NOT NULL,expires_at BIGINT NOT NULL)`,
+ `CREATE TABLE IF NOT EXISTS ashyq_live_sessions (id TEXT PRIMARY KEY,code TEXT UNIQUE NOT NULL,host_token_hash TEXT NOT NULL,host_user_id TEXT REFERENCES ashyq_users(id) ON DELETE SET NULL,title TEXT NOT NULL,template TEXT NOT NULL,game_payload JSONB NOT NULL,items_meta JSONB NOT NULL DEFAULT '[]',status TEXT NOT NULL DEFAULT 'lobby' CHECK(status IN ('lobby','active','ended')),mode TEXT NOT NULL DEFAULT 'game' CHECK(mode IN ('game','review')),created_at BIGINT NOT NULL,started_at BIGINT,ended_at BIGINT,expires_at BIGINT NOT NULL)`,
+ `CREATE INDEX IF NOT EXISTS ashyq_live_sessions_expiry ON ashyq_live_sessions(expires_at)`,
+ `CREATE TABLE IF NOT EXISTS ashyq_live_participants (id TEXT PRIMARY KEY,session_id TEXT NOT NULL REFERENCES ashyq_live_sessions(id) ON DELETE CASCADE,player_token_hash TEXT NOT NULL,name TEXT NOT NULL,avatar TEXT NOT NULL DEFAULT '🎓',score INTEGER NOT NULL DEFAULT 0,correct_count INTEGER NOT NULL DEFAULT 0,wrong_count INTEGER NOT NULL DEFAULT 0,answered_count INTEGER NOT NULL DEFAULT 0,streak INTEGER NOT NULL DEFAULT 0,max_streak INTEGER NOT NULL DEFAULT 0,finished BOOLEAN NOT NULL DEFAULT FALSE,joined_at BIGINT NOT NULL,last_seen_at BIGINT NOT NULL,finished_at BIGINT)`,
+ `CREATE INDEX IF NOT EXISTS ashyq_live_participants_session ON ashyq_live_participants(session_id,score DESC,joined_at ASC)`,
+ `CREATE TABLE IF NOT EXISTS ashyq_live_answers (id BIGSERIAL PRIMARY KEY,session_id TEXT NOT NULL REFERENCES ashyq_live_sessions(id) ON DELETE CASCADE,participant_id TEXT NOT NULL REFERENCES ashyq_live_participants(id) ON DELETE CASCADE,item_index INTEGER NOT NULL,question_label TEXT NOT NULL DEFAULT '',is_correct BOOLEAN NOT NULL,points INTEGER NOT NULL DEFAULT 0,answer_text TEXT NOT NULL DEFAULT '',answered_at BIGINT NOT NULL,UNIQUE(participant_id,item_index))`,
+ `CREATE INDEX IF NOT EXISTS ashyq_live_answers_session ON ashyq_live_answers(session_id,item_index)`
 ];
 export async function ready(){if(!initializing)initializing=connection().transaction(schema.map(statement=>connection().query(statement))).catch(error=>{initializing=null;throw error;});return initializing;}
 export async function query(statement,params=[]){await ready();return connection().query(statement,params);}
