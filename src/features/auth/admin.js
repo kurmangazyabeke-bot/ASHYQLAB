@@ -324,7 +324,12 @@ $('#admin-main').addEventListener('click', async event => {
   if (button.hasAttribute('data-block-account')) {
     const user = detail.user;
     const blocked = !user.blockedAt;
-    if (blocked && !confirm('Заблокировать «' + user.name + '» и завершить активные сессии?')) return;
+    if (blocked) {
+  const ok = window.AshyqNotify
+   ? await window.AshyqNotify.confirm('Заблокировать «' + user.name + '» и завершить активные сессии?', { danger: true })
+   : confirm('Заблокировать «' + user.name + '» и завершить активные сессии?');
+  if (!ok) return;
+ }
     button.disabled = true;
     try {
       await auth.api('admin', {action: 'status', userId: user.id, blocked});

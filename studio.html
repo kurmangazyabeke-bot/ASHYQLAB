@@ -1398,8 +1398,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <link rel="stylesheet" href="/src/styles/app-install.css">
   <script type="module" src="/src/features/pwa/install.js"></script>
-  <link rel="stylesheet" href="src/styles/platform-unified.css?v=6">
-  <script src="src/features/platform/theme-sync.js?v=4"></script>
+  <link rel="stylesheet" href="src/styles/platform-unified.css?v=7">
+  <script src="src/features/platform/theme-sync.js?v=5"></script>
 </head>
 <body class="mobile-platform studio-app min-h-screen flex flex-col relative">
 
@@ -7156,7 +7156,7 @@
                 renderWinScreen(document.getElementById('game-canvas'), 50, true);
             } else {
                 playSfx('wrong');
-                alert('Кейбір бос орындар дұрыс толтырылмаған. Қайта тексеріп көріңіз!');
+                window.AshyqNotify.alert('Кейбір бос орындар дұрыс толтырылмаған. Қайта тексеріп көріңіз!', { tone: 'warning' });
             }
         }
 
@@ -7508,7 +7508,7 @@
             } else {
                 playSfx('wrong');
                 liveReportStep(false, 0, built, { allowRetry: true });
-                alert('Сөйлем реті әлі дұрыс емес. Қайта реттеп көріңіз!');
+                window.AshyqNotify.alert('Сөйлем реті әлі дұрыс емес. Қайта реттеп көріңіз!', { tone: 'warning' });
             }
         }
 

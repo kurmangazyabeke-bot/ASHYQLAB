@@ -465,9 +465,12 @@
     }
   }
 
-  function closeHostOverlay(force = false) {
+  async function closeHostOverlay(force = false) {
     if (!force && hostState.data?.session?.status === 'active') {
-      if (!confirm(t('confirmCloseHost'))) return;
+      const ok = window.AshyqNotify
+        ? await window.AshyqNotify.confirm(t('confirmCloseHost'), { danger: true })
+        : confirm(t('confirmCloseHost'));
+      if (!ok) return;
     }
     stopHostPolling();
     hostState.active = false;

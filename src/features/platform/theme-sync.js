@@ -593,6 +593,246 @@
       .observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   }
 
+  // =========================================================================
+  // ASHYQLAB BRANDED PLATFORM DIALOG & TOAST SYSTEM (NO BROWSER POPUPS)
+  // =========================================================================
+  const DIALOG_COPY = {
+    kk: {
+      info: 'Хабарлама',
+      warning: 'Назар аударыңыз',
+      error: 'Қате',
+      success: 'Сәтті',
+      close: 'Жабу',
+      cancel: 'Болдырмау',
+      confirm: 'Растау'
+    },
+    ru: {
+      info: 'Уведомление',
+      warning: 'Внимание',
+      error: 'Ошибка',
+      success: 'Успешно',
+      close: 'Закрыть',
+      cancel: 'Отмена',
+      confirm: 'Подтвердить'
+    },
+    en: {
+      info: 'Notice',
+      warning: 'Attention',
+      error: 'Error',
+      success: 'Success',
+      close: 'Close',
+      cancel: 'Cancel',
+      confirm: 'Confirm'
+    }
+  };
+
+  function detectMessageTone(text, explicit) {
+    if (explicit && ['info', 'warning', 'error', 'success'].includes(explicit)) return explicit;
+    const s = String(text || '').toLowerCase();
+    if (/🎉|🏆|поздравля|изумительн|сәтті|успешно|керемет|success/.test(s)) return 'success';
+    if (/сбой|ошибк|не удалось|қате|failed|error/.test(s)) return 'error';
+    if (/дұрыс емес|дұрыс толтырылмаған|кем дегенде|алдымен|қайта|неверн|внимательн|сначала/.test(s)) return 'warning';
+    return 'info';
+  }
+
+  function toneIcon(tone) {
+    if (tone === 'success') return '✓';
+    if (tone === 'error') return '✕';
+    if (tone === 'warning') return '!';
+    return 'i';
+  }
+
+  const dialogQueue = [];
+  let dialogOpen = false;
+
+  function flushDialogQueue() {
+    if (dialogOpen || !dialogQueue.length) return;
+    if (!document.body) {
+      document.addEventListener('DOMContentLoaded', flushDialogQueue, { once: true });
+      return;
+    }
+
+    dialogOpen = true;
+    const req = dialogQueue.shift();
+    const lang = currentLang();
+    const copy = DIALOG_COPY[lang] || DIALOG_COPY.kk;
+    const tone = detectMessageTone(req.message, req.tone);
+
+    const backdrop = document.createElement('div');
+    backdrop.className = 'ashyq-dialog-backdrop';
+    backdrop.setAttribute('role', 'dialog');
+    backdrop.setAttribute('aria-modal', 'true');
+
+    const card = document.createElement('div');
+    card.className = 'ashyq-dialog-card';
+
+    const head = document.createElement('div');
+    head.className = 'ashyq-dialog-head';
+
+    const brand = document.createElement('div');
+    brand.className = 'ashyq-dialog-brand';
+    const logo = document.createElement('img');
+    logo.className = 'ashyq-dialog-logo';
+    logo.src = 'assets/logo-book.png';
+    logo.alt = 'AshyqLab';
+    const brandName = document.createElement('span');
+    brandName.className = 'ashyq-dialog-brand-name';
+    brandName.textContent = 'AshyqLab';
+    brand.append(logo, brandName);
+
+    const badge = document.createElement('span');
+    badge.className = 'ashyq-dialog-badge tone-' + tone;
+    badge.textContent = toneIcon(tone) + ' ' + (req.title || copy[tone] || copy.info);
+
+    head.append(brand, badge);
+
+    const msgEl = document.createElement('p');
+    msgEl.className = 'ashyq-dialog-msg';
+    msgEl.textContent = String(req.message ?? '');
+
+    const actions = document.createElement('div');
+    actions.className = 'ashyq-dialog-actions';
+
+    function closeWith(val) {
+      window.removeEventListener('keydown', onKey);
+      backdrop.remove();
+      dialogOpen = false;
+      try { req.resolve(val); } catch {}
+      flushDialogQueue();
+    }
+
+    function onKey(e) {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        closeWith(false);
+      } else if (e.key === 'Enter' && req.kind === 'alert') {
+        e.preventDefault();
+        closeWith(true);
+      }
+    }
+
+    if (req.kind === 'confirm') {
+      const cancelBtn = document.createElement('button');
+      cancelBtn.type = 'button';
+      cancelBtn.className = 'ashyq-dialog-btn ashyq-dialog-btn--secondary';
+      cancelBtn.textContent = req.cancelText || copy.cancel;
+      cancelBtn.addEventListener('click', () => closeWith(false));
+
+      const okBtn = document.createElement('button');
+      okBtn.type = 'button';
+      okBtn.className = 'ashyq-dialog-btn ' + (req.danger ? 'ashyq-dialog-btn--danger' : 'ashyq-dialog-btn--primary');
+      okBtn.textContent = req.confirmText || copy.confirm;
+      okBtn.addEventListener('click', () => closeWith(true));
+
+      actions.append(cancelBtn, okBtn);
+      setTimeout(() => okBtn.focus(), 20);
+    } else {
+      const okBtn = document.createElement('button');
+      okBtn.type = 'button';
+      okBtn.className = 'ashyq-dialog-btn ashyq-dialog-btn--primary';
+      okBtn.textContent = req.okText || copy.close;
+      okBtn.addEventListener('click', () => closeWith(true));
+
+      actions.append(okBtn);
+      setTimeout(() => okBtn.focus(), 20);
+    }
+
+    backdrop.addEventListener('click', (e) => {
+      if (e.target === backdrop) closeWith(req.kind === 'alert');
+    });
+    window.addEventListener('keydown', onKey);
+
+    card.append(head, msgEl, actions);
+    backdrop.appendChild(card);
+    document.body.appendChild(backdrop);
+  }
+
+  function platformAlert(message, opts = {}) {
+    return new Promise(resolve => {
+      dialogQueue.push({
+        kind: 'alert',
+        message: String(message ?? ''),
+        tone: opts.tone,
+        title: opts.title,
+        okText: opts.okText,
+        resolve
+      });
+      flushDialogQueue();
+    });
+  }
+
+  function platformConfirm(message, opts = {}) {
+    return new Promise(resolve => {
+      dialogQueue.push({
+        kind: 'confirm',
+        message: String(message ?? ''),
+        tone: opts.tone || 'warning',
+        title: opts.title,
+        confirmText: opts.confirmText,
+        cancelText: opts.cancelText,
+        danger: Boolean(opts.danger),
+        resolve
+      });
+      flushDialogQueue();
+    });
+  }
+
+  function platformToast(message, tone, durationMs = 3600) {
+    if (!document.body) {
+      document.addEventListener('DOMContentLoaded', () => platformToast(message, tone, durationMs), { once: true });
+      return;
+    }
+    const resolvedTone = detectMessageTone(message, tone);
+    let stack = document.getElementById('ashyqToastStack');
+    if (!stack) {
+      stack = document.createElement('div');
+      stack.id = 'ashyqToastStack';
+      stack.className = 'ashyq-toast-stack';
+      document.body.appendChild(stack);
+    }
+
+    const item = document.createElement('div');
+    item.className = 'ashyq-toast-item tone-' + resolvedTone;
+
+    const logo = document.createElement('img');
+    logo.className = 'ashyq-dialog-logo';
+    logo.src = 'assets/logo-book.png';
+    logo.alt = 'AshyqLab';
+
+    const text = document.createElement('span');
+    text.textContent = String(message ?? '');
+
+    const closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
+    closeBtn.className = 'ashyq-toast-close';
+    closeBtn.textContent = '✕';
+    closeBtn.setAttribute('aria-label', 'Close');
+
+    const removeItem = () => {
+      item.remove();
+      if (stack && !stack.children.length) stack.remove();
+    };
+    closeBtn.addEventListener('click', removeItem);
+
+    item.append(logo, text, closeBtn);
+    stack.appendChild(item);
+
+    if (durationMs > 0) setTimeout(removeItem, durationMs);
+  }
+
+  window.AshyqNotify = {
+    alert: platformAlert,
+    confirm: platformConfirm,
+    toast: platformToast
+  };
+
+  if (!window.__ashyqNativeAlert) {
+    window.__ashyqNativeAlert = window.alert.bind(window);
+    window.alert = function (msg) {
+      platformAlert(msg);
+    };
+  }
+
   // Apply theme immediately before first paint
   applyTheme(getSavedTheme(), false);
 

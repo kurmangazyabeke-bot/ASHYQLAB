@@ -931,8 +931,11 @@ document.addEventListener('DOMContentLoaded', async function () {
 
     // ── Clear Document ──
     if (btnClearDoc) {
-        btnClearDoc.addEventListener('click', () => {
-            if (confirm('Құжатты тазартып, жаңадан бастағыңыз келе ме?')) {
+        btnClearDoc.addEventListener('click', async () => {
+            const ok = window.AshyqNotify
+                ? await window.AshyqNotify.confirm('Құжатты тазартып, жаңадан бастағыңыз келе ме?', { danger: true })
+                : confirm('Құжатты тазартып, жаңадан бастағыңыз келе ме?');
+            if (ok) {
                 a4DocumentPaper.innerHTML = `<div class="doc-header-block"><h1 class="doc-main-title">ЖАҢА ҚҰЖАТ</h1><p style="text-align:center;">Мәтінді осында жазыңыз немесе сол жақтан ИИ көмегімен генерациялаңыз...</p></div>`;
                 showToast('Құжат тазартылды', 'info');
                 triggerAutoSave();
@@ -1110,7 +1113,10 @@ document.addEventListener('DOMContentLoaded', async function () {
         aiActionTranslate.addEventListener('click', async () => {
             const currentLang = selectLanguage.value;
             const targetLang = currentLang === 'Қазақша' ? 'Русский' : (currentLang === 'Русский' ? 'English' : 'Қазақша');
-            if (confirm(`Құжатты «${targetLang}» тіліне аударуды қалайсыз ба?`)) {
+            const ok = window.AshyqNotify
+                ? await window.AshyqNotify.confirm(`Құжатты «${targetLang}» тіліне аударуды қалайсыз ба?`)
+                : confirm(`Құжатты «${targetLang}» тіліне аударуды қалайсыз ба?`);
+            if (ok) {
                 selectLanguage.value = targetLang;
                 await performSmartAIAction('translate', `Құжаттың барлық мазмұнын ${targetLang} тіліне ресми педагогикалық терминологияны сақтай отырып кәсіби аудару`);
             }
@@ -1262,8 +1268,11 @@ ${currentHtml}
     }
 
     if (btnClearAllHistory) {
-        btnClearAllHistory.addEventListener('click', () => {
-            if (confirm('Барлық сақталған құжаттар тарихын өшіргіңіз келе ме?')) {
+        btnClearAllHistory.addEventListener('click', async () => {
+            const ok = window.AshyqNotify
+                ? await window.AshyqNotify.confirm('Барлық сақталған құжаттар тарихын өшіргіңіз келе ме?', { danger: true })
+                : confirm('Барлық сақталған құжаттар тарихын өшіргіңіз келе ме?');
+            if (ok) {
                 localStorage.removeItem(('ashyq_doc_history:' + (window.AshyqAuth?.currentUser?.id || 'guest')));
                 renderHistoryList();
                 showToast('Тарих тазартылды', 'info');
