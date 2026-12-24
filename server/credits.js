@@ -14,6 +14,7 @@ export const CREDIT_COSTS = Object.freeze({
   ai_doc_edit: 5,
   ai_slide_regenerate: 5,
   ai_image_generate: 5,
+  ai_notebook_check: 5,
   document_create: 15,
   game_create: 15,
   presentation_create: 20

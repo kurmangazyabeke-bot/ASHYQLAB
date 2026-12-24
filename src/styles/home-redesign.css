@@ -15,7 +15,7 @@
   --trust-border: rgba(255, 255, 255, 0.4);
   --trust-text: #c4c2c3;
   --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
-  --font-display: "BubbledotICG-FinePos", "Pixelify Sans", ui-monospace, monospace;
+  --font-display: "Unbounded", "Inter", system-ui, sans-serif;
 }
 
 html.ashyq-home-html {
@@ -116,7 +116,7 @@ body.ashyq-home-v3 *::after {
   z-index: 40;
   flex-shrink: 0;
   width: 100%;
-  max-width: 980px;
+  max-width: 1080px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -162,7 +162,7 @@ body.ashyq-home-v3 *::after {
 /* White Nav Pill */
 .hero-nav-pill {
   flex: 1 1 auto;
-  max-width: 580px;
+  max-width: 680px;
   height: clamp(44px, 5vw, 48px);
   padding: 4px 10px;
   border-radius: 999px;
@@ -180,10 +180,10 @@ body.ashyq-home-v3 *::after {
   align-items: center;
   justify-content: center;
   height: 100%;
-  padding: 0 clamp(8px, 1.2vw, 14px);
+  padding: 0 clamp(6px, 0.95vw, 12px);
   font-family: var(--font-sans);
   font-weight: 500;
-  font-size: clamp(12.5px, 1.25vw, 14.5px);
+  font-size: clamp(12px, 1.1vw, 14px);
   letter-spacing: -0.01em;
   color: var(--nav-text);
   text-decoration: none;
@@ -672,35 +672,61 @@ body.ashyq-home-v3 .hero-mobile-lang .lang-segment.active {
   white-space: nowrap;
 }
 
-/* Retro Dot-Matrix Solid White Headline */
+/* Sculpted Neo-Futuristic Iridescent Display Headline */
 .hero-headline {
   margin: 0 0 clamp(14px, 2.2vh, 22px);
   font-family: var(--font-display);
-  font-weight: 400;
-  font-size: clamp(28px, 5.8vw, 76px);
-  line-height: 1.12;
-  letter-spacing: -0.04em;
+  font-weight: 700;
+  font-size: clamp(24px, 4.4vw, 60px);
+  line-height: 1.16;
+  letter-spacing: -0.03em;
   color: #ffffff;
-  overflow: hidden;
+  overflow: visible;
   max-width: 100%;
 }
 
 .hero-headline-line {
   display: block;
   white-space: nowrap;
-  color: #ffffff;
+  background-image: linear-gradient(
+    120deg,
+    #ffffff 0%,
+    #e0e7ff 32%,
+    #f5d0fe 60%,
+    #bae6fd 84%,
+    #ffffff 100%
+  );
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  filter: drop-shadow(0 0 26px rgba(167, 139, 250, 0.28));
   opacity: 0;
   transform: translateY(14px);
-  animation: heroHeadlineFade 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation:
+    heroHeadlineFade 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards,
+    ashyqPrismFlow 9s ease-in-out infinite;
 }
 
 .hero-headline-line:nth-child(1) {
-  font-size: 1.28em;
-  line-height: 1.04;
-  margin-bottom: 4px;
-  animation-delay: 0.12s;
+  font-size: 1.24em;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.08;
+  margin-bottom: 6px;
+  animation-delay: 0.12s, 0s;
 }
-.hero-headline-line:nth-child(2) { animation-delay: 0.3s; }
+.hero-headline-line:nth-child(2) {
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  animation-delay: 0.3s, 1.5s;
+}
+
+@keyframes ashyqPrismFlow {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
 
 @keyframes heroHeadlineFade {
   to {
@@ -1162,7 +1188,7 @@ body.ashyq-home-v3 .home-history-link:hover {
 /* AI & Creative Hub Cards */
 body.ashyq-home-v3 .showcase-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
   gap: 14px;
   margin: 0 0 32px;
 }
@@ -2322,40 +2348,41 @@ html[data-theme="light"] .hero-headline {
   box-shadow: none;
   color: transparent;
   filter:
-    drop-shadow(0 1px 0 rgba(131, 24, 67, 0.55))
-    drop-shadow(0 2px 6px rgba(157, 23, 77, 0.34))
-    drop-shadow(0 4px 16px rgba(190, 24, 93, 0.22));
+    drop-shadow(0 10px 26px rgba(79, 70, 229, 0.16))
+    drop-shadow(0 2px 6px rgba(219, 39, 119, 0.12));
 }
 
 html[data-theme="light"] .hero-headline-line {
   background-image: linear-gradient(
-    115deg,
-    #fff7fa 0%,
-    #f490b8 24%,
-    #d94b89 50%,
-    #ffeaf2 74%,
-    #e66da2 100%
+    120deg,
+    #1e1b4b 0%,
+    #4338ca 24%,
+    #9333ea 50%,
+    #db2777 76%,
+    #1e1b4b 100%
   );
-  background-size: 200% auto;
+  background-size: 220% auto;
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
   color: transparent;
-  -webkit-text-stroke: 1.25px rgba(131, 24, 67, 0.62);
+  -webkit-text-stroke: 0;
   filter: none;
 }
 
 @media (max-width: 720px) {
-  html[data-theme="light"] .hero-headline {
+  html[data-theme="light"] .hero-headline,
+  .hero-headline {
     padding: 0;
-    font-size: clamp(24px, 7.6vw, 44px);
+    font-size: clamp(20px, 6.2vw, 38px);
   }
 }
 
 @media (max-width: 420px) {
-  html[data-theme="light"] .hero-headline {
+  html[data-theme="light"] .hero-headline,
+  .hero-headline {
     padding: 0;
-    font-size: clamp(22px, 7.4vw, 34px);
+    font-size: clamp(18px, 5.8vw, 28px);
   }
 }
 

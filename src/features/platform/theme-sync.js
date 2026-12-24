@@ -18,6 +18,7 @@
       slides: 'Слайдтар',
       docs: 'Құжаттар',
       games: 'Ойындар',
+      check: 'Тексеру',
       history: 'Тарих атласы',
       signIn: 'Кіру / Тіркелу',
       account: 'Жеке кабинет'
@@ -29,6 +30,7 @@
       slides: 'Слайды',
       docs: 'Документы',
       games: 'Игры',
+      check: 'Проверка',
       history: 'Атлас истории',
       signIn: 'Войти / Регистрация',
       account: 'Личный кабинет'
@@ -40,6 +42,7 @@
       slides: 'Slides',
       docs: 'Docs',
       games: 'Games',
+      check: 'AI Check',
       history: 'History Atlas',
       signIn: 'Sign in / Register',
       account: 'My Account'
@@ -52,7 +55,8 @@
     { key: 'subjects', href: 'subjects.html' },
     { key: 'slides', href: 'presentation.html' },
     { key: 'docs', href: 'docs.html' },
-    { key: 'games', href: 'studio.html' }
+    { key: 'games', href: 'studio.html' },
+    { key: 'check', href: 'checker.html' }
   ];
 
   function detectActiveNavKey() {
@@ -62,6 +66,7 @@
     if (file === 'presentation.html') return 'slides';
     if (file === 'docs.html') return 'docs';
     if (file === 'studio.html') return 'games';
+    if (file === 'checker.html') return 'check';
     if (['account.html', 'admin.html', 'offline.html'].includes(file)) return '';
     return 'labs';
   }

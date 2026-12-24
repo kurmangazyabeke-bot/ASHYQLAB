@@ -6,6 +6,7 @@
    ========================================================================== */
 
 @import url('./platform-tokens.css');
+@import url('https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700;800&display=swap');
 
 :root {
   --u-bg: #fafafa;
@@ -20,7 +21,7 @@
   --u-pill-dark-hover: #27272a;
   --u-pill-dark-text: #ffffff;
   --u-nav-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
-  --u-display: 'BubbledotICG-FinePos', 'Pixelify Sans', ui-monospace, monospace;
+  --u-display: 'Unbounded', 'Inter', system-ui, sans-serif;
 }
 
 :root[data-theme="dark"] {
@@ -126,19 +127,25 @@ body:not(.ashyq-home-v3) .account-welcome h1,
 body:not(.ashyq-home-v3) .glass-header h1,
 body:not(.ashyq-home-v3) .physics-hero h1,
 body:not(.ashyq-home-v3) .photo-credits-hero h1,
+body.checker-page .checker-hero h1,
 body:not(.ashyq-home-v3):has(#save-studio-game) h1,
 body:not(.ashyq-home-v3) main > h1,
 body:not(.ashyq-home-v3) main > header h1,
 body:not(.ashyq-home-v3) .hero h1,
 body:not(.ashyq-home-v3) .lab-title {
   font-family: var(--u-display) !important;
-  font-weight: 400 !important;
-  letter-spacing: -0.04em !important;
-  line-height: 1.08 !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.03em !important;
+  line-height: 1.16 !important;
   color: #ffffff;
 }
 
-/* Dark Mode: Solid crisp white dot-matrix headline (identical to index.html) */
+@keyframes ashyqUnifiedPrism {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+/* Dark Mode: Luminous starlight-aurora sculpted headline (identical to index.html) */
 :root[data-theme="dark"] body:not(.ashyq-home-v3) .subjects-hero h1,
 :root[data-theme="dark"] body:not(.ashyq-home-v3) .catalog-hero h1,
 :root[data-theme="dark"] body:not(.ashyq-home-v3) .experiment-topbar .experiment-title,
@@ -149,18 +156,30 @@ body:not(.ashyq-home-v3) .lab-title {
 :root[data-theme="dark"] body:not(.ashyq-home-v3) .glass-header h1,
 :root[data-theme="dark"] body:not(.ashyq-home-v3) .physics-hero h1,
 :root[data-theme="dark"] body:not(.ashyq-home-v3) .photo-credits-hero h1,
+:root[data-theme="dark"] body.checker-page .checker-hero h1,
 :root[data-theme="dark"] body:not(.ashyq-home-v3):has(#save-studio-game) h1,
 :root[data-theme="dark"] body:not(.ashyq-home-v3) main > h1,
 :root[data-theme="dark"] body:not(.ashyq-home-v3) main > header h1,
 :root[data-theme="dark"] body:not(.ashyq-home-v3) .hero h1 {
-  color: #ffffff !important;
-  -webkit-text-fill-color: #ffffff !important;
-  background: none !important;
+  background-image: linear-gradient(
+    120deg,
+    #ffffff 0%,
+    #e0e7ff 34%,
+    #f5d0fe 62%,
+    #bae6fd 86%,
+    #ffffff 100%
+  ) !important;
+  background-size: 220% auto !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  color: transparent !important;
   -webkit-text-stroke: 0 !important;
-  filter: none !important;
+  filter: drop-shadow(0 0 22px rgba(167, 139, 250, 0.25)) !important;
+  animation: ashyqUnifiedPrism 9s ease-in-out infinite;
 }
 
-/* Light Mode: High-contrast milky-pink & milky-white gradient headline (identical to index.html) */
+/* Light Mode: Sculpted iridescent Indigo-Violet-Rose prism headline (identical to index.html) */
 :root[data-theme="light"] body:not(.ashyq-home-v3) .subjects-hero h1,
 :root[data-theme="light"] body:not(.ashyq-home-v3) .catalog-hero h1,
 :root[data-theme="light"] body:not(.ashyq-home-v3) .experiment-topbar .experiment-title,
@@ -169,6 +188,7 @@ body:not(.ashyq-home-v3) .lab-title {
 :root[data-theme="light"] body:not(.ashyq-home-v3) .glass-header h1,
 :root[data-theme="light"] body:not(.ashyq-home-v3) .physics-hero h1,
 :root[data-theme="light"] body:not(.ashyq-home-v3) .photo-credits-hero h1,
+:root[data-theme="light"] body.checker-page .checker-hero h1,
 :root[data-theme="light"] body:not(.ashyq-home-v3):has(#save-studio-game) h1,
 :root[data-theme="light"] body:not(.ashyq-home-v3) main > h1,
 :root[data-theme="light"] body:not(.ashyq-home-v3) main > header h1,
@@ -176,23 +196,23 @@ body:not(.ashyq-home-v3) .lab-title {
 :root[data-theme="light"] body[data-account-page] .account-hero h1,
 :root[data-theme="light"] body[data-account-page] .account-welcome h1 {
   background-image: linear-gradient(
-    115deg,
-    #fff7fa 0%,
-    #f490b8 24%,
-    #d94b89 50%,
-    #ffeaf2 74%,
-    #e66da2 100%
+    120deg,
+    #1e1b4b 0%,
+    #4338ca 26%,
+    #9333ea 52%,
+    #db2777 78%,
+    #1e1b4b 100%
   ) !important;
-  background-size: 200% auto !important;
+  background-size: 220% auto !important;
   -webkit-background-clip: text !important;
   background-clip: text !important;
   -webkit-text-fill-color: transparent !important;
   color: transparent !important;
-  -webkit-text-stroke: 1.15px rgba(131, 24, 67, 0.62) !important;
+  -webkit-text-stroke: 0 !important;
   filter:
-    drop-shadow(0 1px 0 rgba(131, 24, 67, 0.55))
-    drop-shadow(0 2px 6px rgba(157, 23, 77, 0.34))
-    drop-shadow(0 4px 16px rgba(190, 24, 93, 0.22)) !important;
+    drop-shadow(0 8px 22px rgba(79, 70, 229, 0.14))
+    drop-shadow(0 2px 5px rgba(219, 39, 119, 0.10)) !important;
+  animation: ashyqUnifiedPrism 9s ease-in-out infinite;
 }
 
 /* Light Mode: Crisp pure black page descriptions right under page titles */
@@ -201,7 +221,8 @@ body:not(.ashyq-home-v3) .lab-title {
 :root[data-theme="light"] body:not(.ashyq-home-v3) .atlas-intro p,
 :root[data-theme="light"] body:not(.ashyq-home-v3) .slideai-welcome p,
 :root[data-theme="light"] body:not(.ashyq-home-v3):has(#save-studio-game) main p,
-:root[data-theme="light"] body:not(.ashyq-home-v3) .photo-credits-hero p {
+:root[data-theme="light"] body:not(.ashyq-home-v3) .photo-credits-hero p,
+:root[data-theme="light"] body.checker-page .checker-hero p {
   color: #000000 !important;
   font-weight: 500;
 }
@@ -782,17 +803,35 @@ body.slideai-page .slideai-welcome {
 
 body.docs-app .docs-header .brand-title {
   font-family: var(--u-display) !important;
-  font-weight: 400 !important;
-  letter-spacing: -0.02em;
+  font-weight: 700 !important;
+  letter-spacing: -0.025em;
 }
 
 :root[data-theme="light"] body.docs-app .docs-header .brand-title {
-  background-image: linear-gradient(115deg, #fff7fa 0%, #f490b8 24%, #d94b89 50%, #ffeaf2 74%, #e66da2 100%);
+  background-image: linear-gradient(120deg, #1e1b4b 0%, #4338ca 30%, #9333ea 60%, #db2777 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
-  -webkit-text-stroke: 0.85px rgba(131, 24, 67, 0.62);
-  filter: drop-shadow(0 1px 0 rgba(131, 24, 67, 0.45)) drop-shadow(0 2px 6px rgba(190, 24, 93, 0.28));
+  -webkit-text-stroke: 0;
+  filter: drop-shadow(0 3px 10px rgba(79, 70, 229, 0.16));
+}
+
+body.docs-app .docs-header .brand-title .version-tag {
+  -webkit-text-fill-color: #ffffff !important;
+  color: #ffffff !important;
+  -webkit-background-clip: border-box !important;
+  background-clip: border-box !important;
+  font-family: "Inter", system-ui, sans-serif !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.04em !important;
+}
+
+body.slideai-page .slideai-welcome h1 {
+  font-size: clamp(20px, 5.4vw, 38px) !important;
+  line-height: 1.18 !important;
+  overflow-wrap: break-word;
+  word-break: break-word;
+  max-width: 100%;
 }
 
 :root[data-theme="dark"] body.docs-app {
@@ -1102,7 +1141,7 @@ body.ashyq-uh-menu-open {
 
 .ashyq-uh-header {
   width: 100%;
-  max-width: 980px;
+  max-width: 1080px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1147,7 +1186,7 @@ body.ashyq-uh-menu-open {
 /* White floating nav pill (exact index.html match) */
 .ashyq-uh-pill {
   flex: 1 1 auto;
-  max-width: 580px;
+  max-width: 680px;
   height: clamp(44px, 5vw, 48px);
   padding: 4px 10px;
   border-radius: 999px;
@@ -1171,10 +1210,10 @@ body.ashyq-uh-menu-open {
   align-items: center;
   justify-content: center;
   height: 100%;
-  padding: 0 clamp(8px, 1.15vw, 13px);
+  padding: 0 clamp(6px, 0.95vw, 12px);
   font-family: "Inter", "Segoe UI", system-ui, sans-serif;
   font-weight: 500;
-  font-size: clamp(12.5px, 1.2vw, 14.5px);
+  font-size: clamp(12px, 1.1vw, 14px);
   letter-spacing: -0.01em;
   color: #2e2e2e !important;
   text-decoration: none !important;

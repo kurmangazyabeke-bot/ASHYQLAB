@@ -9,11 +9,10 @@
         content="AshyqLab — 237 интерактивті 3D зертхана, Қазақстан тарихының атласы, AI презентациялар, оқу құжаттары және ойын студиясы.">
     <link rel="icon" type="image/png" href="assets/favicon-book-32.png">
 
-    <!-- Fonts: Inter (UI), Pixelify Sans (Cyrillic/Kazakh pixel display), BubbledotICG-FinePos (retro dot-matrix display) -->
+    <!-- Fonts: Inter (UI) & Unbounded (Sculpted Neo-Futuristic Display with full Kazakh/Cyrillic support) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Pixelify+Sans:wght@400;600;700&display=swap" rel="stylesheet">
-    <link href="https://db.onlinewebfonts.com/c/8cb707a9b8a73f8a7403336b861c3074?family=BubbledotICG-FinePos" rel="stylesheet" media="print" onload="this.media='all'">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Unbounded:wght@500;600;700;800;900&display=swap" rel="stylesheet">
 
     <!-- Font Awesome 6.5.2 -->
     <link rel="stylesheet"
@@ -75,6 +74,7 @@
                     <a href="presentation.html" class="hero-nav-link" data-hero-i18n="navSlides">Слайдтар</a>
                     <a href="docs.html" class="hero-nav-link" data-hero-i18n="navDocs">Құжаттар</a>
                     <a href="studio.html" class="hero-nav-link" data-hero-i18n="navGames">Ойындар</a>
+                    <a href="checker.html" class="hero-nav-link" data-hero-i18n="navCheck">Тексеру</a>
                 </nav>
 
                 <div class="hero-header-actions">
@@ -147,7 +147,7 @@
                 </div>
                 <div class="hero-stat hero-anim" style="--d: 0.66s;">
                     <span class="hero-stat-glyph" aria-hidden="true">*</span>
-                    <span class="hero-stat-value" data-count-target="22" data-count-suffix="" data-count-decimals="0">22</span>
+                    <span class="hero-stat-value" data-count-target="23" data-count-suffix="" data-count-decimals="0">23</span>
                     <span class="hero-stat-label" data-hero-i18n="statGames">Ойын үлгісі</span>
                 </div>
                 <div class="hero-stat hero-anim" style="--d: 0.74s;">
@@ -170,7 +170,8 @@
                 <a href="presentation.html" class="hero-mobile-link" style="--ld: 0.15s;" data-hero-i18n="navSlides">Слайдтар</a>
                 <a href="docs.html" class="hero-mobile-link" style="--ld: 0.18s;" data-hero-i18n="navDocs">Құжаттар</a>
                 <a href="studio.html" class="hero-mobile-link" style="--ld: 0.21s;" data-hero-i18n="navGames">Ойындар</a>
-                <button type="button" class="hero-mobile-link" style="--ld: 0.24s;" onclick="toggleAI();" data-hero-i18n="navAI">Нейро-Көмекші</button>
+                <a href="checker.html" class="hero-mobile-link" style="--ld: 0.23s;" data-hero-i18n="navCheck">Тексеру</a>
+                <button type="button" class="hero-mobile-link" style="--ld: 0.25s;" onclick="toggleAI();" data-hero-i18n="navAI">Нейро-Көмекші</button>
                 <button type="button" class="hero-mobile-link pwa-menu-button" style="--ld: 0.27s;" data-install-app aria-haspopup="dialog">
                     <span class="pwa-menu-label">Қосымшаны орнату</span>
                 </button>
@@ -266,6 +267,16 @@
                     <div class="showcase-content">
                         <h3 data-i18n="showcaseStudioTitle">Ойын студиясы</h3>
                         <p data-i18n="showcaseStudioDesc">Өз интерактивті викториналарыңызды, тесттер мен 22 түрлі ойын жасаңыз</p>
+                    </div>
+                    <span class="showcase-arrow"><i class="fa-solid fa-arrow-right"></i></span>
+                </a>
+
+                <a href="checker.html" class="showcase-card showcase-checker">
+                    <div class="showcase-badge"><i class="fa-solid fa-camera"></i> AshyqCheck</div>
+                    <div class="showcase-icon">📸</div>
+                    <div class="showcase-content">
+                        <h3 data-hero-i18n="showcaseCheckTitle">AI Дәптер тексеру</h3>
+                        <p data-hero-i18n="showcaseCheckDesc">Есептер мен диктанттарды фото арқылы тексеру, қателерді табу және сынып журналы</p>
                     </div>
                     <span class="showcase-arrow"><i class="fa-solid fa-arrow-right"></i></span>
                 </a>

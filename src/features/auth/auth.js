@@ -731,6 +731,7 @@
           ai_doc_edit: t('Құжатты AI өңдеу', 'AI-редактирование документа', 'AI document edit'),
           ai_slide_regenerate: t('Слайдты AI жаңарту', 'AI-перегенерация слайда', 'AI slide regeneration'),
           ai_image_generate: t('AI сурет генерациясы', 'AI-генерация изображения', 'AI image generation'),
+          ai_notebook_check: t('AI дәптер тексеру', 'AI-проверка тетради', 'AI notebook check'),
           ai_action: t('AI көмекші / Чат-бот', 'AI-функция / Чат-бот', 'AI assistant / Chatbot')
         };
         if (String(reason || '').startsWith('refund:')) {
@@ -782,9 +783,10 @@
           + '<div class="ashyq-credits-rates">'
           + '<div class="ashyq-rate-row"><span>🧪 ' + t('Зертханалар (237)', 'Лаборатории (237)', 'Labs (237)') + '</span><span style="color:#059669;">' + t('Тегін (0)', 'Бесплатно (0)', 'Free (0)') + '</span></div>'
           + '<div class="ashyq-rate-row"><span>🤖 ' + t('AI-чат / AI-тест', 'AI-функции и чат', 'AI Tools & Chat') + '</span><span>5 🪙</span></div>'
+          + '<div class="ashyq-rate-row"><span>📸 ' + t('AI дәптер тексеру', 'AI-проверка тетради', 'AI Notebook Check') + '</span><span>5 🪙</span></div>'
           + '<div class="ashyq-rate-row"><span>📄 ' + t('Құжат жасау', 'Создание документа', 'Document Creation') + '</span><span>15 🪙</span></div>'
           + '<div class="ashyq-rate-row"><span>🎮 ' + t('Ойын жасау', 'Создание игры', 'Game Creation') + '</span><span>15 🪙</span></div>'
-          + '<div class="ashyq-rate-row" style="grid-column:1/-1;"><span>📊 ' + t('Презентация генерациясы (SlideAI)', 'Генерация презентации (SlideAI)', 'Presentation Generation (SlideAI)') + '</span><span>20 🪙</span></div>'
+          + '<div class="ashyq-rate-row"><span>📊 ' + t('Презентация (SlideAI)', 'Презентация (SlideAI)', 'Presentation (SlideAI)') + '</span><span>20 🪙</span></div>'
           + '</div>'
           + (history.length ? '<div style="font-size:11.5px;font-weight:800;text-transform:uppercase;opacity:.65;margin-bottom:8px;">'
             + t('Соңғы операциялар', 'История операций', 'Recent Activity') + '</div>'
