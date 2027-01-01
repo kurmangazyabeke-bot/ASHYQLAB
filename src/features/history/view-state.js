@@ -23,7 +23,7 @@ export function readView(search) {
 export function writeView(state) {
   const params = new URLSearchParams({ year: state.year });
   if (state.selected) params.set('event', state.selected);
-  if (['terrain','political','paper'].includes(state.skin)) params.set('map',state.skin);
+  if (['paper','political'].includes(state.skin)) params.set('map',state.skin);
   if (state.detailContext === 'era') params.set('read', 'era');
   if (state.compare) { params.set('compare', state.compareYear); params.set('split', state.split); }
   if (state.explore !== 'events') params.set('view', state.explore);
