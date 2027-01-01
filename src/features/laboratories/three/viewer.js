@@ -2,7 +2,7 @@ import { practicalActive,hiddenParameter } from '../practical.js';
 import { THREE,clamp } from './kit.js';
 import { buildAssembly,assemblyBounds } from './assembly.js';
 import { models,parametersFor,calculate } from '../models.js';
-import { formatNumber,text,unitText } from '../i18n.js';
+import { controlValue,text,unitText } from '../i18n.js';
 import { setupNames } from './blueprints.js';
 import { fixedChemistryControls, serialDilutionActive } from '../chemistry-protocol.js';
 const copy={
@@ -105,7 +105,7 @@ export function mountLabViewer(canvas,lab,{lang='kk',onParameter=()=>{},onToken=
     }
     return glassHit;
   }
-  function info(interaction){if(!help)return;if(!interaction||locked(interaction.key)){help.textContent=text(language?copy.token:copy.rotate,lang);return;}const field=definition?.controls.find(c=>c.key===interaction.key);help.textContent=field?`${text(field.label,lang)} · ${formatNumber(parameters[field.key],lang)} ${unitText(field.unit,lang)}`:interaction.label;}
+  function info(interaction){if(!help)return;if(!interaction||locked(interaction.key)){help.textContent=text(language?copy.token:copy.rotate,lang);return;}const field=definition?.controls.find(c=>c.key===interaction.key);help.textContent=field?`${text(field.label,lang)} · ${controlValue(field,parameters[field.key],lang)} ${unitText(field.unit,lang)}`:interaction.label;}
   function pointerdown(event){if(event.button!==0)return;const picked=viewOnly?null:hit(event);const interaction=picked?.object.userData.interaction;down={x:event.clientX,y:event.clientY,yaw,pitch,interaction,object:picked?.object,position:picked?.object.parent.position.clone(),value:interaction?.key?parameters[interaction.key]:0};canvas.setPointerCapture(event.pointerId);canvas.classList.add('dragging');if(interaction)info(interaction);event.preventDefault();}
   function pointermove(event){
     if(!down){const picked=viewOnly?null:hit(event);hover=picked?.object.userData.interaction;const object=picked?.object||null;if(object!==hoveredObject){hoveredObject=object;highlight.visible=!!object;request();}canvas.style.cursor=hover?'pointer':'grab';info(hover);return;}

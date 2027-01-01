@@ -2606,5 +2606,126 @@ export const lessonSetups={
     "variant": 0,
     "modelVersion": 1,
     "setupVersion": 2
+  },
+  "physics-7-8": {
+    "id": "physics-7-8",
+    "model": "friction",
+    "ordinal": 0,
+    "seed": 2082655292,
+    "mode": "direct",
+    "primary": "f",
+    "variant": 0,
+    "modelVersion": 1,
+    "setupVersion": 1
+  },
+  "physics-7-9": {
+    "id": "physics-7-9",
+    "model": "fluidPressure",
+    "ordinal": 0,
+    "seed": 187038890,
+    "mode": "direct",
+    "primary": "h",
+    "variant": 0,
+    "modelVersion": 1,
+    "setupVersion": 1
+  },
+  "physics-9-7": {
+    "id": "physics-9-7",
+    "model": "freeFall",
+    "ordinal": 0,
+    "seed": 3859020967,
+    "mode": "direct",
+    "primary": "h",
+    "variant": 0,
+    "modelVersion": 1,
+    "setupVersion": 1
+  },
+  "physics-9-8": {
+    "id": "physics-9-8",
+    "model": "projectile",
+    "ordinal": 0,
+    "seed": 1992089910,
+    "mode": "direct",
+    "primary": "a",
+    "variant": 0,
+    "modelVersion": 1,
+    "setupVersion": 1
+  },
+  "physics-9-9": {
+    "id": "physics-9-9",
+    "model": "collision",
+    "ordinal": 0,
+    "seed": 29086112,
+    "mode": "direct",
+    "primary": "m2",
+    "variant": 0,
+    "modelVersion": 1,
+    "setupVersion": 1
+  },
+  "physics-10-8": {
+    "id": "physics-10-8",
+    "model": "energyTrack",
+    "ordinal": 0,
+    "seed": 3543367859,
+    "mode": "direct",
+    "primary": "h",
+    "variant": 0,
+    "modelVersion": 1,
+    "setupVersion": 1
+  },
+  "chemistry-8-7": {
+    "id": "chemistry-8-7",
+    "model": "metalActivity",
+    "ordinal": 0,
+    "seed": 254679221,
+    "mode": "direct",
+    "primary": "a",
+    "variant": 0,
+    "modelVersion": 1,
+    "setupVersion": 1
+  },
+  "chemistry-9-7": {
+    "id": "chemistry-9-7",
+    "model": "qualitative",
+    "ordinal": 0,
+    "seed": 250376834,
+    "mode": "direct",
+    "primary": "s",
+    "variant": 0,
+    "modelVersion": 1,
+    "setupVersion": 1
+  },
+  "biology-9-8": {
+    "id": "biology-9-8",
+    "model": "dihybrid",
+    "ordinal": 0,
+    "seed": 2807333107,
+    "mode": "direct",
+    "primary": "f",
+    "variant": 0,
+    "modelVersion": 1,
+    "setupVersion": 1
+  },
+  "biology-10-7": {
+    "id": "biology-10-7",
+    "model": "mitosis",
+    "ordinal": 0,
+    "seed": 2824029052,
+    "mode": "direct",
+    "primary": "p",
+    "variant": 0,
+    "modelVersion": 1,
+    "setupVersion": 1
+  },
+  "biology-10-8": {
+    "id": "biology-10-8",
+    "model": "dna",
+    "ordinal": 0,
+    "seed": 955014893,
+    "mode": "direct",
+    "primary": "a",
+    "variant": 0,
+    "modelVersion": 1,
+    "setupVersion": 1
   }
 };

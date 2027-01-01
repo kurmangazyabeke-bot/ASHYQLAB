@@ -69,6 +69,8 @@ export function formatNumber(value,lang=numberLanguage){
   return (numberFormats[locale]??=new Intl.NumberFormat(locale,{maximumFractionDigits:3})).format(value);
 }
 const unitWords={kg:'кг',g:'г',m:'м',cm:'см',mm:'мм',nm:'нм',μm:'мкм',N:'Н',V:'В',Ω:'Ом',kΩ:'кОм',A:'А',K:'К',J:'Дж',kJ:'кДж',mJ:'мДж',W:'Вт',Hz:'Гц',L:'л',mL:'мл',mol:'моль',μmol:'мкмоль',Pa:'Па',kPa:'кПа',C:'Кл',μC:'мкКл',T:'Тл',Wb:'Вб',eV:'эВ',s:'с',h:['сағ','ч'],min:'мин',μF:'мкФ',D:'дптр',px:'пикс.',bit:'бит',byte:'байт',MB:'МБ',Mbit:'Мбит',r:'R',pp:['п. т.','п. п.']};
+/** Value of a control as a person reads it: a named position or a number. */
+export const controlValue=(control,value,lang)=>control.options?text(control.options[value],lang):formatNumber(value,lang);
 export function unitText(unit,lang='kk'){
   if(!unit||lang==='en')return unit||'';
   if(unit==='a.u.')return lang==='ru'?'усл. ед.':'шарт. бірл.';

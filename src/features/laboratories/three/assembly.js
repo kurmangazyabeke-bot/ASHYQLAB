@@ -3,6 +3,7 @@ import { physicsBuilders } from './physics.js';
 import { lifeBuilders } from './life.js';
 import { mathematicsBuilders } from './mathematics.js';
 import { digitalBuilders } from './digital.js';
+import { moreBuilders } from './more.js';
 import { distinctBuilders } from './distinct.js';
 import { buildLanguage } from './language.js';
 import { blueprintFor,mechanismNames } from './blueprints.js';
@@ -11,7 +12,7 @@ import { formatNumber,text,unitText } from '../i18n.js';
 import { practicalReadings } from '../practical.js';
 import { chemistryObservables } from '../chemistry.js';
 import { chemistryBuilders,chemistryDensity } from './chemistry.js';
-export const builders={...physicsBuilders,...lifeBuilders,...mathematicsBuilders,...digitalBuilders,...distinctBuilders,...chemistryBuilders};
+export const builders={...physicsBuilders,...lifeBuilders,...mathematicsBuilders,...digitalBuilders,...distinctBuilders,...moreBuilders,...chemistryBuilders};
 export function buildAssembly(lab,options={}){
   const bp=blueprintFor(lab),k=kit(undefined,{...options,literal:lab.model==='language',labelColor:lab.subject==='chemistry'?'#c9eef4':undefined}),definition=models[lab.model];
   k.root.name=lab.id;k.root.userData.blueprint=bp;
@@ -57,7 +58,7 @@ export function buildAssembly(lab,options={}){
         const x=2.65;k.rod([x,.2,.4],[x,3.2,.4],.04,'metal');
         for(let i=0;i<14;i++)k.rod([x-.08,.3+i*.2,.4],[x+.08,.3+i*.2,.4],.01,'navy');
         const carriage=k.pick(k.box([.45,.17,.6],[x,1.2,.4],'rose'),bp.primary,'Measurement carriage');
-        k.text(bp.mode==='sensor'?'SENSOR':'CALIBRATION',[x,3.7,.4],.14);
+        k.text(text(bp.mode==='sensor'?{kk:'ДАТЧИК',ru:'ДАТЧИК',en:'SENSOR'}:{kk:'КАЛИБРЛЕУ',ru:'КАЛИБРОВКА',en:'CALIBRATION'},context.lang),[x,3.7,.4],.14);
         extra.push(p=>carriage.position.y=.35+norm(p,bp.primary)*2.65);
       }else if(bp.mode==='signal'){
         const recorder=k.group('signal-recorder');recorder.position.set(3.5,.3,0);k.box([2.1,.1,2.1],[0,0,0],'navy',recorder);

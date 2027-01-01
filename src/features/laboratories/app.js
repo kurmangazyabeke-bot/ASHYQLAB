@@ -1,7 +1,7 @@
 if(new URLSearchParams(location.search).get('subject')==='history')location.replace('history.html');
 import { labs, subjects } from './catalog.js';
 import { models, parametersFor, calculate } from './models.js';
-import { words, text, unitText, setNumberLanguage } from './i18n.js';
+import { words, text, unitText, setNumberLanguage, controlValue } from './i18n.js';
 import { drawPlot, format } from './scene.js';
 import { mountLabViewer } from './three/viewer.js';
 import { sceneMarkup } from './three/markup.js';
@@ -72,7 +72,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){running=fa
 
 function cleanParameters(lab,raw){
   const defaults=parametersFor(lab);
-  for(const control of models[lab.model].controls){const value=raw?.[control.key];if(typeof value==='number'&&Number.isFinite(value)&&value>=control.min&&value<=control.max){defaults[control.key]=Math.min(control.max,Math.max(control.min,Math.round((value-control.min)/control.step)*control.step+control.min));}}
+  for(const control of models[lab.model].controls){const value=raw?.[control.key];if(typeof value==='number'&&Number.isFinite(value)&&value>=control.min&&value<=control.max){defaults[control.key]=Math.min(control.max,Math.max(control.min,Number((Math.round((value-control.min)/control.step)*control.step+control.min).toFixed(5))));}}
   return defaults;
 }
 function loadState(lab){
@@ -202,6 +202,17 @@ function equipmentFor(family){
     pixels:['Пиксель торы · палитра · көлем есептегіші','Сетка пикселей · палитра · счётчик объёма','Pixel grid · palette · size readout'],
     algorithm:['Бағдарлама · орындаушы · қадам санауышы','Программа · исполнитель · счётчик шагов','Program · runner · step counter'],
     network:['Жіберуші · маршрутизатор · қабылдаушы · таймер','Отправитель · маршрутизатор · получатель · таймер','Sender · router · receiver · timer'],
+    friction:['Білеуше · динамометр · тақтай','Брусок · динамометр · доска','Block · dynamometer · board'],
+    fluid:['Мөлдір ыдыс · қысым датчигі · тереңдік шкаласы','Прозрачный сосуд · датчик давления · шкала глубины','Clear tank · pressure sensor · depth scale'],
+    fall:['Штатив · шар · электронды секундомер','Штатив · шар · электронный секундомер','Drop stand · ball · electronic timer'],
+    projectile:['Лақтырғыш · шар · өлшеу жолы','Пусковая установка · шар · мерная дорожка','Launcher · ball · measuring track'],
+    collision:['Екі арбаша · рельс · жылдамдық датчиктері','Две тележки · рельс · датчики скорости','Two trolleys · rail · speed sensors'],
+    energy:['Сырғанақ · арбаша · энергия датчигі','Горка · тележка · датчик энергии','Track · cart · energy sensor'],
+    activity:['Металл пластиналар · стақан · тұз ерітінділері','Металлические пластины · стакан · растворы солей','Metal strips · beaker · salt solutions'],
+    tubes:['Пробиркалар штативі · тамызғыш · реактивтер','Штатив с пробирками · пипетка · реактивы','Test-tube rack · dropper · reagents'],
+    mitosis:['Жасуша моделі · хромосомалар · санауыш','Модель клетки · хромосомы · счётчик','Cell model · chromosomes · counter'],
+    dna:['ДНҚ моделі · нуклеотидтер · санауыш','Модель ДНК · нуклеотиды · счётчик','DNA model · nucleotides · counter'],
+    dihybrid:['Пеннет торы · гаметалар · фенотип санауышы','Решётка Пеннета · гаметы · счётчик фенотипов','Punnett square · gametes · phenotype counter'],
     lever:['Иінтірек · тіреу · жүктер · сызғыш','Рычаг · опора · грузы · линейка','Lever · fulcrum · weights · ruler'],
     spring:['Серіппе · штатив · күш датчигі','Пружина · штатив · датчик силы','Spring · stand · force sensor'],
     pendulum:['Штатив · маятник · секундомер','Штатив · маятник · секундомер','Stand · pendulum · stopwatch'],
@@ -406,7 +417,7 @@ function setParameter(key,value,{transfer=false}={}){
   experimentRun=continueRunning?createRun(activeLab,state.parameters,state.time,state.executionMode):null;running=continueRunning;lastFrame=0;updateRunButton();syncControls();draw();save();
   document.querySelectorAll('[data-scenario]').forEach(chip=>{chip.classList.remove('active');chip.setAttribute('aria-pressed','false');});
 }
-function syncControls(){for(const control of models[activeLab.model].controls){$('#control-'+control.key).value=state.parameters[control.key];if($('#number-'+control.key))$('#number-'+control.key).value=state.parameters[control.key];$('#value-'+control.key).textContent=`${format(state.parameters[control.key])} ${unitText(control.unit,lang)}`;}if($('#time-control'))$('#time-control').value=state.time;}
+function syncControls(){for(const control of models[activeLab.model].controls){$('#control-'+control.key).value=state.parameters[control.key];if($('#number-'+control.key))$('#number-'+control.key).value=state.parameters[control.key];$('#value-'+control.key).textContent=`${controlValue(control,state.parameters[control.key],lang)} ${unitText(control.unit,lang)}`;}if($('#time-control'))$('#time-control').value=state.time;}
 function setResult(message){if($('#result-message'))$('#result-message').textContent=message;}
 function updateRunButton(){
   updateStatus();
@@ -451,6 +462,7 @@ function draw(){
   state.time=Math.min(state.time,observationEnd(activeLab,state.parameters));
   const values=calculate(activeLab,state.parameters,state.time);activeViewer?.update(state.parameters,values,state.time,state);
   const observation=activeLab.subject==='chemistry'?(weighingInstruction(activeLab,state,{record:true})?{}:chemistryObservables(activeLab,state.parameters,state.time)):activeViewer?.getObservation?.()||{};if($('#protocol-observation')){$('#protocol-observation').textContent=observationText(observation,lang);$('#protocol-observation').hidden=!Object.keys(observation).length;}
+  const describe=models[activeLab.model].describe;if(describe){$('#protocol-observation').textContent=text(describe(state.parameters),lang);$('#protocol-observation').hidden=false;}
   const visible=practicalReadings(activeLab,state.parameters,values,state);visible.forEach((value,i)=>$('#reading-'+i).textContent=Number.isFinite(value)?format(value):'—');syncPracticalUI(activeLab,state,lang);$('#timer').textContent=`t = ${format(state.time)} ${unitText('s',lang)}`;
   if($('#time-control')){$('#time-control').value=state.time;$('#time-output').textContent=`${format(state.time)} ${unitText('s',lang)}`;}
   // Accessible equivalent of changing visual readouts, available without live announcements every frame.
@@ -482,7 +494,7 @@ function sweep(){
 }
 function renderSamples(){
   const definition=models[activeLab.model];$('#sample-count').textContent=`${assessmentConditions(activeLab,state)} / 3 · ${state.samples.length} ${lang==='ru'?'всего':lang==='kk'?'барлығы':'total'}`;
-  $('#samples').innerHTML=state.samples.length?`<table><thead><tr><th>#</th><th>${lang==='kk'?'Дерек көзі':lang==='ru'?'Источник':'Source'}</th><th>${lang==='kk'?'Процесс':lang==='ru'?'Ход процесса':'Process'}</th><th>t, ${unitText('s',lang)}</th>${definition.controls.map(c=>`<th>${esc([text(c.label,lang),unitText(c.unit,lang)].filter(Boolean).join(', '))}</th>`).join('')}${definition.outputs.map(out=>`<th>${esc([text(out.label,lang),unitText(out.unit,lang)].filter(Boolean).join(', '))}</th>`).join('')}<th></th></tr></thead><tbody>${state.samples.map((sample,i)=>`<tr><td>${i+1}</td><td>${esc(sourceName(sample.source,lang))} · ${esc(sample.modelVersion)}${sample.protocol?' / '+esc(sample.protocol):''}</td><td>${esc(observationText(sample.observables,lang)||'—')}</td><td>${format(sample.time)}</td>${definition.controls.map(c=>`<td>${format(sample.parameters[c.key])}</td>`).join('')}${sample.values.map(v=>`<td>${format(v)}</td>`).join('')}<td><button data-remove="${i}" aria-label="${t('remove')} ${i+1}">×</button></td></tr>`).join('')}</tbody></table>`:`<div class="table-empty">${icon('table')}<h3>${t('noSamples')}</h3><p>${lang==='kk'?'Тәжірибені іске қосып, алғашқы өлшемді жазыңыз.':lang==='ru'?'Запустите опыт и запишите первое измерение.':'Run an experiment and record your first measurement.'}</p></div>`;
+  $('#samples').innerHTML=state.samples.length?`<table><thead><tr><th>#</th><th>${lang==='kk'?'Дерек көзі':lang==='ru'?'Источник':'Source'}</th><th>${lang==='kk'?'Процесс':lang==='ru'?'Ход процесса':'Process'}</th><th>t, ${unitText('s',lang)}</th>${definition.controls.map(c=>`<th>${esc([text(c.label,lang),unitText(c.unit,lang)].filter(Boolean).join(', '))}</th>`).join('')}${definition.outputs.map(out=>`<th>${esc([text(out.label,lang),unitText(out.unit,lang)].filter(Boolean).join(', '))}</th>`).join('')}<th></th></tr></thead><tbody>${state.samples.map((sample,i)=>`<tr><td>${i+1}</td><td>${esc(sourceName(sample.source,lang))} · ${esc(sample.modelVersion)}${sample.protocol?' / '+esc(sample.protocol):''}</td><td>${esc(observationText(sample.observables,lang)||'—')}</td><td>${format(sample.time)}</td>${definition.controls.map(c=>`<td>${esc(controlValue(c,sample.parameters[c.key],lang))}</td>`).join('')}${sample.values.map(v=>`<td>${format(v)}</td>`).join('')}<td><button data-remove="${i}" aria-label="${t('remove')} ${i+1}">×</button></td></tr>`).join('')}</tbody></table>`:`<div class="table-empty">${icon('table')}<h3>${t('noSamples')}</h3><p>${lang==='kk'?'Тәжірибені іске қосып, алғашқы өлшемді жазыңыз.':lang==='ru'?'Запустите опыт и запишите первое измерение.':'Run an experiment and record your first measurement.'}</p></div>`;
   if(state.archivedSamples?.length)$('#samples').insertAdjacentHTML('beforeend',`<p class="model-note">${lang==='kk'?'Бұрынғы өлшемдер':lang==='ru'?'Измерения прежней модели':'Previous model observations'}: ${state.archivedSamples.length} <button type="button" data-archive>JSON ↓</button></p>`);
 }
 

@@ -17,6 +17,14 @@ function graphBuilder(k,c,kind){
     slabs.forEach((b,i)=>{b.visible=i<p.n;if(i>=p.n)return;const xx=i*p.b/p.n,height=f(xx)/yMax*1.4;b.scale.set((p.b/p.n/xRange*2.45)/.25,Math.max(.001,height),1);b.position.set(xx/xRange*2.45+.5*p.b/p.n/xRange*2.45,1.75+height/2,0);});
   };
 }
+/**
+ * One scale for all ready-made trials of a lab, so sizes stay comparable and fill the bench.
+ * It only shrinks when a pupil sets something larger than any of those trials.
+ */
+function benchScale(c,size,target){
+  const largest=Math.max(...(c.lab.presets||[]).map(trial=>size(trial.parameters)),size(c.lab.initial||{})||0);
+  return p=>target/Math.max(largest,size(p));
+}
 export const mathematicsBuilders={
  count(k,c){
   k.plate();const beads=[];for(let row=0;row<2;row++){k.rod([-2.6,.9+row*.9,0],[2.6,.9+row*.9,0],.03,'metal');for(let i=0;i<20;i++){const b=k.pick(k.ball(.105,[-2.35+i*.245,.9+row*.9,0],row?'rose':'blue'),row?'b':'a',row?'Second number':'First number');b.scale.z=.6;beads.push(b);}}k.text('a + b · a − b',[0,3,0],.23);return(p)=>beads.forEach((b,i)=>{const index=i%20,n=i<20?p.a:p.b;b.position.x=index<n?-2.35+index*.245:2.35-(19-index)*.09;b.scale.setScalar(index<n?1:.65);});
@@ -41,25 +49,25 @@ export const mathematicsBuilders={
   k.plate();const sides=Array.from({length:4},(_,i)=>k.pick(k.rod([0,.6,0],[1,.6,0],.06,i%2?'blue':'rose'),i%2?'b':'a','Side length'));k.text('P = 2(a + b)',[0,2.8,0],.24);return(p)=>{const a=p.a*.12,b=p.b*.12;const pts=[[-a,.6,-b],[a,.6,-b],[a,.6,b],[-a,.6,b]];sides.forEach((s,i)=>s.userData.endpoints(pts[i],pts[(i+1)%4]));};
  },
  cuboid(k,c){
-  k.plate();const body=k.pick(k.box([1,1,1],[0,1.2,0],'glass'),'h','Height');const ribs=[];for(let i=0;i<12;i++)ribs.push(k.rod([0,0,0],[1,1,1],.025,'blue'));k.text('V = a · b · h',[0,3.8,0],.24);return(p)=>{const a=p.a*.22,b=p.b*.22,h=p.h*.22;body.scale.set(a,h,b);body.position.y=.3+h/2;const pts=[[-a/2,.3,-b/2],[a/2,.3,-b/2],[a/2,.3,b/2],[-a/2,.3,b/2],[-a/2,h+.3,-b/2],[a/2,h+.3,-b/2],[a/2,h+.3,b/2],[-a/2,h+.3,b/2]],edges=[[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]];edges.forEach(([a,b],i)=>ribs[i].userData.endpoints(pts[a],pts[b]));};
+  k.plate();const body=k.pick(k.box([1,1,1],[0,1.2,0],'glass'),'h','Height');const ribs=[];for(let i=0;i<12;i++)ribs.push(k.rod([0,0,0],[1,1,1],.025,'blue'));k.text('V = a · b · h',[0,3.8,0],.24);const fit=benchScale(c,q=>Math.max(8,q.a||0,q.b||0,q.h||0),2.6);return(p)=>{const s=fit(p),a=p.a*s,b=p.b*s,h=p.h*s;body.scale.set(a,h,b);body.position.y=.3+h/2;const pts=[[-a/2,.3,-b/2],[a/2,.3,-b/2],[a/2,.3,b/2],[-a/2,.3,b/2],[-a/2,h+.3,-b/2],[a/2,h+.3,-b/2],[a/2,h+.3,b/2],[-a/2,h+.3,b/2]],edges=[[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]];edges.forEach(([a,b],i)=>ribs[i].userData.endpoints(pts[a],pts[b]));};
  },
  scale(k,c){
-  k.plate();const groups=[];for(const x of[-1.6,1.3]){const g=k.group('similarity-frame');g.position.set(x,.45,0);for(const [a,b] of [[[0,0,0],[1,0,0]],[[1,0,0],[0,1.3,0]],[[0,1.3,0],[0,0,0]]])k.rod(a,b,.04,x<0?'blue':'rose',g);groups.push(g);}k.pick(groups[0],'a','Original side');k.pick(groups[1],'k','Scale factor');k.rod([-1,.4,0],[1.4,.4,0],.025,'metal');k.text('L₂/L₁ = k · S₂/S₁ = k²',[0,3.3,0],.21);return(p)=>{const base=p.a*.08;groups[0].scale.setScalar(base);groups[1].scale.setScalar(base*p.k);};
+  k.plate();const groups=[];for(const x of[-1.6,1.3]){const g=k.group('similarity-frame');g.position.set(x,.45,0);for(const [a,b] of [[[0,0,0],[1,0,0]],[[1,0,0],[0,1.3,0]],[[0,1.3,0],[0,0,0]]])k.rod(a,b,.04,x<0?'blue':'rose',g);groups.push(g);}k.pick(groups[0],'a','Original side');k.pick(groups[1],'k','Scale factor');k.rod([-1,.4,0],[1.4,.4,0],.025,'metal');k.text('L₂/L₁ = k · S₂/S₁ = k²',[0,3.3,0],.21);const fit=benchScale(c,q=>q.a*Math.max(1,q.k),1.75);return(p)=>{const base=p.a*fit(p);groups[0].scale.setScalar(base);groups[1].scale.setScalar(base*p.k);};
  },
  triangle(k,c){
   k.plate();const lines=Array.from({length:3},(_,i)=>k.pick(k.rod([0,0,0],[1,1,0],.055,['rose','blue','gold'][i]),i?'b':'a','Hinge angle'));const joints=Array.from({length:3},()=>k.ball(.1,[0,0,0],'metal'));k.text('α + β + γ = 180°',[0,3.4,0],.24);return(p)=>{const a=p.a*Math.PI/180,b=p.b*Math.PI/180,side=3*Math.sin(b)/Math.sin(Math.PI-a-b);const pts=[[-1.5,.4,0],[1.5,.4,0],[-1.5+side*Math.cos(a),.4+side*Math.sin(a),0]],bounds=Math.max(3,...pts.map(v=>Math.abs(v[1])));const s=2.7/bounds;pts.forEach(point=>{point[0]*=s;point[1]*=s;});lines.forEach((m,i)=>m.userData.endpoints(pts[i],pts[(i+1)%3]));joints.forEach((m,i)=>m.position.set(...pts[i]));};
  },
  pythagoras(k,c){
-  k.plate([0,0,0],[7,.16,5]);const squares=[k.pick(k.box([1,.15,1],[-1,.5,0],'blue'),'a','First leg'),k.pick(k.box([1,.15,1],[1,.5,0],'rose'),'b','Second leg'),k.box([1,.15,1],[0,.5,1.4],'gold')],triangle=Array.from({length:3},()=>k.rod([0,.52,0],[1,.52,0],.035,'navy'));k.text('a² + b² = c²',[0,3.1,0],.26);return(p,v)=>{const a=p.a/8,b=p.b/8,cc=v[0]/8;squares[0].scale.set(a,1,a);squares[1].scale.set(b,1,b);squares[2].scale.set(cc,1,cc);squares[0].position.set(a/2,.5,-a/2);squares[1].position.set(-b/2,.5,b/2);squares[2].position.set((a+b)/2,.5,(a+b)/2);squares[2].rotation.y=Math.atan2(-b,-a);const points=[[0,.52,0],[a,.52,0],[0,.52,b]];triangle.forEach((side,i)=>side.userData.endpoints(points[i],points[(i+1)%3]));};
+  k.plate([0,0,0],[7,.16,5]);const squares=[k.pick(k.box([1,.15,1],[-1,.5,0],'blue'),'a','First leg'),k.pick(k.box([1,.15,1],[1,.5,0],'rose'),'b','Second leg'),k.box([1,.15,1],[0,.5,1.4],'gold')],triangle=Array.from({length:3},()=>k.rod([0,.52,0],[1,.52,0],.035,'navy'));k.text('a² + b² = c²',[0,3.1,0],.26);const fit=benchScale(c,q=>q.a+q.b,3.1);return(p,v)=>{const s=fit(p),a=p.a*s,b=p.b*s,cc=v[0]*s;squares[0].scale.set(a,1,a);squares[1].scale.set(b,1,b);squares[2].scale.set(cc,1,cc);squares[0].position.set(a/2,.5,-a/2);squares[1].position.set(-b/2,.5,b/2);squares[2].position.set((a+b)/2,.5,(a+b)/2);squares[2].rotation.y=Math.atan2(-b,-a);const points=[[0,.52,0],[a,.52,0],[0,.52,b]];triangle.forEach((side,i)=>side.userData.endpoints(points[i],points[(i+1)%3]));};
  },
  circle(k,c){
-  k.plate();let lastAngle=-1;const disk=k.pick(k.cyl(1.3,.18,[0,.55,0],'metal'),'r','Radius');const sector=k.pick(k.mesh(new THREE.CylinderGeometry(1.3,1.3,.2,48,1,false,0,Math.PI/2),'blue',[0,.68,0]),'a','Sector angle');k.text('S = πr² · α/360',[0,2.8,0],.24);return(p)=>{const r=p.r*.12;disk.scale.set(r,1,r);sector.scale.set(r,1,r);if(lastAngle!==p.a)k.replaceGeometry(sector,new THREE.CylinderGeometry(1.3,1.3,.2,48,1,false,0,p.a/360*tau));lastAngle=p.a;};
+  k.plate();let lastAngle=-1;const disk=k.pick(k.cyl(1.3,.18,[0,.55,0],'metal'),'r','Radius');const sector=k.pick(k.mesh(new THREE.CylinderGeometry(1.3,1.3,.2,48,1,false,0,Math.PI/2),'blue',[0,.68,0]),'a','Sector angle');k.text('S = πr² · α/360',[0,2.8,0],.24);const fit=benchScale(c,q=>q.r,1.15);return(p)=>{const r=p.r*fit(p);disk.scale.set(r,1,r);sector.scale.set(r,1,r);if(lastAngle!==p.a)k.replaceGeometry(sector,new THREE.CylinderGeometry(1.3,1.3,.2,48,1,false,0,p.a/360*tau));lastAngle=p.a;};
  },
  trig(k,c){
-  k.plate();const unit=.32,ring=k.ring(1,.025,[0,2,0],'metal',k.root,'z');ring.name='trig-circle';k.root.userData.unitScale=unit;
+  k.plate();const fit=benchScale(c,q=>q.r,1.55),ring=k.ring(1,.025,[0,2,0],'metal',k.root,'z');ring.name='trig-circle';
   const arm=k.pick(k.rod([0,2,0],[1,2,0],.035,'blue'),'a','Rotation angle'),sine=k.rod([1,2,0],[1,3,0],.027,'rose'),cosine=k.rod([0,2,0],[1,2,0],.027,'gold');
   const point=k.pick(k.ball(.09,[1,2,0],'cyan'),'r','Radius');point.name='trig-point';k.rod([-1.8,2,0],[1.8,2,0],.01);k.rod([0,.2,0],[0,3.8,0],.01);const label=k.text('r=1',[0,4.1,0],.2);
-  return(p,v)=>{const radius=p.r*unit,x=v[1]*unit,y=2+v[0]*unit;ring.scale.setScalar(radius);arm.userData.endpoints([0,2,0],[x,y,0]);sine.userData.endpoints([x,2,0],[x,y,0]);cosine.userData.endpoints([0,2,0],[x,2,0]);point.position.set(x,y,0);label.userData.setText?.(`r=${p.r} · x=${v[1].toFixed(2)} · y=${v[0].toFixed(2)}`);};
+  return(p,v)=>{const unit=k.root.userData.unitScale=fit(p),radius=p.r*unit,x=v[1]*unit,y=2+v[0]*unit;ring.scale.setScalar(radius);arm.userData.endpoints([0,2,0],[x,y,0]);sine.userData.endpoints([x,2,0],[x,y,0]);cosine.userData.endpoints([0,2,0],[x,2,0]);point.position.set(x,y,0);label.userData.setText?.(`r=${p.r} · x=${v[1].toFixed(2)} · y=${v[0].toFixed(2)}`);};
  },
  vector(k,c){
   k.plate();const xrail=k.rod([-2.5,.5,0],[2.5,.5,0],.035,'metal');const yrail=k.rod([0,.5,0],[0,3.4,0],.035,'metal');const xcar=k.pick(k.box([.3,.2,.4],[0,.6,0],'blue'),'x','x component');const ycar=k.pick(k.box([.3,.3,.3],[0,1.5,0],'rose'),'y','y component');const diagonal=k.rod([0,.6,0],[1,1,0],.055,'cyan');k.text('|v| = √(x² + y²)',[0,3.9,0],.22);return(p)=>{const x=p.x*.26,y=1.9+p.y*.17;xcar.position.x=x;ycar.position.set(x,y,0);yrail.userData.endpoints([x,.6,0],[x,y,0]);diagonal.userData.endpoints([0,1.9,0],[x,y,0]);};
@@ -71,7 +79,7 @@ export const mathematicsBuilders={
   k.plate();const cone=k.pick(k.mesh(new THREE.ConeGeometry(1,2,48),'glass',[0,1.4,0]),'h','Height');const base=k.pick(k.cyl(1,.05,[0,.4,0],'blue'),'r','Radius');const axis=k.rod([0,.4,0],[0,2.4,0],.015,'rose');k.text('V = ⅓πr²h',[0,3.9,0],.25);return(p)=>{const r=p.r*.18,h=p.h*.18;cone.scale.set(r,h/2,r);cone.position.y=.4+h/2;base.scale.set(r,1,r);axis.userData.endpoints([0,.4,0],[0,.4+h,0]);};
  },
  sphere(k,c){
-  k.plate();const sphere=k.pick(k.ball(1.25,[0,1.7,0],'glass'),'r','Radius');const section=k.pick(k.cyl(1.25,.035,[0,1.7,0],'rose'),'d','Section offset');k.text('Ssection = π(r² − z²)',[0,3.9,0],.22);return(p)=>{const r=p.r*.12;sphere.scale.setScalar(r);const sr=r*Math.sqrt(Math.max(.00001,1-p.d*p.d));section.scale.set(sr,1,sr);section.position.y=1.7+p.d*r*1.25;};
+  k.plate();const sphere=k.pick(k.ball(1.25,[0,1.7,0],'glass'),'r','Radius');const section=k.pick(k.cyl(1.25,.035,[0,1.7,0],'rose'),'d','Section offset');k.text('Ssection = π(r² − z²)',[0,3.9,0],.22);const fit=benchScale(c,q=>q.r,1.15);return(p)=>{const r=p.r*fit(p);sphere.scale.setScalar(r);const sr=r*Math.sqrt(Math.max(.00001,1-p.d*p.d));section.scale.set(sr,1,sr);section.position.y=1.7+p.d*r*1.25;};
  },
  probability(k,c){
   k.plate();k.cyl(1.2,2,[0,1.3,0],'glass').rotation.z=Math.PI/2;const balls=Array.from({length:20},(_,i)=>k.pick(k.ball(.15,[(i%5-2)*.33,.7+Math.floor(i/5)*.3,Math.sin(i*3)*.5],'blue'),i%2?'n':'p','Outcome selection'));k.text('P = favourable / total',[0,3,0],.22);return(p,v,t)=>balls.forEach((m,i)=>{m.visible=i<p.n;m.material=i<Math.min(p.p,p.n)?k.mats.rose:k.mats.blue;m.position.z=Math.sin(i*3+t*.4)*.5;});

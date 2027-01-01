@@ -10,12 +10,12 @@ import { chemistryDuration } from './chemistry.js';
  *      that is not among the ready-made trials, 3. transfer the relationship.
  * Answers come from the same equations as the apparatus, so they cannot drift apart from it.
  */
-const isSwitch=c=>c.step===1&&c.max-c.min===1;
+const isSwitch=c=>!!c.options||c.step===1&&c.max-c.min===1;
 const snap=(c,v)=>Number((c.min+Math.round((Math.min(c.max,Math.max(c.min,v))-c.min)/c.step)*c.step).toFixed(5));
 const same=(a,b)=>Math.abs(a-b)<=1e-9*Math.max(1,Math.abs(a),Math.abs(b));
 const readable=v=>Number.isFinite(v)&&(v===0||Math.abs(v)>=.01&&Math.abs(v)<1e6);
 const outputName=(definition,i,lang)=>text(definition.outputs[i].label,lang);
-const amount=(c,v,lang)=>{const unit=unitText(c.unit,lang);return formatNumber(v,lang).replace('-','−')+(unit?(/^[°%×]$/.test(unit)?'':/^10/.test(unit)?'·':' ')+unit:'');};
+const amount=(c,v,lang)=>{if(c.options)return text(c.options[v],lang);const unit=unitText(c.unit,lang);return formatNumber(v,lang).replace('-','−')+(unit?(/^[°%×]$/.test(unit)?'':/^10/.test(unit)?'·':' ')+unit:'');};
 const factors=[.25,.5,1,2,4];
 
 function timeFor(lab,p){
@@ -57,7 +57,8 @@ function questionsFor(lab){
   const [low,high]=[Math.min(...lab.presets.map(p=>p.parameters[field.key])),Math.max(...lab.presets.map(p=>p.parameters[field.key]))];
   for(const v of [low+(high-low)*.75,low+(high-low)*.25,(low+high)/2,high+field.step,low-field.step,field.min,field.max])candidates.push({...base,...middle,[field.key]:snap(field,v)});
   for(const c of controls)candidates.push({...base,...middle,[c.key]:snap(c,middle[c.key]+c.step)},{...base,...middle,[c.key]:snap(c,middle[c.key]-c.step)});
-  for(const c of controls)candidates.push({...base,[c.key]:isSwitch(c)?1-base[c.key]:base[c.key]});
+  for(const c of controls)if(c.options)for(let v=0;v<=c.max;v++)candidates.push({...base,[c.key]:v});
+  for(const c of controls)candidates.push({...base,[c.key]:isSwitch(c)?(base[c.key]+1)%(c.max+1):base[c.key]});
   search:for(const strict of [true,false])for(const output of definition.outputs.keys())for(const p of candidates){
     const answer=values(p)[output];
     if(strict&&used.has(JSON.stringify(controls.map(c=>p[c.key])))||!readable(answer)||strict&&answer===0)continue;
@@ -74,6 +75,10 @@ function questionsFor(lab){
     if(factor!==undefined&&factor!==1){list.push({kind:'scaling',control:c,output,answer:factors.indexOf(factor)});break transfer;}
   }
   if(list.length<3)for(let i=definition.outputs.length-1;i>=0&&list.length<3;i--){const q=comparison(i);if(q&&!(list[0].kind==='comparison'&&list[0].output===i))list.push(q);}
+  if(list.length<3){
+    const first=list.find(q=>q.kind==='value');
+    for(const p of candidates){const answer=values(p)[first.output];if(readable(answer)&&!same(answer,first.answer)){list.push({...first,parameters:p,answer});break;}}
+  }
   return build[lab.id]=list;
 }
 

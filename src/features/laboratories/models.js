@@ -1,4 +1,5 @@
 import { tr } from './i18n.js';
+import { moreModels } from './more-models.js';
 import { distinctModels } from './distinct-models.js';
 import { acidReading, copperMass, equilibriumState, gasConstant, molarVolume, particleAmounts, rateState, reactionAmounts } from './chemistry.js';
 
@@ -231,7 +232,7 @@ models.copperCell={
     c('side',L('Катод: 0 — солда · 1 — оңда','Катод: 0 — слева · 1 — справа','Cathode: 0 left · 1 right'),0,1,1,1)
   ]
 };
-Object.assign(models,distinctModels(models));
+Object.assign(models,distinctModels(models),moreModels);
 
 export function parametersFor(lab) {
   return Object.fromEntries(models[lab.model].controls.map(control => [control.key, lab.initial?.[control.key] ?? control.value]));

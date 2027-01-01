@@ -1,6 +1,7 @@
 import { tr } from './i18n.js';
 import { additionalInvestigations } from './investigations.js';
 import { newExperiments } from './new-experiments.js';
+import { moreExperiments } from './more-experiments.js';
 import { models, parametersFor } from './models.js';
 import { specializeInvestigations } from './distinct-investigations.js';
 import { guidePresets,namePresets } from './guided-presets.js';
@@ -158,7 +159,7 @@ for (const [subject, grades] of Object.entries(units)) {
   }
 }
 
-labs.push(...additionalInvestigations(),...newExperiments);
+labs.push(...additionalInvestigations(),...newExperiments,...moreExperiments);
 specializeInvestigations(labs);
 for(const lab of labs){
   if(lab.model==='language'){lab.investigation??=lab.rule;continue;}

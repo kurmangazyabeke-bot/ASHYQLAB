@@ -1,4 +1,4 @@
-import { text,unitText } from './i18n.js';
+import { controlValue,text,unitText } from './i18n.js';
 import { u,esc,labUrl,chemistryPalette } from './ui.js';
 import { profiles } from './profiles.js';
 import { icon } from './icons.js';
@@ -45,6 +45,7 @@ export function consoleMarkup(c){
   const {lab,definition,state,lang,t,dynamic,format}=c;
   const control=field=>{
     const label=esc(text(field.label,lang)),value=state.parameters[field.key],unit=esc(unitText(field.unit,lang));
+    if(field.options)return `<div class="parameter-control"><div class="control-label"><label for="control-${field.key}">${label}</label><output id="value-${field.key}" for="control-${field.key}" hidden>${esc(controlValue(field,value,lang))}</output></div><select id="control-${field.key}" data-control="${field.key}">${field.options.map((option,i)=>`<option value="${i}" ${i===value?'selected':''}>${esc(text(option,lang))}</option>`).join('')}</select></div>`;
     const bounds=`min="${field.min}" max="${field.max}" step="${field.step}" value="${value}"`;
     return `<div class="parameter-control">
       <div class="control-label"><label for="control-${field.key}">${label}</label><output id="value-${field.key}" for="control-${field.key}">${format(value)} ${unit}</output></div>
