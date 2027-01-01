@@ -1,13 +1,15 @@
 import { clamp } from './kit.js';
 import { animalCell } from './specimens.js';
-function gate(k,pos,label,color='blue'){
+import { BENCH } from './room.js';
+import { gridBoard } from './mathematics.js';
+export function gate(k,pos,label,color='blue'){
   const g=k.group(label);g.position.set(...pos);
   k.rod([pos[0],.18,pos[2]-.18],[pos[0],pos[1]-.25,pos[2]-.18],.045,'metal');
   k.box([1.02,.57,.08],[0,0,-.24],'green',g);k.box([.78,.43,.45],[0,0,0],'navy',g);k.box([.65,.04,.015],[0,.14,.235],color,g);
   for(const side of [-1,1])for(let i=0;i<4;i++)k.box([.14,.026,.09],[side*.45,-.15+i*.1,-.03],'gold',g);
   k.text(label,[0,0,.26],.13,'#fff',g);return g;
 }
-function inputSwitch(k,pos,key){
+export function inputSwitch(k,pos,key){
   const g=k.group('input-switch-'+key);g.position.set(...pos);k.rod([pos[0],.2,-.18],[pos[0],pos[1],-.18],.035,'metal');
   k.box([.46,.48,.3],[0,0,0],'navy',g);const lever=k.group('toggle-lever',g);lever.position.z=.18;k.rod([0,-.09,0],[0,.12,.08],.03,'metal',lever);k.ball(.065,[0,.14,.09],'white',lever);
   const led=k.ball(.035,[.16,.15,.17],'rose',g);k.text(key.toUpperCase(),[-.36,0,.1],.14,'#314768',g);
@@ -41,15 +43,15 @@ export const distinctBuilders={
     return(p,v)=>{cells.forEach((cell,i)=>{cell.scale.setScalar(Math.cbrt(v[i]/100));labels[i].userData.setText?.((i?'B · ':'A · ')+v[i].toFixed(1)+'%');});};
   },
   parabolaWidth(k,c){
-    k.plate();const curve=Array.from({length:48},()=>k.rod([0,0,0],[0,1,0],.027,'blue'));k.rod([-2.7,.35,0],[2.7,.35,0],.02);k.rod([0,.35,0],[0,4,0],.02);
-    const gauge=k.pick(k.rod([-1,2,0],[1,2,0],.055,'rose'),'y','Section height'),feet=[0,1].map(()=>k.rod([0,1,0],[0,2,0],.035,'rose'));k.pick(k.gear([-2.2,.4,1],.22),'a','Parabola coefficient');k.pick(k.gear([0,.4,1],.22),'h','Vertex position');k.text('width = 2√(y/a)',[0,4.5,0],.23);
-    return(p,v)=>{const range=Math.sqrt(10/p.a),map=x=>[x*.35,.35+p.a*(x-p.h)**2*.35,0];curve.forEach((part,i)=>part.userData.endpoints(map(p.h-range+i/48*2*range),map(p.h-range+(i+1)/48*2*range)));const y=.35+p.y*.35,left=v[1]*.35,right=v[2]*.35;gauge.userData.endpoints([left,y,0],[right,y,0]);feet[0].userData.endpoints([left,y-.2,0],[left,y+.2,0]);feet[1].userData.endpoints([right,y-.2,0],[right,y+.2,0]);};
+    k.plate();const curve=Array.from({length:48},()=>k.rod([0,0,0],[0,1,0],.027,'blue'));gridBoard(k,{w:6,h:4.1,y:2.35,z:-.14,step:.7,origin:[0,.45]});
+    const gauge=k.pick(k.rod([-1,2,0],[1,2,0],.055,'rose'),'y','Section height'),feet=[0,1].map(()=>k.rod([0,1,0],[0,2,0],.035,'rose'));k.knob([-1.3,.36,1.2],'a','Parabola coefficient').userData.caption?.('a');k.knob([-.5,.36,1.2],'h','Vertex position').userData.caption?.('h');k.text('width = 2√(y/a)',[0,4.5,0],.23);
+    return(p,v)=>{const range=Math.sqrt(10/p.a),map=x=>[x*.35,.45+p.a*(x-p.h)**2*.35,0];curve.forEach((part,i)=>part.userData.endpoints(map(p.h-range+i/48*2*range),map(p.h-range+(i+1)/48*2*range)));const y=.45+p.y*.35,left=v[1]*.35,right=v[2]*.35;gauge.userData.endpoints([left,y,0],[right,y,0]);feet[0].userData.endpoints([left,y-.2,0],[left,y+.2,0]);feet[1].userData.endpoints([right,y-.2,0],[right,y+.2,0]);};
   },
   gradientStep(k,c){
-    k.plate([0,0,0],[7,.16,4]);k.instrument([-2,.2,0],'WEIGHT','w','Weight');k.instrument([-.55,.2,0],'BIAS','b','Bias');const optimizer=k.gear([.6,1.65,0],.43);k.pick(optimizer,'eta','Learning rate');
-    k.rod([-1.45,.6,0],[.2,1.65,0],.035,'blue');k.rod([0,.6,0],[.2,1.65,0],.035,'purple');k.rod([1.03,1.65,0],[2,1.65,0],.035,'metal');
-    const before=k.box([.4,1,.6],[1.7,.9,0],'blue'),after=k.box([.4,1,.6],[2.5,.9,0],'green');k.text('MSE',[2.1,2.9,0],.2);k.text('η · gradient step',[0,3.6,0],.23);
-    const displays=[k.text('before',[1.7,.35,1],.13),k.text('after',[2.5,.35,1],.13)];
-    return(p,v)=>{const max=Math.max(1,v[0],v[1]);[before,after].forEach((bar,i)=>{const h=Math.max(.01,v[i]/max*1.8);bar.scale.y=h;bar.position.y=.4+h/2;displays[i].userData.setText?.(v[i].toFixed(2));});after.material=v[1]<=v[0]?k.mats.green:k.mats.rose;optimizer.rotation.z=p.eta*20;};
+    k.plate([0,0,0],[7,.16,4]);k.instrument([-2,.2,0],'WEIGHT','w','Weight');k.instrument([-.55,.2,0],'BIAS','b','Bias');k.instrument([.9,.2,0],'STEP','eta','Learning rate');
+    k.tube([[-1.5,.35,-.42],[-1.2,.13,-.8],[.7,.13,-.8],[.9,.35,-.42]],.03,'rose');k.tube([[-.5,.35,-.42],[-.3,.13,-.65],[.5,.13,-.65],[.8,.35,-.42]],.03,'dark');k.box([1.7,.22,.95],[2.55,.19,0],'darkWood');
+    const before=k.box([.4,1,.6],[2.15,.9,0],'blue'),after=k.box([.4,1,.6],[2.95,.9,0],'green');k.text('MSE',[2.55,2.5,0],.16);k.text('η · gradient step',[0,3.6,0],.23);
+    const displays=[k.text('before',[2.15,.3,.6],.1),k.text('after',[2.95,.3,.6],.1)];
+    return(p,v)=>{const max=Math.max(1,v[0],v[1]);[before,after].forEach((bar,i)=>{const h=Math.max(.01,v[i]/max*1.8);bar.scale.y=h;bar.position.y=.3+h/2;displays[i].userData.setText?.(v[i].toFixed(2));});after.material=v[1]<=v[0]?k.mats.green:k.mats.rose;};
   }
 };

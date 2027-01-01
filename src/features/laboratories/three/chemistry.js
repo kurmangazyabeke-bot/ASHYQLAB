@@ -99,6 +99,7 @@ export const chemistryBuilders = {
   atom(k,context){
     const {lab}=context;
     k.plate([0,0,0],[4.5,.16,3.6]);
+    k.cyl(.55,.1,[0,.13,-.35],'darkWood');k.tube([[0,.15,-.35],[0,1,-.45],[0,1.6,-.4],[0,1.9,-.05]],.03,'steel');
     const nucleus=k.group('nucleus');nucleus.position.y=1.93;
     const nucleons=Array.from({length:44},(_,i)=>{
       const radius=.065*Math.cbrt(i),a=i*2.4;
@@ -216,6 +217,7 @@ export const chemistryBuilders = {
       return {x,factor,cup,label:mark(k,'',x,.51,1.35)};
     });
     const probe=k.rod([0,1.1,0],[0,2.78,0],.058,'navy');
+    if(!serial){k.stand(-1.35,2.55,0,k.root,1.3);}
     k.instrument([serial?2.08:1.8,.2,-.9],'pH','e','log₁₀ C₀');
     const meterLabel=mark(k,'pH',0,3.28);
     const drops=Array.from({length:5},()=>k.ball(.037,[.3,1.8,0],'cyan'));
@@ -322,7 +324,7 @@ export const chemistryBuilders = {
       k.rod([.13,y,.07],[ml%10===0?.29:ml%5===0?.24:.19,y,.07],.006,'#9bb4c9');
       if(ml%10===0)mark(k,ml,.38,y,.09,.09).userData.inspectionLabel=true;
     }
-    const valve=k.knob([.23,1.74,.1],'v','V(NaOH)');
+    const valve=k.knob([.16,1.74,.06],'v','V(NaOH)',k.group('burette-valve'));
     k.rod([0,1.36,0],[0,1.81,0],.026);
     const cup=k.vessel([0,.2,0],.65,1.12,.35,'cyan');
     const drop=k.ball(.052,[0,1.29,0],'cyan');

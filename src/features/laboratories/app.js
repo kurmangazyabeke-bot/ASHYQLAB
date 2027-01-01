@@ -16,6 +16,7 @@ import { chemistryDuration, chemistryObservables, isElectrolysis } from './chemi
 import { chemistryPlotMarkup, renderChemistryPlot } from './chemistry-plot.js';
 import { dilutionFactors, fixedChemistryControls, isWeighingLab, mixtureTargets, serialDilutionActive, weighingActive, weighingCopy, weighingInstruction, weighingState } from './chemistry-protocol.js';
 import { checkComprehension,cleanAnswers,comprehensionQuestions } from './comprehension.js';
+import { syncCoach,runCoachAction } from './guide.js';
 import { checkChemistryAnswer } from './chemistry-checks.js';
 import { timedApparatus,timeLimit,stepDuration,observationEnd } from './execution.js';
 import { measurement,restoreMeasurements,assessedSamples,assessmentConditions,sourceName } from './measurement-data.js';
@@ -158,6 +159,8 @@ function renderExperiment(){
   document.title=titleFor(lab)+' — '+gradeText(lab.grade)+' — AshyqLab';
   main.innerHTML=experimentMarkup({lab,subject,lang,state,labs,definition,t,gradeText,simulationMarkup,dataMarkup,equipmentFor,languageMarkup})+references();
   for(const key of ['hypothesis','conclusion'])$('#'+key).addEventListener('input',event=>{state[key]=event.target.value;state.completed=false;updateStatus();save();});
+  document.querySelectorAll('[data-prediction]').forEach(button=>button.addEventListener('click',()=>{const field=$('#hypothesis');field.value=button.dataset.prediction+' '+text({kk:'Себебі ',ru:'Потому что ',en:'Because '},lang);field.dispatchEvent(new Event('input'));field.focus();}));
+  $('#coach-action')?.addEventListener('click',()=>runCoachAction(activeLab,state,running,lang));
   $('#finish').addEventListener('click',finish);$('#download').addEventListener('click',downloadReport);
   document.querySelectorAll('.lab-tab').forEach(link=>link.addEventListener('click',()=>{document.querySelectorAll('.lab-tab').forEach(tab=>tab.classList.toggle('active',tab===link));}));
   if(lab.model==='language')bindLanguage();else bindSimulation();
@@ -551,6 +554,7 @@ function updateStatus(){
   if($('#work-status'))$('#work-status').textContent=state.completed?'✓ '+t('complete'):'';
   if(!state||!activeLab)return;const steps=[state.hypothesis.trim().length>=10,activeLab.model==='language'?state.passed:assessmentConditions(activeLab,state)>=3,...(activeLab.model==='language'?[]:[state.quiz.passed]),state.conclusion.trim().length>=10];
   steps.forEach((done,i)=>{const step=document.querySelector('[data-progress="'+(i+1)+'"]');if(step){step.classList.toggle('done',done);step.querySelector('i').textContent=done?'✓':'0'+(i+1);}});
+  if(activeLab.model!=='language')syncCoach(activeLab,state,running,lang);
   if($('#progress-total'))$('#progress-total').textContent=steps.filter(Boolean).length+'/'+steps.length;
 }
 function finish(){
