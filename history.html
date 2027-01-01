@@ -53,6 +53,7 @@
 </section>
 <section id="atlas" class="atlas-shell" aria-label="Kazakhstan historical atlas">
 <aside class="time-console">
+<div class="time-primary">
 <div class="console-eyebrow">
 <i>
 </i>
@@ -78,6 +79,8 @@
 </span> ▷</button>
 <button id="next-event" aria-label="Next event">→</button>
 </div>
+</div>
+<div class="time-options">
 <div class="journey-settings">
 <label for="journey-select" id="journey-label">Сценарий</label>
 <select id="journey-select">
@@ -142,6 +145,7 @@
 <span data-copy="curated">
 </span>
 </div>
+</div>
 </aside>
 <div class="atlas-main">
 <div class="map-toolbar">
@@ -168,7 +172,7 @@
 </section>
 <div id="geography-status" class="geography-status">
 </div>
-<div class="map-stage" id="map-stage">
+<div class="map-stage" id="map-stage" data-skin="paper">
 <div id="map-loading" role="status" data-copy="loading">
 </div>
 <svg id="history-map" viewBox="0 0 1100 650" role="group" aria-label="Interactive map of Kazakhstan" tabindex="0">
@@ -203,7 +207,7 @@
 <rect width="1100" height="650" fill="url(#map-light)"/>
 <rect width="1100" height="650" fill="url(#dots)"/>
 <g id="map-world">
-<image id="terrain-image" href="assets/history/terrain-night.jpg" x="-500" y="-350" width="2100" height="1350" preserveAspectRatio="none" pointer-events="none"/>
+<image id="terrain-image" href="assets/history/terrain-relief.jpg" x="-500" y="-350" width="2100" height="1350" preserveAspectRatio="none" pointer-events="none"/>
 <g id="map-grid">
 </g>
 <g id="physical-land">
@@ -236,13 +240,12 @@
 </g>
 </svg>
 <div class="map-skin-controls"><span id="map-style-label"></span><div>
-<button data-map-skin="terrain"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 16 8 4l4 7 3-4 4 9ZM5 10l3 2 2-2"/></svg><span></span></button>
-<button data-map-skin="political"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m2 4 5-2 6 2 5-2v14l-5 2-6-2-5 2ZM7 2v14M13 4v14"/></svg><span></span></button>
 <button data-map-skin="paper"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2h10l3 3v13H4ZM14 2v4h3M7 9h7M7 12h7M7 15h4"/></svg><span></span></button>
+<button data-map-skin="political"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m2 4 5-2 6 2 5-2v14l-5 2-6-2-5 2ZM7 2v14M13 4v14"/></svg><span></span></button>
 </div></div>
 <button id="map-selection" class="map-selection" aria-controls="event-detail" hidden></button>
 <aside class="map-overview"><button id="overview-toggle" aria-expanded="true"><span></span><b aria-hidden="true">⌃</b></button><div class="map-overview-body">
-<svg id="overview-map" viewBox="0 0 1100 650" role="group" tabindex="0"><image id="overview-terrain" href="assets/history/terrain-night.jpg" x="-500" y="-350" width="2100" height="1350" preserveAspectRatio="none"/><g id="overview-geography"></g><rect id="overview-viewport" x="0" y="0" width="1100" height="650"/></svg>
+<svg id="overview-map" viewBox="0 0 1100 650" role="group" tabindex="0"><image id="overview-terrain" href="assets/history/terrain-relief.jpg" x="-500" y="-350" width="2100" height="1350" preserveAspectRatio="none"/><g id="overview-geography"></g><rect id="overview-viewport" x="0" y="0" width="1100" height="650"/></svg>
 <div><span>ALBERS / 42°·53° N</span><strong id="map-zoom-level">1.0×</strong></div></div></aside>
 <div id="map-tooltip" class="map-tooltip" hidden></div>
 <div class="map-relief-credit" id="map-relief-credit"></div>
