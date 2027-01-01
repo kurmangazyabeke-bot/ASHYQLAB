@@ -39,6 +39,7 @@ npm run test:accounts
 npm run test:accounts:browser
 npm run test:classes
 npm run test:classes:browser
+npm run test:mobile
 npm run build
 ```
 

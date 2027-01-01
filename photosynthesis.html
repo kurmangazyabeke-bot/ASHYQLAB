@@ -101,6 +101,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <link rel="stylesheet" href="src/styles/platform-unified.css?v=9">
   <script src="src/features/platform/theme-sync.js?v=6"></script>
+  <link rel="stylesheet" href="src/styles/mobile-compact.css">
 </head>
 <body>
 
@@ -235,7 +236,9 @@
             document.getElementById('distVal').textContent = dist + ' см';
             
             const baseLeft = window.innerWidth / 2 - 125;
-            lamp.style.left = (baseLeft - dist * 4) + 'px';
+            // On a phone the whole travel has to fit beside the beaker's centre.
+            const half = window.innerWidth / 2;
+            lamp.style.left = (window.innerWidth <= 860 ? half - 30 - dist * (half - 50) / 100 : baseLeft - dist * 4) + 'px';
 
             const cObj = colorData[activeColor];
             bulb.style.backgroundColor = cObj.hex;

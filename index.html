@@ -46,6 +46,8 @@
     <meta name="apple-mobile-web-app-title" content="AshyqLab">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <script type="module" src="/src/features/pwa/install.js"></script>
+  <link rel="stylesheet" href="src/styles/mobile-compact.css">
+  <script type="module" src="src/features/platform/mobile-nav.js"></script>
 </head>
 
 <body class="lab-lobby ashyq-home-v3">
@@ -236,7 +238,7 @@
             </div>
 
             <!-- AI & Creative Hub Showcase -->
-            <div class="showcase-grid">
+            <div class="showcase-grid" id="aiTools">
                 <a href="presentation.html" class="showcase-card showcase-presentation">
                     <div class="showcase-badge"><i class="fa-solid fa-wand-magic-sparkles"></i> SlideAI</div>
                     <div class="showcase-icon">🖥️</div>
