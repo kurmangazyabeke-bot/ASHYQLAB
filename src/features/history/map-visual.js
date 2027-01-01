@@ -10,11 +10,10 @@ export async function embedMapRasters(svg){
 }
 
 export function createMapVisual({onNavigate,onSkinChange,onRead,onCategory,resolveHover}){
- const $=selector=>document.querySelector(selector),stage=$('#map-stage');let lang='kk',skin='terrain',zoom=1,pan=[0,0],overviewManual=false;
- const allowed=['terrain','political','paper'],requested=new URLSearchParams(location.search).get('map');
- try{skin=localStorage.getItem('ashyq-map-skin-v1')||skin;}catch{}
- if(allowed.includes(requested))skin=requested;if(!allowed.includes(skin))skin='terrain';
- function setSkin(value){skin=value;stage.dataset.skin=skin;$('#terrain-image').setAttribute('href',skin==='paper'?'assets/history/terrain-relief.jpg':'assets/history/terrain-night.jpg');$('#overview-terrain').setAttribute('href',$('#terrain-image').getAttribute('href'));stage.querySelectorAll('[data-map-skin]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.mapSkin===skin)));try{localStorage.setItem('ashyq-map-skin-v1',skin);}catch{}}
+ const $=selector=>document.querySelector(selector),stage=$('#map-stage');let lang='kk',skin='paper',zoom=1,pan=[0,0],overviewManual=false;
+ const allowed=['paper','political'],requested=new URLSearchParams(location.search).get('map');
+ if(allowed.includes(requested))skin=requested;
+ function setSkin(value){skin=value;stage.dataset.skin=skin;$('#terrain-image').setAttribute('href',skin==='paper'?'assets/history/terrain-relief.jpg':'assets/history/terrain-night.jpg');$('#overview-terrain').setAttribute('href',$('#terrain-image').getAttribute('href'));stage.querySelectorAll('[data-map-skin]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.mapSkin===skin)));}
  setSkin(skin);
  for(const button of stage.querySelectorAll('[data-map-skin]'))button.addEventListener('click',()=>{setSkin(button.dataset.mapSkin);onSkinChange();});
  $('#map-selection').addEventListener('click',onRead);
@@ -30,7 +29,7 @@ export function createMapVisual({onNavigate,onSkinChange,onRead,onCategory,resol
  $('#history-map').addEventListener('focusin',event=>{const target=event.target.closest('[data-event],[data-place],[data-polity]');if(target){const rect=target.getBoundingClientRect();showTooltip(target,rect.x+rect.width/2,rect.y+Math.min(30,rect.height));}});
  for(const name of ['pointerleave','pointerdown','focusout'])$('#history-map').addEventListener(name,hideTooltip);
  function render({language,features,selection,category,categories,categoryColors,visible}){
-  lang=language;const names={terrain:t(lang,'Рельеф','Рельеф','Terrain'),political:t(lang,'Саяси','Политическая','Political'),paper:t(lang,'Атлас','Бумага','Paper')};
+  lang=language;const names={paper:t(lang,'Атлас','Атлас','Atlas'),political:t(lang,'Саяси','Политическая','Political')};
   stage.querySelectorAll('[data-map-skin] span').forEach(span=>span.textContent=names[span.parentElement.dataset.mapSkin]);
   $('#map-style-label').textContent=t(lang,'КАРТА КӨРІНІСІ','ВИД КАРТЫ','MAP STYLE');
   $('#overview-toggle span').textContent=t(lang,'Шолу картасы','Обзор карты','Overview');$('#overview-map').setAttribute('aria-label',t(lang,'Картада жылжу үшін басыңыз немесе бағыт пернелерін қолданыңыз','Нажмите или используйте стрелки для перемещения по карте','Click or use arrow keys to navigate the map'));
