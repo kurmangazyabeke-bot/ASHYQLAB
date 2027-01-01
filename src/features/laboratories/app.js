@@ -64,8 +64,19 @@ function safeSet(key,value){try{localStorage.setItem(key,value);storageAvailable
 function flush(){
   clearTimeout(saveTimer);if(!dirtyLabs.size)return;
   let latest={};try{const stored=JSON.parse(localStorage.getItem(storageKey())||'{}');if(stored&&typeof stored==='object'&&!Array.isArray(stored))latest=stored;}catch{}
-  for(const id of dirtyLabs){latest[id]=book[id];if(window.AshyqAuth?.isLoggedIn())window.AshyqAuth.saveRecord('lab:'+id,book[id]);}
+  for(const id of dirtyLabs){latest[id]=book[id];if(window.AshyqAuth?.isLoggedIn())sendRecord(id,book[id]);}
   if(safeSet(storageKey(),JSON.stringify(latest))){book=latest;dirtyLabs.clear();}
+}
+// The server repeats the completion checks. If it disagrees, the lab must not stay marked as finished here.
+async function sendRecord(id,record){
+  const result=await window.AshyqAuth.saveRecord('lab:'+id,record);
+  if(result?.verified!==false||book[id]!==record||!record.completed)return;
+  record.completed=false;if(state===record)updateStatus();
+  let stored;try{stored=JSON.parse(localStorage.getItem(storageKey())||'{}');}catch{stored={};}
+  if(stored?.[id]){stored[id].completed=false;safeSet(storageKey(),JSON.stringify(stored));}
+  const parts={notes:{kk:'болжам мен қорытынды',ru:'гипотезу и вывод',en:'the hypothesis and conclusion'},measurements:{kk:'үш түрлі өлшем',ru:'три разных измерения',en:'three different measurements'},questions:{kk:'үш сұрақтың жауабы',ru:'ответы на три вопроса',en:'the three answers'}};
+  const list=result.missing.map(key=>text(parts[key],lang)).join(', ');
+  notify(text({kk:`Сервер жұмысты растамады. Тексеріңіз: ${list}. Бетті жаңартып, өлшемдерді қайталаңыз.`,ru:`Сервер не подтвердил работу. Проверьте ${list}. Обновите страницу и повторите измерения.`,en:`The server could not confirm this work. Check ${list}. Reload the page and repeat the measurements.`},lang));
 }
 function save(){if(activeLab&&state){book[activeLab.id]=state;dirtyLabs.add(activeLab.id);}clearTimeout(saveTimer);saveTimer=setTimeout(flush,250);}
 window.addEventListener('pagehide',event=>{save();flush();if(!event.persisted)activeViewer?.dispose();});

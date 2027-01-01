@@ -17,6 +17,7 @@ const schema=[
  `CREATE TABLE IF NOT EXISTS ashyq_slide_images (id TEXT PRIMARY KEY,owner_id TEXT NOT NULL REFERENCES ashyq_users(id) ON DELETE CASCADE,mime_type TEXT NOT NULL,bytes BYTEA NOT NULL)`,
  `CREATE TABLE IF NOT EXISTS ashyq_records (owner_id TEXT NOT NULL REFERENCES ashyq_users(id) ON DELETE CASCADE,key TEXT NOT NULL,value JSONB NOT NULL,updated_at BIGINT NOT NULL,PRIMARY KEY(owner_id,key))`,
  `ALTER TABLE ashyq_records ADD COLUMN IF NOT EXISTS first_completed_at BIGINT`,
+ `ALTER TABLE ashyq_records ADD COLUMN IF NOT EXISTS verified_at BIGINT`,
  `CREATE TABLE IF NOT EXISTS ashyq_signin_days (user_id TEXT NOT NULL REFERENCES ashyq_users(id) ON DELETE CASCADE,day INTEGER NOT NULL,PRIMARY KEY(user_id,day))`,
  `CREATE INDEX IF NOT EXISTS ashyq_signin_days_date ON ashyq_signin_days(day)`,
  `CREATE TABLE IF NOT EXISTS ashyq_admin_audit (id BIGSERIAL PRIMARY KEY,actor_id TEXT NOT NULL,target_id TEXT NOT NULL,action TEXT NOT NULL,created_at BIGINT NOT NULL)`,

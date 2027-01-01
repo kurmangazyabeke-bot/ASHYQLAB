@@ -6,7 +6,7 @@
   "scripts": {
     "start": "node server.js",
     "build": "node scripts/build-production.mjs",
-    "test": "node --test tests/laboratories.test.js tests/laboratories-upgrade.test.js tests/laboratories-practical.test.js tests/laboratories-guided.test.js tests/laboratories-guide.test.js tests/history.test.js",
+    "test": "node --test tests/laboratories.test.js tests/laboratories-upgrade.test.js tests/laboratories-practical.test.js tests/laboratories-guided.test.js tests/laboratories-guide.test.js tests/history.test.js tests/lab-check.test.js",
     "test:browser": "node scripts/test-laboratories-browser.mjs",
     "test:design": "node scripts/test-platform-design.mjs",
     "test:3d": "node scripts/test-laboratories-3d.mjs",

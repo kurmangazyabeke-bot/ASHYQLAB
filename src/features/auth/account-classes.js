@@ -129,6 +129,7 @@ export function createClasses({auth, t, lang, escape, date, onSummary}) {
         ? t('Кешігіп орындады', 'Выполнено с опозданием', 'Completed late')
         : t('Орындалды', 'Выполнено', 'Completed')) + when + '</span>';
     }
+    if (progress.status === 'unverified') return '<span class="class-status" data-status="unverified">' + t('Расталмаған', 'Не подтверждено', 'Not confirmed') + '</span>';
     const text = progress.status === 'started' ? t('Басталды', 'Начато', 'Started') : t('Басталмаған', 'Не начато', 'Not started');
     return '<span class="class-status" data-status="' + (late ? 'overdue' : progress.status) + '">' + text
       + (late ? ' · ' + t('мерзімі өтті', 'срок прошёл', 'overdue') : '') + '</span>';
@@ -197,6 +198,7 @@ export function createClasses({auth, t, lang, escape, date, onSummary}) {
       + (tasks.length ? '<div class="account-lab-list">' + tasks.map(task => '<a class="account-lab-row" href="' + labHref(task.labId) + '">'
         + '<span class="account-type" data-kind="document">' + icon('flask') + '</span><span><strong>' + escape(labTitle(task.labId)) + '</strong><small>'
         + escape(labMeta(task.labId)) + ' · ' + dueText(task) + '</small>' + (task.note ? '<small class="class-note">' + escape(task.note) + '</small>' : '')
+        + (task.status === 'unverified' ? '<small>' + t('Тәжірибені ашып, «Аяқтау» түймесін қайта басыңыз.', 'Откройте опыт и завершите его ещё раз.', 'Open the experiment and finish it again.') + '</small>' : '')
         + '</span>' + statusBadge(task, task.dueAt) + '</a>').join('') + '</div>'
         : '<p class="class-muted">' + t('Әзірге тапсырма жоқ.', 'Заданий пока нет.', 'No tasks yet.') + '</p>') + '</section>';
   }
@@ -214,7 +216,10 @@ export function createClasses({auth, t, lang, escape, date, onSummary}) {
       + '<button class="account-secondary" type="button" data-class-action="copy">' + t('Сілтемені көшіру', 'Скопировать ссылку', 'Copy link') + '</button>'
       + '<button class="class-quiet" type="button" data-class-action="renew-code">' + t('Кодты ауыстыру', 'Сменить код', 'Change code') + '</button></div></section>'
       + '<h3 class="class-heading">' + t('Тапсырмалар', 'Задания', 'Assignments') + '</h3>'
-      + (detail.assignments.length ? detail.assignments.map(item => assignmentMarkup(item, total)).join('')
+      + (detail.assignments.length ? '<p class="class-muted">' + t('Өлшемдер мен жауаптарды сервер тексереді. «Расталмаған» — тексеру енгізілгенге дейін аяқталған жұмыс.',
+        'Измерения и ответы проверяет сервер. «Не подтверждено» означает, что работа завершена до появления этой проверки.',
+        'The server checks measurements and answers. “Not confirmed” means the work was finished before this check existed.') + '</p>'
+        + detail.assignments.map(item => assignmentMarkup(item, total)).join('')
         : '<p class="class-muted">' + t('Каталогтан тәжірибе таңдап, сыныпқа беріңіз.', 'Выберите опыт из каталога и задайте его классу.', 'Choose an experiment from the catalog and assign it.') + '</p>')
       + '<h3 class="class-heading">' + t('Оқушылар', 'Ученики', 'Students') + '</h3>'
       + (total ? '<ul class="class-students">' + detail.members.map(member => '<li><span>' + escape(member.name) + '</span><small>'
