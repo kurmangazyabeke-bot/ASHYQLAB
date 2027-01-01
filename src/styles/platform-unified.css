@@ -89,7 +89,8 @@ body:not(.ashyq-home-v3) {
   inset: 0;
   width: 100vw;
   height: 100vh;
-  z-index: 0;
+  /* Opaque backdrop: it must stay below content that has no position of its own. */
+  z-index: -1;
   pointer-events: none;
   display: block;
 }
@@ -1912,4 +1913,55 @@ body:not(.ashyq-home-v3) .credits-main {
 @keyframes ashyqDialogPop {
   from { opacity: 0; transform: translateY(10px) scale(0.96); }
   to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* ==========================================================================
+   SINGLE-SCREEN SIMULATORS: the shared header takes its own row, the stage fills the rest
+   ========================================================================== */
+
+:root[data-dark-only] [data-theme-toggle],
+:root[data-dark-only] .ashyq-theme-toggle {
+  display: none !important;
+}
+
+@media (min-width: 861px) {
+  body[class*="lab-"]:has(> .app-container) {
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  body[class*="lab-"] > .app-container {
+    flex: 1 1 auto;
+    min-height: 0;
+    height: auto;
+  }
+}
+
+/* Older simulators used ink-coloured controls on a dark stage. */
+:root[data-theme="dark"] body:not(.ashyq-home-v3) input[type="range"]:not(.sci-slider)::-webkit-slider-thumb {
+  background: #2dd4bf;
+  box-shadow: 0 0 0 3px rgba(45, 212, 191, 0.22);
+}
+:root[data-theme="dark"] body:not(.ashyq-home-v3) input[type="range"]:not(.sci-slider)::-moz-range-thumb {
+  border: 0;
+  background: #2dd4bf;
+}
+:root[data-theme="dark"] body:not(.ashyq-home-v3) input[type="range"]:not(.sci-slider)::-webkit-slider-runnable-track {
+  background: rgba(255, 255, 255, 0.22);
+}
+:root[data-theme="dark"] .component-btn { color: #e2e8f0 !important; }
+:root[data-theme="dark"] .preset-btn { color: #cbd5e1 !important; }
+:root[data-theme="dark"] .app-container .btn.btn-action,
+:root[data-theme="dark"] .app-container .btn.accent {
+  background: #0f766e !important;
+  color: #ffffff !important;
+  text-shadow: none;
+}
+
+/* The shared header already switches the language and leads home. */
+body:has(.ashyq-uh-shell) .page-lang { display: none !important; }
+
+@media (max-width: 860px) {
+  body:has(.ashyq-uh-shell) .btn-back { display: none !important; }
+  .conv-unit-select { width: 42%; min-width: 0 !important; max-width: 42%; text-overflow: ellipsis; }
 }

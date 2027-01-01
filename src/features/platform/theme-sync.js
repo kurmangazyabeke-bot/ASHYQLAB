@@ -73,7 +73,13 @@
 
   const DEFAULT_MIGRATION_KEY = 'vsh-theme-default-v2';
 
+  // These simulators and tools are drawn for a dark backdrop only. They keep it
+  // whatever the saved preference is, and never overwrite that preference.
+  const DARK_ONLY_PAGE = /^(biology[78]?|bio[78]_lab\d+|anatomy|genetics|molecules|periodic|ph_scale|photosynthesis|reactions|physics-codex|algo|binary|calculator|converter|crypto|fractals|graphing|logic|pythagoras|spiro|stopwatch|transform)(\.html)?$/;
+  const darkOnly = DARK_ONLY_PAGE.test((location.pathname.split('/').pop() || '').toLowerCase());
+
   function getSavedTheme() {
+    if (darkOnly) return 'dark';
     try {
       if (!localStorage.getItem(DEFAULT_MIGRATION_KEY)) {
         localStorage.setItem(DEFAULT_MIGRATION_KEY, '1');
@@ -316,9 +322,10 @@
   }
 
   function applyTheme(theme, persist = false) {
-    const next = theme === 'light' ? 'light' : 'dark';
+    const next = theme === 'light' && !darkOnly ? 'light' : 'dark';
+    document.documentElement.toggleAttribute('data-dark-only', darkOnly);
     document.documentElement.setAttribute('data-theme', next);
-    if (persist) {
+    if (persist && !darkOnly) {
       try { localStorage.setItem(STORAGE_KEY, next); } catch {}
     }
     syncButtons(next);
