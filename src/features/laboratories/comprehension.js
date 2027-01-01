@@ -1,4 +1,4 @@
-import { formatNumber,text,tr,unitText } from './i18n.js';
+import { formatNumber,text,tr,unitText,formulaText } from './i18n.js';
 import { models,parametersFor,calculate } from './models.js';
 import { observationEnd } from './execution.js';
 import { dynamicModels } from './run-engine.js';
@@ -101,12 +101,12 @@ export function comprehensionQuestions(lab,lang){
       if(q.time!==null)conditions.push(`t = ${formatNumber(q.time,lang)} ${unitText('s',lang)}`);
       const end=q.process?copy(' Процесс аяқталғандағы мәнді алыңыз.',' Берите значение в конце процесса.',' Use the value when the process has finished.',lang):'';
       return {label:copy(`Жаңа шарт: ${conditions.join('; ')}. ${name} мәнін есептеңіз немесе өлшеңіз.`,`Новое условие: ${conditions.join('; ')}. Вычислите или измерьте величину ${name}.`,`New condition: ${conditions.join('; ')}. Calculate or measure ${name}.`,lang)+end,unit:unitText(definition.outputs[q.output].unit,lang),
-        hint:copy(`Формуланы қолданыңыз: ${definition.formula}. Бірліктерді тексеріңіз.`,`Используйте формулу: ${definition.formula}. Проверьте единицы измерения.`,`Use the formula: ${definition.formula}. Check the units.`,lang)};
+        hint:copy(`Формуланы қолданыңыз: ${formulaText(definition.formula,lang)}. Бірліктерді тексеріңіз.`,`Используйте формулу: ${formulaText(definition.formula,lang)}. Проверьте единицы измерения.`,`Use the formula: ${formulaText(definition.formula,lang)}. Check the units.`,lang)};
     }
     if(q.kind==='scaling'){
       const label=`«${text(q.control.label,lang)}»`;
       return {label:copy(`Басқа ештеңе өзгермей, ${label} екі есе артса, ${name} қалай өзгереді?`,`Если увеличить ${label} вдвое, а остальное не менять, то величина ${name}…`,`If ${label} doubles and nothing else changes, ${name}…`,lang),options:scaling(lang),
-        hint:copy(`Формулада осы шаманың дәрежесіне қараңыз: ${definition.formula}.`,`Посмотрите, в какой степени эта величина входит в формулу: ${definition.formula}.`,`Look at the power of this quantity in the formula: ${definition.formula}.`,lang)};
+        hint:copy(`Формулада осы шаманың дәрежесіне қараңыз: ${formulaText(definition.formula,lang)}.`,`Посмотрите, в какой степени эта величина входит в формулу: ${formulaText(definition.formula,lang)}.`,`Look at the power of this quantity in the formula: ${formulaText(definition.formula,lang)}.`,lang)};
     }
     return {label:copy(`Дайын шарттардың қайсысында ${name} ең үлкен?`,`При каком из готовых условий величина ${name} наибольшая?`,`Which ready-made condition gives the largest ${name}?`,lang),options:[...lab.presets.map((p,i)=>`${'ABCDEFGH'[i]} · ${text(p.name,lang).replace(/^[ABC] · /,'')}`),copy('Барлығында бірдей','Везде одинаково','Equal in all of them',lang)],
       hint:copy('Әр шартты орнатып, кестедегі мәндерді салыстырыңыз.','Установите каждое условие и сравните значения в таблице.','Set each condition and compare the values in the table.',lang)};

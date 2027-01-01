@@ -506,3 +506,8 @@ textarea:focus { background-color: var(--surface); box-shadow: 0 0 0 3px var(--a
 .quiz-feedback:empty { display: none; }
 .comprehension li.good .quiz-feedback { color: #23855a; }
 [data-theme=dark] .comprehension li.good .quiz-feedback { color: #6fd3a6; }
+/* Four steps fit a phone when each label sits under its number. */
+@media (max-width: 520px) {
+  .research-progress { gap: 4px; padding-inline: 8px; }
+  .progress-step { flex: 1 1 0; min-width: 0; flex-direction: column; gap: 5px; font-size: 10px; line-height: 1.2; text-align: center; overflow-wrap: anywhere; }
+}

@@ -15,13 +15,13 @@ const go=async id=>{const lab=labs.find(l=>l.id===id);await page.goto(base+`/lab
 try{
   // Every production assembly must actually render, not just create a valid JS object.
   await go('physics-7-2');
-  const result=process.env.LAB_INTERACTION_ONLY==='1'?237:await page.evaluate(async()=>{
+  const result=process.env.LAB_INTERACTION_ONLY==='1'?labs.length:await page.evaluate(async()=>{
     const {labs}=await import('/src/features/laboratories/catalog.js');
     const {createPreviewRenderer}=await import('/src/features/laboratories/three/viewer.js');
     const canvas=document.createElement('canvas'),preview=createPreviewRenderer();let rendered=0;
     try{for(const lab of labs){preview.render(canvas,lab,'ru');if(canvas.dataset.engine!=='webgl-render')throw Error(lab.id);rendered++;}}finally{preview.dispose();}
     return rendered;
-  });assert.equal(result,237);if(process.env.LAB_INTERACTION_ONLY!=='1')console.log('All 237 assemblies rendered through real WebGL.');
+  });assert.equal(result,labs.length);if(process.env.LAB_INTERACTION_ONLY!=='1')console.log(`All ${labs.length} assemblies rendered through real WebGL.`);
   for(const [id,name]of [['physics-7-2','lever'],['physics-8-7','resistors'],['physics-8-9','lens'],['chemistry-9-2','titration'],['biology-7-1','microscope'],['biology-8-1','heart'],['biology-9-1','osmosis'],['math-11-1','integral'],['informatics-9-7','sorting']]){
     await go(id);await page.locator('.stage3d').screenshot({path:path.join(out,name+'.png')});
   }
@@ -55,7 +55,7 @@ try{
   const point=JSON.parse(await canvas.getAttribute('data-pick-points')).find(p=>p.key==='l');assert.ok(point,'The weight must be raycastable');
   const rect=await canvas.boundingBox(),old=await page.locator('#number-l').inputValue();await page.mouse.move(rect.x+rect.width*point.x,rect.y+rect.height*point.y);await page.mouse.down();await page.mouse.move(rect.x+rect.width*point.x+55,rect.y+rect.height*point.y-20,{steps:8});await page.mouse.up();assert.notEqual(await page.locator('#number-l').inputValue(),old,'Dragging a 3D weight must change the actual torque model');
   await page.locator('[data-view=explode]').click();assert.equal(await page.locator('[data-view=explode]').getAttribute('aria-pressed'),'true');
-  const view=await canvas.getAttribute('data-yaw');await page.locator('[data-lang=en]').click();await page.locator('#scene[data-ready=true]').waitFor();assert.equal(await page.locator('#scene').getAttribute('data-yaw'),view,'Translation must preserve the camera view');assert.equal(await page.locator('[data-view=explode]').getAttribute('aria-pressed'),'true');
+  const view=await canvas.getAttribute('data-yaw');await page.locator('[data-uh-lang=en]:visible').click();await page.locator('#scene[data-ready=true]').waitFor();assert.equal(await page.locator('#scene').getAttribute('data-yaw'),view,'Translation must preserve the camera view');assert.equal(await page.locator('[data-view=explode]').getAttribute('aria-pressed'),'true');
   const download=page.waitForEvent('download');await page.locator('#snapshot').click();const image=await download;await image.saveAs(path.join(out,'snapshot.png'));assert.ok(fs.statSync(path.join(out,'snapshot.png')).size>10000);
   await go('chemistry-8-1');
   assert.ok(await page.evaluate(()=>{

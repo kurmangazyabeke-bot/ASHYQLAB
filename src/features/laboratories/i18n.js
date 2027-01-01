@@ -103,3 +103,12 @@ export function sceneLabel(value,lang=numberLanguage){
   if(lang==='en')return source;
   return source.replace(/\btarget=/,lang==='ru'?'цель=':'нысана=').replace(/\bbody:/,lang==='ru'?'клетки:':'торкөз:').replace(/\bcommands:/,lang==='ru'?'команды:':'командалар:').replace(sceneUnit,(_,before,unit)=>before+unitText(unit,lang)).replace(/(\d)\.(\d)/g,'$1,$2');
 }
+
+/** Localises only the constants quoted after a formula ("g = 9.81 m/s²"); symbols stay untouched. */
+export function formulaText(value,lang=numberLanguage){
+  if(lang==='en')return value;
+  return value.split(';').map(part=>{
+    const constant=part.match(/^(\s*[^=]+=\s*)(\d+(?:\.\d+)?(?:·10[⁻⁰¹²³⁴⁵⁶⁷⁸⁹]+)?)(?:\s+(\S+))?\s*$/);
+    return constant?constant[1]+constant[2].replace('.',',')+(constant[3]?' '+unitText(constant[3],lang):''):part;
+  }).join(';');
+}
