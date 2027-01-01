@@ -44,12 +44,12 @@ export const moreBuilders={
   },
   projectile(k,c){
     k.plate([0,0,0],[7.4,.16,3.6]);const scale=6/20.4,dots=Array.from({length:40},()=>k.ball(.035,[0,0,0],'cyan'));
-    const barrel=k.pick(k.group('launcher'),'a','Launch angle');barrel.position.set(-3.2,.25,0);k.cyl(.13,.8,[.3,0,0],'enamel',barrel).rotation.z=Math.PI/2;k.cyl(.15,.07,[.68,0,0],'brass',barrel).rotation.z=Math.PI/2;k.cyl(.1,.12,[-.14,0,0],'steel',barrel).rotation.z=Math.PI/2;k.box([.75,.1,.9],[-3.2,BENCH+.05,0],'iron');k.pick(barrel,'a','Launch angle');const gear=k.gear([-3.2,.25,.3],.22,8);k.pick(gear,'v','Launch speed');
+    const barrel=k.pick(k.group('launcher'),'a','Launch angle');barrel.position.set(-3.2,.25,0);k.cyl(.13,.8,[.3,0,0],'enamel',barrel).rotation.z=Math.PI/2;k.cyl(.15,.07,[.68,0,0],'brass',barrel).rotation.z=Math.PI/2;k.cyl(.1,.12,[-.14,0,0],'steel',barrel).rotation.z=Math.PI/2;k.box([.75,.1,.9],[-3.2,BENCH+.05,0],'iron');k.pick(barrel,'a','Launch angle');k.knob([-3.2,.36,1.1],'v','Launch speed');const target=k.group('target');[['rose',.34],['paper',.25],['rose',.16],['paper',.07]].forEach(([mat,r],i)=>k.cyl(r,.02,[0,.012+i*.008,0],mat,target));k.rod([0,0,-.36],[0,.62,-.36],.018,'steel',target);k.box([.26,.16,.015],[.13,.54,-.36],'rose',target);
     k.box([6.1,.03,.3],[-.2,BENCH+.02,.75],'wood');k.scale([-3.2+10*scale,BENCH+.04,.75],[20*scale,.26],{from:0,to:20,major:5,minor:5,unit:' m',vertical:false,rotate:[-Math.PI/2,0,0]});const ball=k.ball(.11,[0,0,0],'rose'),label=k.text('L',[0,3.6,0],.2);
     return(p,v,t)=>{
       // Long throws are drawn at a smaller scale only when they would leave the bench.
       const s=Math.min(scale,6.4/Math.max(1,v[0]),3/Math.max(1,v[1])),full=flight(p).time,a=p.a*Math.PI/180,at=x=>[-3.2+p.v*Math.cos(a)*x*s,.25+(p.v*Math.sin(a)*x-4.905*x*x)*s,0];
-      dots.forEach((d,i)=>d.position.set(...at(full*i/39)));ball.position.set(...at(Math.min(t,full)));barrel.rotation.z=a;label.userData.setText?.(`L = ${v[0].toFixed(1)} m · H = ${v[1].toFixed(1)} m`);
+      dots.forEach((d,i)=>d.position.set(...at(full*i/39)));target.position.set(at(full)[0],BENCH,0);ball.position.set(...at(Math.min(t,full)));barrel.rotation.z=a;label.userData.setText?.(`L = ${v[0].toFixed(1)} m · H = ${v[1].toFixed(1)} m`);
     };
   },
   collision(k,c){
@@ -69,9 +69,9 @@ export const moreBuilders={
     k.plate([0,0,0],[7.4,.16,3.6]);const unit=.62,shape=x=>x*x*.5*1.0;const points=Array.from({length:33},(_,i)=>{const x=-2.5+i*5/32;return [x-1,.2+shape(x)*unit*1.6,0];});
     for(const z of [-.22,.22])k.tube(points.map(([x,y])=>[x,y,z]),.03,'metal');for(const i of [2,8,24,30])k.rod([points[i][0],.1,0],[points[i][0],points[i][1],0],.03,'navy');
     const cart=k.group('energy-cart');k.box([.46,.16,.34],[0,.2,0],'rose',cart);k.box([.2,.1,.28],[-.05,.32,0],'dark',cart);wheels(k,cart,.15,.2);k.pick(cart,'h','Current height');
-    const flag=k.pick(k.box([.35,.16,.03],[0,0,0],'green'),'h0','Starting height');const bars=['rose','blue'].map((color,i)=>k.box([.34,1,.34],[2.35+i*.55,.6,.2],color));k.text('Eₖ',[2.35,.35,.5],.15);k.text('Eₚ',[2.9,.35,.5],.15);const label=k.text('E',[0,4.1,0],.2);
+    const flag=k.pick(k.box([.35,.16,.03],[0,0,0],'green'),'h0','Starting height');k.cyl(.36,.12,[2.6,BENCH+.06,.2],'darkWood');const gauge=k.cyl(.2,2.5,[2.6,1.5,.2],'glass');gauge.renderOrder=2;const bars=['rose','blue'].map(color=>k.cyl(.165,1,[2.6,.6,.2],color));k.scale([2.9,1.48,.2],[.16,2.4],{from:0,to:100,major:25,minor:5,unit:' %'});const tags=['Eₖ','Eₚ'].map(value=>k.text(value,[2.2,1,.3],.14));const label=k.text('E',[0,4.1,0],.2);
     const place=h=>{const x=-Math.sqrt(h/(.5*1.6*1.0)/1);return [x-1,.2+h*unit];};
-    return(p,v)=>{const h=Math.min(p.h,p.h0),[x,y]=place(h),[fx,fy]=place(p.h0);cart.position.set(x,y,0);cart.rotation.z=-Math.atan(Math.abs(x+1)*1.0*unit*1.6);flag.position.set(fx-.2,fy+.35,0);const total=v[0]+v[1];bars.forEach((bar,i)=>{const height=Math.max(.01,2.4*v[i]/total);bar.scale.y=height;bar.position.y=.55+height/2;});label.userData.setText?.(`Eₖ + Eₚ = ${total.toFixed(1)} J`);};
+    return(p,v)=>{const h=Math.min(p.h,p.h0),[x,y]=place(h),[fx,fy]=place(p.h0);cart.position.set(x,y,0);cart.rotation.z=-Math.atan(Math.abs(x+1)*1.0*unit*1.6);flag.position.set(fx-.2,fy+.35,0);const total=v[0]+v[1];let base=.28;bars.forEach((bar,i)=>{const height=Math.max(.01,2.4*v[i]/total);bar.scale.y=height;bar.position.y=base+height/2;tags[i].position.y=base+height/2;tags[i].visible=height>.12;base+=height;});label.userData.setText?.(`Eₖ + Eₚ = ${total.toFixed(1)} J`);};
   },
   metalActivity(k,c){
     k.plate();const beaker=k.vessel([0,.15,0],1,2.1,.72);k.pick(beaker.liquid,'s','Salt solution');const liquid=beaker.liquid;liquid.material=k.material('#3f9be8',{transparent:true,opacity:.55,roughness:.2,metalness:.02}).clone();
@@ -94,15 +94,15 @@ export const moreBuilders={
   mitosis(k,c){
     k.plate([0,0,0],[6.4,.16,3.6]);const membrane=k.material('#9bd6bc',{transparent:true,opacity:.2,roughness:.4,metalness:0,depthWrite:false});
     const cells=[0,1].map(()=>k.mesh(new THREE.SphereGeometry(1.35,32,20),membrane,[0,1.9,0]));k.pick(cells[0],'p','Cell stage');
-    const count=16,colors=['rose','blue','gold','purple'],bars=Array.from({length:count*2},(_,i)=>k.mesh(new THREE.CapsuleGeometry(.05,.3,4,10),colors[Math.floor(i/2)%4],[0,0,0]));k.pick(bars[0],'n','Chromosome number');
-    k.cyl(.8,.12,[0,BENCH+.07,0],'darkWood');k.ring(.55,.045,[0,.66,0],'steel');for(const a of[0,2.1,4.2])k.rod([Math.cos(a)*.55,.15,Math.sin(a)*.55],[Math.cos(a)*.55,.66,Math.sin(a)*.55],.03,'steel');const poles=[-1,1].map(()=>k.ball(.08,[0,1.9,0],'navy')),fibres=Array.from({length:8},()=>k.rod([0,0,0],[1,0,0],.008,'metal'));const label=k.text('',[0,3.85,0],.2),sum=k.text('',[0,3.5,0],.18);
+    const count=16,colors=['rose','blue','gold','purple'],bars=Array.from({length:count*2},(_,i)=>k.mesh(new THREE.CapsuleGeometry(.055,.36,4,12),colors[Math.floor(i/2)%4],[0,0,0]));k.pick(bars[0],'n','Chromosome number');
+    k.cyl(.8,.12,[0,BENCH+.07,0],'darkWood');k.ring(.55,.045,[0,.66,0],'steel');for(const a of[0,2.1,4.2])k.rod([Math.cos(a)*.55,.15,Math.sin(a)*.55],[Math.cos(a)*.55,.66,Math.sin(a)*.55],.03,'steel');const envelopes=[0,1].map(()=>k.mesh(new THREE.SphereGeometry(1.02,32,20),k.material('#b79be0',{transparent:true,opacity:.16,roughness:.5,metalness:0,depthWrite:false}),[0,1.9,0]));const poles=[-1,1].map(()=>k.ball(.08,[0,1.9,0],'navy')),fibres=Array.from({length:8},()=>k.rod([0,0,0],[1,0,0],.008,'metal'));const label=k.text('',[0,3.85,0],.2),sum=k.text('',[0,3.5,0],.18);
     return(p,v)=>{
       const shown=Math.min(count,p.n),double=p.p!==0&&p.p!==4,split=p.p>=3,gap=p.p===4?1.5:p.p===3?.85:0;
-      cells[1].visible=p.p===4;cells.forEach((cell,i)=>{cell.position.x=p.p===4?(i?1.5:-1.5):0;cell.scale.set(p.p===3?1.35:p.p===4?.86:1,p.p===4?.86:1,p.p===4?.86:1);});
+      envelopes.forEach((shell,i)=>{shell.visible=p.p===0||p.p===1?i===0:p.p===4;shell.position.x=p.p===4?(i?1.5:-1.5):0;shell.scale.setScalar(p.p===4?.72:1);});cells[1].visible=p.p===4;cells.forEach((cell,i)=>{cell.position.x=p.p===4?(i?1.5:-1.5):0;cell.scale.set(p.p===3?1.35:p.p===4?.86:1,p.p===4?.86:1,p.p===4?.86:1);});
       bars.forEach((bar,i)=>{const n=Math.floor(i/2),second=i%2===1;bar.visible=n<shown&&(!second||double||p.p===4);
         const row=(n-(shown-1)/2)*Math.min(.24,2/shown);
-        if(p.p<2){const a=n*2.4,r=.85*Math.sqrt((n+.5)/shown);bar.position.set(Math.cos(a)*r+(second?.09:0),1.9+Math.sin(a)*r,Math.sin(n*4)*.3);bar.rotation.z=n;}
-        else if(p.p===2){bar.position.set(second?.07:-.07,1.9+row,0);bar.rotation.z=second?-.25:.25;}
+        if(p.p<2){const a=n*2.4,r=.85*Math.sqrt((n+.5)/shown);bar.position.set(Math.cos(a)*r,1.9+Math.sin(a)*r,Math.sin(n*4)*.3);bar.rotation.z=n+(double?(second?.38:-.38):0);}
+        else if(p.p===2){bar.position.set(second?.03:-.03,1.9+row,0);bar.rotation.z=second?-.42:.42;}
         else{bar.position.set((second?1:-1)*gap,1.9+row,0);bar.rotation.z=(second?-1:1)*(p.p===3?1.1:.5);}});
       const spindle=p.p===2||p.p===3;poles.forEach((pole,i)=>{pole.visible=spindle;pole.position.x=(i?1:-1)*(p.p===3?1.6:1.2);});fibres.forEach((f,i)=>{f.visible=spindle;const side=i%2?1:-1;f.userData.endpoints([side*(p.p===3?1.6:1.2),1.9,0],[split?side*gap:0,1.9+(Math.floor(i/2)-1.5)*.45,0]);});
       label.userData.setText?.(text(phases[p.p],c.lang));sum.userData.setText?.(text({kk:`хромосома: ${v[0]} · ДНҚ: ${v[1]}`,ru:`хромосом: ${v[0]} · ДНК: ${v[1]}`,en:`chromosomes: ${v[0]} · DNA: ${v[1]}`},c.lang));
@@ -117,10 +117,10 @@ export const moreBuilders={
     return(p)=>{const at=Math.round(pairs*p.a/50);rungs.forEach(([left,right],i)=>{const isAT=(i*7)%pairs<at,flip=i%2;left.material=k.mats[isAT?(flip?'rose':'green'):(flip?'blue':'gold')];right.material=k.mats[isAT?(flip?'green':'rose'):(flip?'gold':'blue')];});label.userData.setText?.(`A = T = ${p.a}% · G = C = ${50-p.a}%`);};
   },
   dihybrid(k,c){
-    k.plate([0,0,0],[6,.16,4.6]);const shade=['green','gold','blue','rose'],cells=Array.from({length:16},(_,i)=>k.box([.62,.1,.62],[-1.05+(i%4)*.7,.3,-1.05+Math.floor(i/4)*.7],'green'));k.pick(cells[0],'f','First parent');k.pick(cells[15],'m','Second parent');
-    const seeds=cells.map((cell,i)=>k.ball(.19,[cell.position.x,.52,cell.position.z],'green')),cols=Array.from({length:4},(_,i)=>k.text('AB',[-1.05+i*.7,.55,-1.75],.15)),rows=Array.from({length:4},(_,i)=>k.text('AB',[-1.8,.55,-1.05+i*.7],.15));
-    shade.forEach((color,i)=>{k.ball(.12,[1.75,.35,-.9+i*.55],color);k.text(['A_B_','A_bb','aaB_','aabb'][i],[2.3,.35,-.9+i*.55],.15);});const label=k.text('',[0,2.2,0],.22);
+    k.root.userData.readoutAt=[3.5,BENCH,-.9];    k.plate([0,0,0],[6,.16,4.6]);const shade=['green','gold','blue','rose'],cells=Array.from({length:16},(_,i)=>k.box([.62,.1,.62],[-1.05+(i%4)*.7,.3,-1.05+Math.floor(i/4)*.7],'green'));k.pick(cells[0],'f','First parent');k.pick(cells[15],'m','Second parent');
+    const e=equipment(k),forms=[e.peaGeometry(.21,false),e.peaGeometry(.21,true)],pea=['#e3bd3b','#e3bd3b','#5f9a3a','#5f9a3a'].map(color=>k.material(color,{roughness:.5,metalness:0}));k.box([3.1,.1,3.1],[0,BENCH+.1,0],'darkWood');const seeds=cells.map(cell=>k.mesh(forms[0],pea[0],[cell.position.x,.54,cell.position.z])),cols=Array.from({length:4},(_,i)=>k.text('AB',[-1.05+i*.7,.55,-1.75],.15)),rows=Array.from({length:4},(_,i)=>k.text('AB',[-1.8,.55,-1.05+i*.7],.15));
+    shade.forEach((_,i)=>{k.mesh(forms[i%2],pea[i],[1.85,.3,-.9+i*.55]);k.geometries.add(forms[1]);k.text(['A_B_','A_bb','aaB_','aabb'][i],[2.3,.35,-.9+i*.55],.15);});const label=k.text('',[0,2.2,0],.22);
     const gametes=g=>[0,1,2,3].map(i=>g[i>>1]+g[2+(i&1)]);
-    return(p)=>{const a=gametes(genotypes[p.f]),b=gametes(genotypes[p.m]);cols.forEach((t,i)=>t.userData.setText?.(a[i]));rows.forEach((t,i)=>t.userData.setText?.(b[i]));cells.forEach((cell,i)=>{const g=a[i%4]+b[Math.floor(i/4)],n=(g.includes('A')?0:2)+(g.includes('B')?0:1);cell.material=seeds[i].material=k.mats[shade[n]];seeds[i].userData.phenotype=n;});label.userData.setText?.(genotypes[p.f]+' × '+genotypes[p.m]);};
+    return(p)=>{const a=gametes(genotypes[p.f]),b=gametes(genotypes[p.m]);cols.forEach((t,i)=>t.userData.setText?.(a[i]));rows.forEach((t,i)=>t.userData.setText?.(b[i]));cells.forEach((cell,i)=>{const g=a[i%4]+b[Math.floor(i/4)],n=(g.includes('A')?0:2)+(g.includes('B')?0:1);cell.material=n%2?k.mats.wood:k.mats.paper;seeds[i].material=pea[n];seeds[i].geometry=forms[n%2];seeds[i].userData.phenotype=n;});label.userData.setText?.(genotypes[p.f]+' × '+genotypes[p.m]);};
   },
 };
