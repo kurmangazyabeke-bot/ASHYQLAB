@@ -1,0 +1,345 @@
+/* Compact phone layout for the whole platform. Linked last on every page.
+   Everything lives inside max-width queries, so desktop and tablet stay as they are. */
+
+.ashyq-tabbar { display: none; }
+
+/* ── Bottom navigation ─────────────────────────────────────────────────── */
+@media (max-width: 720px) {
+  .ashyq-tabbar {
+    --tab-ink: #5b6070;
+    --tab-active: #4f46e5;
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 900;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    padding: 5px 6px calc(5px + env(safe-area-inset-bottom));
+    background: rgba(255, 255, 255, .94);
+    border-top: 1px solid rgba(15, 23, 42, .1);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    font-family: "Inter", system-ui, -apple-system, sans-serif;
+  }
+  :root[data-theme="dark"] .ashyq-tabbar {
+    --tab-ink: #a1a1aa;
+    --tab-active: #a5b4fc;
+    background: rgba(14, 14, 20, .94);
+    border-color: rgba(255, 255, 255, .12);
+  }
+  .ashyq-tabbar a {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    min-width: 0;
+    min-height: 48px;
+    border-radius: 12px;
+    color: var(--tab-ink);
+    font-size: 10.5px;
+    font-weight: 600;
+    line-height: 1.2;
+    text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .ashyq-tabbar a span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ashyq-tabbar a[aria-current] { color: var(--tab-active); }
+  .ashyq-tabbar svg { width: 22px; height: 22px; }
+  .ashyq-tabbar a:focus-visible { outline: 2px solid var(--tab-active); outline-offset: -2px; }
+
+  body.has-tabbar { padding-bottom: calc(60px + env(safe-area-inset-bottom)) !important; }
+  body.has-tabbar .notice { bottom: calc(72px + env(safe-area-inset-bottom)); }
+
+  /* An open experiment and the on-screen keyboard both need the full height. */
+  body.has-tabbar:has(.workbench) { padding-bottom: 0 !important; }
+  body:has(.workbench) .ashyq-tabbar,
+  body:has(input:not([type="range"], [type="checkbox"], [type="radio"], [type="file"]):focus, textarea:focus) .ashyq-tabbar,
+  body:has(:is(.hero-burger, .ashyq-uh-burger)[aria-expanded="true"]) .ashyq-tabbar,
+  body:has(.ai-modal.active) .ashyq-tabbar { display: none; }
+
+  /* iOS zooms the page when a focused field is under 16px. */
+  input:not([type="range"], [type="checkbox"], [type="radio"], [type="color"]),
+  textarea { font-size: 16px !important; }
+}
+
+/* ── Home ──────────────────────────────────────────────────────────────── */
+@media (max-width: 720px) {
+  body.ashyq-home-v3 .hero-viewport { height: auto; min-height: 0; }
+  body.ashyq-home-v3 .hero-page { height: auto; padding-bottom: 0; }
+  body.ashyq-home-v3 .hero-main { flex: none; padding: 20px 0 18px; }
+  body.ashyq-home-v3 .hero-brand-emblem { display: none; }
+  body.ashyq-home-v3 .hero-subhead { margin: 0 auto 16px; font-size: 14px; line-height: 1.5; }
+  body.ashyq-home-v3 .hero-cta-wrap { gap: 8px; }
+  body.ashyq-home-v3 :is(.hero-cta, .hero-cta-secondary) { min-height: 44px; margin: 0; padding: 0 13px; font-size: 12.5px; }
+  body.ashyq-home-v3 .hero-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; padding-top: 10px; }
+  body.ashyq-home-v3 .hero-stat { justify-content: flex-start; }
+  body.ashyq-home-v3 .hero-stat-value { font-size: 17px; }
+  body.ashyq-home-v3 .hero-stat-label { font-size: 10.5px; line-height: 1.25; text-align: center; }
+
+  body.ashyq-home-v3 .home-workspace { padding: 20px 0 24px; }
+  body.ashyq-home-v3 .search-wrapper { margin-bottom: 16px; }
+  body.ashyq-home-v3 .search-bar { min-height: 46px; height: 46px; }
+  body.ashyq-home-v3 .workspace-intro { gap: 10px; margin-bottom: 12px; }
+  body.ashyq-home-v3 .workspace-kicker { display: none; }
+  body.ashyq-home-v3 .workspace-title { margin: 0; font-size: 19px; }
+  body.ashyq-home-v3 .workspace-progress-bar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; width: 100%; }
+  body.ashyq-home-v3 .workspace-metric-chip { display: flex; flex-direction: column-reverse; align-items: center; gap: 1px; min-width: 0; padding: 6px 4px; border-radius: 12px; font-size: 10.5px; }
+  body.ashyq-home-v3 .workspace-metric-chip strong { margin: 0; font-size: 14px; }
+
+  /* Tool cards become one-line rows: icon, text, arrow. */
+  body.ashyq-home-v3 .showcase-grid { gap: 8px; margin-bottom: 18px; scroll-margin-top: 12px; }
+  body.ashyq-home-v3 .showcase-card {
+    display: grid;
+    grid-template-columns: 42px minmax(0, 1fr) 28px;
+    align-items: center;
+    gap: 12px;
+    min-height: 0;
+    padding: 11px 12px;
+    border-radius: 16px;
+  }
+  body.ashyq-home-v3 .showcase-badge { display: none; }
+  body.ashyq-home-v3 .showcase-icon {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    margin: 0;
+    border-radius: 12px;
+    background: rgba(99, 102, 241, .1);
+    font-size: 22px;
+    line-height: 1;
+  }
+  body.ashyq-home-v3 .showcase-content { min-width: 0; }
+  body.ashyq-home-v3 .showcase-content h3 { margin: 0 0 2px; font-size: 14.5px; line-height: 1.3; }
+  body.ashyq-home-v3 .showcase-content p {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.4;
+  }
+  body.ashyq-home-v3 .showcase-arrow { position: static; width: 28px; height: 28px; margin: 0; font-size: 11px; }
+
+  body.ashyq-home-v3 .home-labs-preview { padding: 16px 16px 8px; margin-bottom: 18px; border-radius: 18px; }
+  body.ashyq-home-v3 .home-labs-copy h2 { margin: 10px 0 8px !important; font-size: 23px !important; line-height: 1.2 !important; letter-spacing: -.5px !important; }
+  body.ashyq-home-v3 .home-labs-copy p { margin: 0 0 12px; font-size: 13px; line-height: 1.5; }
+  body.ashyq-home-v3 .home-labs-metrics { margin-bottom: 12px; }
+  body.ashyq-home-v3 .home-labs-art { height: 230px; }
+
+  /* Filters scroll sideways in one line instead of stacking in three. */
+  body.ashyq-home-v3 .subject-filter-tabs {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    gap: 6px;
+    margin: 0 -14px 10px;
+    padding: 2px 14px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  body.ashyq-home-v3 .subject-filter-tabs::-webkit-scrollbar { display: none; }
+  body.ashyq-home-v3 .subj-tab { flex: none; min-height: 40px; padding: 0 13px; font-size: 12.5px; white-space: nowrap; }
+  body.ashyq-home-v3 .mobile-subjects-header { margin-bottom: 0; }
+  body.ashyq-home-v3 .curved-carousel-viewport { height: 396px; margin-block: 0 14px; }
+
+  body.ashyq-home-v3 .about-section { margin-bottom: 18px; }
+  body.ashyq-home-v3 .about-section .section-title { margin-bottom: 10px; font-size: 17px; }
+  body.ashyq-home-v3 .about-grid { gap: 8px; }
+  body.ashyq-home-v3 .about-card {
+    display: grid;
+    grid-template-columns: 30px minmax(0, 1fr);
+    column-gap: 10px;
+    padding: 12px 14px;
+    border-radius: 16px;
+  }
+  body.ashyq-home-v3 .about-card-icon { grid-row: 1 / 3; margin: 0; font-size: 21px; line-height: 1.2; }
+  body.ashyq-home-v3 .about-card h3 { margin: 0 0 2px; font-size: 14px; line-height: 1.35; }
+  body.ashyq-home-v3 .about-card p { font-size: 12.5px; line-height: 1.45; }
+
+  body.ashyq-home-v3 .founder-section { margin-bottom: 14px; }
+  body.ashyq-home-v3 .founder-card { gap: 12px; padding: 14px; border-radius: 18px; }
+  body.ashyq-home-v3 .founder-main { flex: 1 1 100%; flex-direction: row; align-items: flex-start; gap: 12px; }
+  body.ashyq-home-v3 .founder-avatar { flex-basis: 44px; width: 44px; height: 44px; border-radius: 13px; }
+  body.ashyq-home-v3 .founder-avatar img { width: 30px; height: 30px; }
+  body.ashyq-home-v3 .founder-kicker { display: none; }
+  body.ashyq-home-v3 .founder-name { font-size: 17px; }
+  body.ashyq-home-v3 .founder-role { margin-bottom: 4px; font-size: 12.5px; line-height: 1.4; }
+  body.ashyq-home-v3 .founder-bio { font-size: 12.5px; line-height: 1.45; }
+  body.ashyq-home-v3 .founder-pill { min-height: 42px; padding: 6px 14px; }
+
+  body.ashyq-home-v3 .site-footer .footer-card { padding: 14px; border-radius: 18px; }
+  body.ashyq-home-v3 .footer-main-content { gap: 10px; }
+  body.ashyq-home-v3 .footer-created-by { margin: 4px 0 0; font-size: 12px; }
+  /* Mail and Instagram are already in the author card right above. */
+  body.ashyq-home-v3 .footer-contact-link:not([href^="tel:"]) { display: none; }
+  body.ashyq-home-v3 .footer-bottom-bar { margin-top: 10px; padding-top: 10px; }
+}
+
+/* ── Laboratory catalogue ──────────────────────────────────────────────── */
+@media (max-width: 520px) {
+  body .catalog-shell { gap: 12px; }
+  body .catalog-hero { min-height: 0; gap: 12px; padding: 0 0 12px; }
+  body .catalog-hero > div:first-child { padding: 0; }
+  body .catalog-hero .ashyq-kicker-row { display: none; }
+  body .catalog-hero h1 { margin: 2px 0 8px; font-size: 25px; line-height: 1.15; }
+  body .catalog-hero p { margin: 0; font-size: 13px; line-height: 1.5; }
+  body .catalog-hero .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+  body .catalog-hero .stats .stat { display: block; min-width: 0; padding: 0; border: 0; font-size: 11px; line-height: 1.3; }
+  body .catalog-hero .stats .stat b { display: block; margin: 0; font-size: 19px; }
+  body .catalog-hero .catalog-subject-art,
+  body .catalog-hero .catalog-cover-photo { height: 96px; min-height: 96px; }
+
+  body .history-portal { gap: 12px; margin: 0 0 12px; padding: 9px 12px; }
+  body .history-portal img { width: 56px; border-radius: 8px; }
+  body .history-portal > span { gap: 2px; }
+  body .history-portal small { display: none; }
+  body .history-portal strong { font-size: 14.5px; }
+  body .history-portal span span { font-size: 12px; }
+
+  body .grade-strip { flex-wrap: nowrap; gap: 6px; margin: 0 -16px 10px; padding: 2px 16px; overflow-x: auto; scrollbar-width: none; }
+  body .grade-strip::-webkit-scrollbar { display: none; }
+  body .grade-strip > span { display: none; }
+  body .grade-strip .grade-chip { flex: none; min-width: 40px; min-height: 40px; font-size: 13px; white-space: nowrap; }
+
+  /* The subject and grade chips above already do what the two selects do. */
+  body .catalog-main .filters { display: flex; flex-wrap: nowrap; gap: 6px; margin-bottom: 12px; padding: 5px; }
+  body .catalog-main .filters label:has(select) { display: none; }
+  body .catalog-main .filters .search-field { flex: 1 1 auto; min-width: 0; }
+  body .catalog-main .filters #clear-filters { flex: none; width: 42px; min-height: 42px; padding: 0; }
+
+  body .collection-toolbar { gap: 8px; margin: 10px 0; }
+  body .collection-toolbar h2 { font-size: 18px; }
+
+  /* Experiment cards: picture on the left, text on the right. */
+  body .catalog-shell .lab-grid { gap: 10px; }
+  body .lab-grid .lesson-card { display: grid; position: relative; grid-template-columns: 118px minmax(0, 1fr); border-radius: 16px; }
+  body .lab-grid .lesson-card .card-scene { position: static; align-self: center; height: 96px; min-height: 0; margin-left: 10px; border: 0; border-radius: 11px; }
+  body .lab-grid .lesson-card .card-art-link { position: static; display: block; height: 100%; }
+  body .lab-grid .lesson-card .card-art-link canvas { width: 100%; height: 100%; object-fit: cover; }
+  body .lab-grid .lesson-card :is(.card-level, .card-number) { display: none; }
+  body .lab-grid .lesson-card .favorite-button { inset: 2px 2px auto auto; width: 40px; height: 40px; min-height: 40px; border: 0; background: none; box-shadow: none; }
+  body .lab-grid .lesson-card .card-body { display: flex; flex-direction: column; min-width: 0; padding: 11px 12px; }
+  body .lab-grid .lesson-card .card-meta { gap: 5px; margin: 0 0 4px; padding-right: 30px; font-size: 11px; }
+  body .lab-grid .lesson-card .card-meta > * { padding: 0; border: 0; background: none; font-size: 11px; }
+  body .lab-grid .lesson-card h3 { min-height: 0; margin: 0 0 4px; font-size: 15px; line-height: 1.3; letter-spacing: -.01em; }
+  body .lab-grid .lesson-card .card-question {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    min-height: 0;
+    margin: 0 0 6px;
+    font-size: 12px !important;
+    line-height: 1.4;
+  }
+  body .lab-grid .lesson-card .card-open { white-space: nowrap; }
+  body .lab-grid .lesson-card .card-open svg { display: none; }
+  body .lab-grid .lesson-card .card-bottom { margin-top: auto; padding: 0; border: 0; font-size: 12px; }
+}
+
+/* ── Subjects ──────────────────────────────────────────────────────────── */
+@media (max-width: 520px) {
+  body.subjects-page .subjects-hero { padding: 16px; margin-bottom: 20px; }
+  body.subjects-page .subjects-hero .ashyq-kicker-row { display: none; }
+  body.subjects-page .subjects-hero h1 { margin: 0 0 8px; font-size: 26px; line-height: 1.15; }
+  body.subjects-page .subjects-hero p { font-size: 13px; line-height: 1.5; }
+  body.subjects-page .hero-actions { margin: 12px 0; }
+  body.subjects-page .subjects-stats { margin-top: 0; }
+  body.subjects-page .subjects-stats .stat { padding: 7px 9px !important; }
+  body.subjects-page .subjects-stats .stat b { font-size: 18px; }
+  body.subjects-page .subjects-stats .stat span { font-size: 10.5px; }
+  body.subjects-page .hero-orb .microscope-viewer { height: 230px; }
+  body.subjects-page .featured-lab { margin-top: 8px; }
+
+  body.subjects-page .subject-portal .section-line { margin: 0 0 12px; }
+  body.subjects-page .subject-portal .section-line h2,
+  body.subjects-page .research-method h2 { margin-block: 6px; font-size: 21px; }
+  body.subjects-page .dashboard-grid { gap: 12px; }
+  body.subjects-page .subject-tile-visual { height: 68px; }
+  body.subjects-page .subject-tile-number { display: none; }
+  body.subjects-page .subject-total { right: 10px; bottom: 10px; padding: 5px 9px; font-size: 11px; }
+  body.subjects-page .subject-tile-body { padding: 12px 14px 0; }
+  body.subjects-page .subject-card-header h3 { margin: 0; font-size: 18px; }
+  body.subjects-page .subject-card-header { margin: 0 0 4px; }
+  body.subjects-page .subject-tile-body > p { margin: 0 0 10px; font-size: 12.5px; line-height: 1.45; }
+  body.subjects-page .subject-tile-body .grade-label { display: none; }
+  body.subjects-page .subject-grade-links { gap: 9px; margin-bottom: 4px; }
+  body.subjects-page .subject-explore { margin-top: 8px; padding-block: 11px; }
+
+  body.subjects-page .research-method { margin-top: 24px; padding-top: 20px; }
+  body.subjects-page .method-grid { gap: 8px; margin-bottom: 20px; }
+  body.subjects-page .method-grid article { padding: 12px 14px 12px 50px; }
+  body.subjects-page .method-number { top: 12px; left: 14px; font-size: 19px; }
+  body.subjects-page .method-grid h3 { margin: 0 0 3px; font-size: 14.5px; }
+  body.subjects-page .method-grid p { margin: 0; font-size: 12.5px; line-height: 1.45; }
+}
+
+/* ── Experiment: theory scrolls sideways so the 3D stand starts higher ─── */
+@media (max-width: 620px) {
+  body .experiment-topbar { margin-bottom: 14px; }
+  body .experiment-topbar .experiment-title { margin: 6px 0; font-size: 24px; }
+  body .experiment-meta { margin-bottom: 0; }
+  body .guide-cards { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+  body .guide-cards::-webkit-scrollbar { display: none; }
+  body .guide-cards .guide-card { flex: 0 0 86%; scroll-snap-align: start; padding: 12px 14px; border-right: 1px solid var(--line); border-bottom: 0; }
+  body .guide-cards .guide-card:last-child { border-right: 0; }
+  body .lab-coach { padding: 11px 14px; gap: 6px; }
+}
+
+/* ── Game studio: two cards in a row ───────────────────────────────────── */
+@media (max-width: 640px) {
+  body.studio-app main { padding-top: 8px; }
+  body.studio-app .template-hero { margin-bottom: 14px; padding-block: 0; }
+  body.studio-app .template-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 8px !important; }
+  body.studio-app .template-card { min-height: 0 !important; padding: 11px !important; }
+  body.studio-app .template-card > div:first-child { margin-bottom: 0; }
+  body.studio-app .template-card > div:first-child > div:first-child { margin-bottom: 8px; }
+  body.studio-app .template-card .w-12 { width: 36px; height: 36px; font-size: 19px; }
+  body.studio-app .template-card h3 { margin-bottom: 3px; font-size: 13.5px; line-height: 1.25; overflow-wrap: anywhere; }
+  body.studio-app .template-card p { font-size: 11.5px; line-height: 1.4; }
+  /* The whole card opens the template, so the repeated button is not needed. */
+  body.studio-app .template-card > div:last-child { display: none; }
+  body.studio-app .template-filters { margin-bottom: 14px; padding: 9px; gap: 8px; }
+  body.studio-app .template-filters > div:last-child { flex-wrap: nowrap; }
+  body.studio-app .template-filters select { flex: 1 1 0; padding-inline: 10px; font-size: 12px !important; min-width: 0; width: auto; }
+}
+
+/* ── AshyqCheck ────────────────────────────────────────────────────────── */
+@media (max-width: 520px) {
+  body.checker-page .chk-card { padding: 14px; border-radius: 18px; }
+}
+
+/* ── Single-page tools ─────────────────────────────────────────────────── */
+@media (max-width: 860px) {
+  /* Microscope: samples in a strip above the lens, not thirty rows before it. */
+  #trayList.tray {
+    flex-direction: row !important;
+    gap: 8px;
+    width: 100% !important;
+    height: auto !important;
+    max-height: none !important;
+    padding: 10px 14px !important;
+    overflow: auto hidden !important;
+    scrollbar-width: none;
+  }
+  #trayList.tray > :is(h2, .tray-counter) { display: none; }
+  #trayList .sample { flex: none; gap: 8px; padding: 6px 12px 6px 6px; }
+  #trayList .sample:hover { transform: none; }
+  #trayList .sample-name { flex: none; font-size: 13px; white-space: nowrap; }
+
+  /* The shared header already leads home; this link sat under the menu button. */
+  body:has(.terminal-container) > .back-link { display: none; }
+
+  .inputs-row input { min-width: 0; }
+
+  /* Photosynthesis: the lamp, the beaker and the instructions each get their own place. */
+  .scene:has(> #beaker) { flex: none; flex-direction: column; align-items: center; justify-content: flex-start; gap: 16px; padding: 190px 14px 24px; }
+  .scene:has(> #beaker) > .lamp-assembly { top: 16px; }
+  .scene:has(> #beaker) > .info-card { position: static; order: 2; width: 100%; }
+}
+
+@media (max-width: 600px) {
+  .conv-row .conv-arrow { justify-self: center; width: 44px; height: 44px; min-height: 0; margin: 0; }
+  .conv-row .conv-field { min-width: 0; }
+}

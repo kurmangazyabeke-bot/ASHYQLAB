@@ -9,6 +9,7 @@
     "test": "node --test tests/laboratories.test.js tests/laboratories-upgrade.test.js tests/laboratories-practical.test.js tests/laboratories-guided.test.js tests/laboratories-guide.test.js tests/history.test.js tests/lab-check.test.js",
     "test:browser": "node scripts/test-laboratories-browser.mjs",
     "test:design": "node scripts/test-platform-design.mjs",
+    "test:mobile": "node scripts/test-mobile-browser.mjs",
     "test:3d": "node scripts/test-laboratories-3d.mjs",
     "test:run": "node scripts/test-laboratories-run.mjs",
     "test:upgrade": "node scripts/test-laboratories-upgrade.mjs",
