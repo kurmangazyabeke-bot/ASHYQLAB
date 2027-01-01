@@ -3,6 +3,7 @@ import { THREE,clamp } from './kit.js';
 import { buildAssembly,assemblyBounds } from './assembly.js';
 import { models,parametersFor,calculate } from '../models.js';
 import { controlValue,text,unitText } from '../i18n.js';
+import { createRoom } from './room.js';
 import { setupNames } from './blueprints.js';
 import { fixedChemistryControls, serialDilutionActive } from '../chemistry-protocol.js';
 const copy={
@@ -12,39 +13,16 @@ const copy={
 };
 function rendererFor(canvas,preview=false){
   const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true,preserveDrawingBuffer:true,powerPreference:'low-power'});
-  renderer.setPixelRatio(preview?1:Math.min(devicePixelRatio||1,1.5));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1;
+  renderer.setPixelRatio(preview?1:Math.min(devicePixelRatio||1,1.5));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.02;
   renderer.shadowMap.enabled=!preview;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
   return renderer;
 }
-function studio(renderer,preview=false,chemistry=false){
-  const scene=new THREE.Scene();scene.environmentIntensity=.75;scene.add(new THREE.HemisphereLight('#e5ecff','#71829e',2.1));
-  const key=new THREE.DirectionalLight('#fff8ee',3.4);key.position.set(3,8,5);key.castShadow=!preview;key.shadow.mapSize.set(1024,1024);key.shadow.camera.left=-7;key.shadow.camera.right=7;key.shadow.camera.top=7;key.shadow.camera.bottom=-7;key.shadow.normalBias=.025;scene.add(key);
-  const rim=new THREE.DirectionalLight('#b6caff',2);rim.position.set(-5,4,-4);scene.add(rim);const fill=new THREE.DirectionalLight('#ffd1e3',.9);fill.position.set(5,3,-1);scene.add(fill);
-  const floor=new THREE.Mesh(new THREE.PlaneGeometry(60,60),new THREE.ShadowMaterial({opacity:.12,color:'#293957'}));floor.rotation.x=-Math.PI/2;floor.position.y=-.16;floor.receiveShadow=true;scene.add(floor);
-  let grid;
-  if(chemistry){
-    key.color.set('#ffe9d2');
-    rim.color.set('#70d3ee');
-    rim.intensity=2.45;
-    fill.color.set('#9faeff');
-    floor.material.opacity=.31;
-    floor.material.color.set('#030d17');
-    grid=new THREE.GridHelper(30,60,'#56a4af','#486f84');
-    grid.position.y=-.155;
-    grid.material.transparent=true;
-    grid.material.opacity=.22;
-    grid.material.depthWrite=false;
-    scene.add(grid);
-  }
-  // A local reflection environment keeps metal readable without external assets.
-  const c=document.createElement('canvas');c.width=512;c.height=256;const ctx=c.getContext('2d');const g=ctx.createLinearGradient(0,0,0,256);g.addColorStop(0,'#eff3ff');g.addColorStop(.5,'#a0b2ca');g.addColorStop(1,'#6c7b93');ctx.fillStyle=g;ctx.fillRect(0,0,512,256);ctx.fillStyle='#fff';ctx.fillRect(50,10,100,130);ctx.fillRect(310,20,160,100);
-  const source=new THREE.CanvasTexture(c);source.mapping=THREE.EquirectangularReflectionMapping;source.colorSpace=THREE.SRGBColorSpace;const pmrem=new THREE.PMREMGenerator(renderer),env=pmrem.fromEquirectangular(source);scene.environment=env.texture;pmrem.dispose();source.dispose();
-  return {scene,dispose(){floor.geometry.dispose();floor.material.dispose();grid?.geometry.dispose();grid?.material.dispose();env.dispose();}};
-}
+const frameRadius=size=>Math.max(size.x*.47+size.z*.14,size.y*.58+size.z*.12,1.6);
+const darkTheme=()=>document.documentElement?.dataset?.theme==='dark';
 export function mountLabViewer(canvas,lab,{lang='kk',onParameter=()=>{},onToken=()=>{},getState=()=>({}),initialView={}}={}){
   const wrapper=canvas.closest('.stage-wrapper'),controlRoot=wrapper?.parentElement,help=controlRoot?.querySelector('[data-scene-help]');
   let renderer,room,assembly,resize,disposed=false,frame=0,dirty=true,viewOnly=false,labels=true,exploded=false;
-  try{renderer=rendererFor(canvas);room=studio(renderer,false,lab.subject==='chemistry');assembly=buildAssembly(lab,{lang});room.scene.add(assembly.root);}catch(error){
+  try{renderer=rendererFor(canvas);room=createRoom(renderer,{dark:darkTheme()});assembly=buildAssembly(lab,{lang});room.scene.add(assembly.root);}catch(error){
     renderer?.dispose();canvas.dataset.ready='fallback';canvas.dataset.engine='unavailable';if(help)help.textContent=text(copy.unavailable,lang);return {update(){},snapshot:()=>'',dispose(){renderer?.dispose();},error};
   }
   const language=lab.model==='language',definition=models[lab.model];
@@ -52,8 +30,8 @@ export function mountLabViewer(canvas,lab,{lang='kk',onParameter=()=>{},onToken=
   for(const [key,value]of Object.entries({explode:exploded,labels,mode:viewOnly}))controlRoot?.querySelector('[data-view='+key+']')?.setAttribute('aria-pressed',String(value));
   let parameters=language?{}:parametersFor(lab),values=language?[]:calculate(lab,parameters),time=0,state=getState();
   assembly.update(parameters,values,time,state);
-  const bounds=assemblyBounds(assembly),center=bounds.getCenter(new THREE.Vector3()),size=bounds.getSize(new THREE.Vector3());let radius=Math.max(size.x*.58,size.y*.62,size.z*.75,2.5),lastParameters='';
-  const camera=new THREE.PerspectiveCamera(35,1,.1,200);let yaw=Number.isFinite(initialView.yaw)?initialView.yaw:.45,pitch=clamp(initialView.pitch??.36,-.04,1.4),zoom=clamp(initialView.zoom??1,.6,2.2),down=null,hover=null;
+  const bounds=assemblyBounds(assembly),center=bounds.getCenter(new THREE.Vector3()),size=bounds.getSize(new THREE.Vector3());room.fit(bounds);let radius=frameRadius(size),lastParameters='';
+  const camera=new THREE.PerspectiveCamera(35,1,.1,200);let yaw=Number.isFinite(initialView.yaw)?initialView.yaw:.45,pitch=clamp(initialView.pitch??.36,0.02,1.4),zoom=clamp(initialView.zoom??1,.6,2.2),down=null,hover=null;
   let inspection=false;
   const inspectionButton=controlRoot?.querySelector('[data-view=inspect]');
   const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2(),restPositions=new Map();
@@ -90,7 +68,7 @@ export function mountLabViewer(canvas,lab,{lang='kk',onParameter=()=>{},onToken=
     for(const [object,position] of restPositions)object.position.copy(position);restPositions.clear();
     assembly.update(p,v,t,s);showLabels();
     if(exploded){assembly.root.children.forEach((object,i)=>{if(object.isSprite)return;restPositions.set(object,object.position.clone());const direction=object.position.clone().sub(center);if(direction.lengthSq()<.01)direction.set(i%2?.3:-.3,.5,0);object.position.addScaledVector(direction.normalize(),.32);});}
-    const signature=JSON.stringify([p,exploded]);if(signature!==lastParameters){lastParameters=signature;const bounds=assemblyBounds(assembly),size=bounds.getSize(new THREE.Vector3());center.copy(bounds.getCenter(new THREE.Vector3()));radius=Math.max(size.x*.58,size.y*.62,size.z*.75,2.5);}
+    const signature=JSON.stringify([p,exploded]);if(signature!==lastParameters){lastParameters=signature;const bounds=assemblyBounds(assembly),size=bounds.getSize(new THREE.Vector3());center.copy(bounds.getCenter(new THREE.Vector3()));radius=frameRadius(size);}
     request();
   }
   function hit(event){
@@ -112,11 +90,11 @@ export function mountLabViewer(canvas,lab,{lang='kk',onParameter=()=>{},onToken=
     const dx=event.clientX-down.x,dy=event.clientY-down.y,i=down.interaction;
     if(i?.key&&i.value===undefined&&!i.toggle&&i.toggleBit===undefined){const field=definition.controls.find(c=>c.key===i.key);onParameter(i.key,down.value+(dx-dy)*(field.max-field.min)/260);}
     else if(i?.token!==undefined){down.object.parent.position.set(down.position.x+dx*.008,down.position.y-dy*.008,down.position.z);request();}
-    else if(!i){inspect(false);yaw=down.yaw-dx*.008;pitch=clamp(down.pitch+dy*.006,-.04,1.4);request();}
+    else if(!i){inspect(false);yaw=down.yaw-dx*.008;pitch=clamp(down.pitch+dy*.006,0.02,1.4);request();}
   }
   function pointerup(event){const i=down?.interaction;if(i&&event.type!=='pointercancel'){if(i.token!==undefined)onToken(i.token);else if(i.value!==undefined)onParameter(i.key,i.value);else if(i.toggleBit!==undefined)onParameter(i.key,parameters[i.key]^(1<<i.toggleBit));else if(i.toggle)onParameter(i.key,parameters[i.key]?0:1);}down=null;canvas.classList.remove('dragging');}
   function wheel(event){event.preventDefault();inspect(false);zoom=clamp(zoom*Math.exp(-event.deltaY*.001),.6,2.2);request();}
-  function key(event){if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','+','=','-','0','Home'].includes(event.key))return;event.preventDefault();inspect(false);if(event.key==='ArrowLeft')yaw-=.12;else if(event.key==='ArrowRight')yaw+=.12;else if(event.key==='ArrowUp')pitch=clamp(pitch+.1,-.04,1.4);else if(event.key==='ArrowDown')pitch=clamp(pitch-.1,-.04,1.4);else if(event.key==='-' )zoom=clamp(zoom/1.12,.6,2.2);else if(event.key==='0'||event.key==='Home'){yaw=.45;pitch=.36;zoom=1;}else zoom=clamp(zoom*1.12,.6,2.2);request();}
+  function key(event){if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','+','=','-','0','Home'].includes(event.key))return;event.preventDefault();inspect(false);if(event.key==='ArrowLeft')yaw-=.12;else if(event.key==='ArrowRight')yaw+=.12;else if(event.key==='ArrowUp')pitch=clamp(pitch+.1,0.02,1.4);else if(event.key==='ArrowDown')pitch=clamp(pitch-.1,0.02,1.4);else if(event.key==='-' )zoom=clamp(zoom/1.12,.6,2.2);else if(event.key==='0'||event.key==='Home'){yaw=.45;pitch=.36;zoom=1;}else zoom=clamp(zoom*1.12,.6,2.2);request();}
   function toolbar(event){const button=event.target.closest('[data-view]');if(!button)return;const action=button.dataset.view;
     if(action==='inspect'){inspect(!inspection);request();return;}
     if(['reset','front','top','iso','in','out'].includes(action))inspect(false);
@@ -124,12 +102,12 @@ export function mountLabViewer(canvas,lab,{lang='kk',onParameter=()=>{},onToken=
   }
   function pointerleave(){if(down)return;hoveredObject=null;highlight.visible=false;info(null);request();}
   const events={pointerdown,pointermove,pointerup,pointercancel:pointerup,pointerleave,wheel,keydown:key};for(const [name,fn]of Object.entries(events))canvas.addEventListener(name,fn,name==='wheel'?{passive:false}:undefined);controlRoot?.addEventListener('click',toolbar);
-  const themeWatch=new MutationObserver(()=>{assembly.labels?.forEach(label=>label.userData.setText?.(label.name));request();});themeWatch.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+  const themeWatch=new MutationObserver(()=>{room.setDark(darkTheme());request();});themeWatch.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
   const contextLost=event=>{event.preventDefault();canvas.dataset.ready='fallback';if(help)help.textContent=text(copy.unavailable,lang);};canvas.addEventListener('webglcontextlost',contextLost);
   draw();
   return {update,getObservation(){return {...assembly.root.userData.observation};},getView(){return {yaw,pitch,zoom,labels,exploded,viewOnly};},snapshot(){draw();return canvas.toDataURL('image/png');},assembly,camera,dispose(){if(disposed)return;disposed=true;cancelAnimationFrame(frame);resize.disconnect();themeWatch.disconnect();for(const[name,fn]of Object.entries(events))canvas.removeEventListener(name,fn);canvas.removeEventListener('webglcontextlost',contextLost);controlRoot?.removeEventListener('click',toolbar);highlight.geometry.dispose();highlight.material.dispose();assembly.dispose();room.dispose();renderer.dispose();renderer.forceContextLoss();}};
 }
 export function createPreviewRenderer(){
-  const canvas=document.createElement('canvas'),renderer=rendererFor(canvas,true),room=studio(renderer,true);renderer.setSize(420,250,false);const camera=new THREE.PerspectiveCamera(35,420/250,.1,100);let disposed=false;
-  return {render(target,lab,lang){if(disposed)return;const assembly=buildAssembly(lab,{lang,labels:lab.model==='language',preview:true}),p=lab.model==='language'?{}:parametersFor(lab),v=lab.model==='language'?[]:calculate(lab,p,12);assembly.update(p,v,12,{answer:[]});room.scene.add(assembly.root);const bounds=assemblyBounds(assembly),center=bounds.getCenter(new THREE.Vector3()),size=bounds.getSize(new THREE.Vector3()),r=Math.max(size.x*.55,size.y*.65,size.z*.65,2.3);camera.position.copy(center).add(new THREE.Vector3(r*1.35,r*1.25,r*2.6));camera.lookAt(center);renderer.render(room.scene,camera);target.width=420;target.height=250;target.getContext('2d').drawImage(canvas,0,0);target.dataset.engine='webgl-render';room.scene.remove(assembly.root);assembly.dispose();},dispose(){disposed=true;room.dispose();renderer.dispose();renderer.forceContextLoss();}};
+  const canvas=document.createElement('canvas'),renderer=rendererFor(canvas,true),room=createRoom(renderer,{preview:true});renderer.setSize(420,250,false);const camera=new THREE.PerspectiveCamera(35,420/250,.1,100);let disposed=false;
+  return {render(target,lab,lang){if(disposed)return;const assembly=buildAssembly(lab,{lang,labels:lab.model==='language',preview:true}),p=lab.model==='language'?{}:parametersFor(lab),v=lab.model==='language'?[]:calculate(lab,p,12);assembly.update(p,v,12,{answer:[]});room.scene.add(assembly.root);const bounds=assemblyBounds(assembly),center=bounds.getCenter(new THREE.Vector3()),size=bounds.getSize(new THREE.Vector3()),r=Math.max(size.x*.46,size.y*.6,size.z*.55,1.4);room.fit(bounds);camera.position.copy(center).add(new THREE.Vector3(r*1.35,r*1.25,r*2.6));camera.lookAt(center);renderer.render(room.scene,camera);target.width=420;target.height=250;target.getContext('2d').drawImage(canvas,0,0);target.dataset.engine='webgl-render';room.scene.remove(assembly.root);assembly.dispose();},dispose(){disposed=true;room.dispose();renderer.dispose();renderer.forceContextLoss();}};
 }

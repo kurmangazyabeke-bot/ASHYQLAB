@@ -164,3 +164,34 @@
   .stage-panel:fullscreen .stage-console { border-top: 0; border-left: 1px solid var(--line); }
   .stage-panel:fullscreen .stage-console-body { flex: 1; min-height: 0; contain: size; overflow-y: auto; }
 }
+
+/* Lesson guide: what, what for, why this way. */
+.lesson-guide { padding: 0; margin-bottom: 18px; overflow: hidden; }
+.guide-cards { display: grid; grid-template-columns: 1.25fr 1fr 1.25fr; }
+.guide-card { padding: 18px 22px; border-right: 1px solid var(--line); }
+.guide-card:last-child { border-right: 0; }
+.guide-card h2 { display: flex; align-items: center; gap: 9px; margin: 0 0 8px; font-size: 13px; font-weight: 750; color: var(--muted); }
+.guide-card h2 i { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-style: normal; font-size: 13px; }
+.guide-card p, .guide-card .research-question { margin: 0; font-size: 15px; line-height: 1.6; color: var(--text); font-weight: 450; }
+.guide-theory { border-top: 1px solid var(--line); padding: 0 22px; }
+.guide-theory summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-size: 13px; font-weight: 650; color: var(--accent); }
+.guide-theory p { margin: 0 0 10px; font-size: 14px; line-height: 1.65; }
+.guide-theory .formula { margin: 0 0 18px; white-space: pre-wrap; }
+.workbench.lesson-workbench { display: block; }
+.prediction-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.prediction-chips button { min-height: 40px; padding: 8px 14px; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--surface); color: var(--text); font: 600 13px var(--platform-font); cursor: pointer; }
+.prediction-chips button:hover { border-color: var(--accent); color: var(--accent); }
+.lab-coach { display: grid; grid-template-columns: auto minmax(0,1fr) auto; align-items: center; gap: 16px; padding: 14px 20px; background: var(--surface); color: var(--text); border-bottom: 1px solid var(--line); }
+.coach-step { padding: 6px 11px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: 12px; font-weight: 700; white-space: nowrap; }
+.coach-copy strong { display: block; font-size: 16px; line-height: 1.4; }
+.coach-copy p { margin: 3px 0 0; font-size: 13px; line-height: 1.5; color: var(--muted); }
+#coach-action { min-height: 44px; padding: 10px 20px; font-size: 14px; white-space: nowrap; }
+#coach-action[hidden] { display: none; }
+.factor { display: inline-block; margin-left: 4px; padding: 2px 7px; border-radius: 999px; font-size: 10px; font-weight: 700; vertical-align: 1px; }
+.factor.vary { background: var(--accent-soft); color: var(--accent); }
+.factor.hold { background: var(--raised); color: var(--muted); border: 1px solid var(--line); }
+@media (min-width: 1100px) { .lesson-workbench .stage3d { aspect-ratio: auto; height: 560px; } }
+@media (max-width: 860px) { .guide-cards { grid-template-columns: 1fr; } .guide-card { border-right: 0; border-bottom: 1px solid var(--line); padding: 15px 18px; } .guide-card:last-child { border-bottom: 0; } }
+@media (max-width: 620px) { .lab-coach { grid-template-columns: 1fr; gap: 9px; padding: 14px 16px; } .coach-step { justify-self: start; } #coach-action { width: 100%; } }
+/* Chemistry stages keep a dark title bar, so the title must be light. */
+.chemistry-experiment .stage-panel > .panel-heading h2 { color: #f2f8fa !important; }

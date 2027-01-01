@@ -1,5 +1,7 @@
 import { clamp,THREE } from './kit.js';
 import { text } from '../i18n.js';
+import { BENCH } from './room.js';
+import { equipment } from './equipment.js';
 import { flight,genotypes,impact,metals,phases,qualitative,saltSolutions,testReagents,testSamples } from '../more-models.js';
 
 /** Arrow along +x or +y whose length follows a value. */
@@ -16,10 +18,10 @@ const metalColour=['#c9d0d6','#9fb0bf','#7c7f86','#c87941','#eef1f4'];
 
 export const moreBuilders={
   friction(k,c){
-    k.plate([0,0,0],[7,.16,3.6]);const surface=k.box([6.2,.05,1.5],[0,.11,0],'gold');
-    const block=k.group('friction-block'),body=k.pick(k.box([.9,.6,.8],[0,.3,0],'blue',block),'m','Mass');block.position.y=.14;
+    k.plate([0,0,0],[7,.16,3.6]);const surface=k.box([6.2,.05,1.5],[0,.11,0],'darkWood');
+    const block=k.group('friction-block'),body=k.pick(k.box([.9,.6,.8],[0,.3,0],'wood',block),'m','Mass');block.position.y=.14;
     const pull=vector(k,[.5,.35,0],'x','green'),hold=vector(k,[-.5,.12,0],'x','rose');
-    const meter=k.pick(k.group('dynamometer'),'f','Pulling force');k.cyl(.13,.8,[0,0,0],'metal',meter).rotation.z=Math.PI/2;k.rod([-.9,0,0],[-.4,0,0],.014,'navy',meter);k.pick(meter,'f','Pulling force');k.pick(surface,'mu','Surface');
+    const meter=k.pick(k.group('dynamometer'),'f','Pulling force');k.cyl(.13,.95,[0,0,0],'glass',meter).rotation.z=Math.PI/2;k.cyl(.14,.16,[.5,0,0],'enamel',meter).rotation.z=Math.PI/2;k.scale([0,0,.135],[.85,.16],{from:0,to:40,major:10,minor:5,vertical:false,parent:meter});k.ring(.09,.018,[.7,0,0],'steel',meter,'z');k.rod([-.9,0,0],[-.47,0,0],.014,'steel',meter);k.pick(meter,'f','Pulling force');k.pick(surface,'mu','Surface');
     const moving=k.group('moving-set');moving.add(block,meter);for(const g of k.root.children.filter(x=>x.name==='force-arrow'))moving.add(g);
     const top=k.text('F',[0,2.5,0],.2),state=k.text('',[0,2.05,0],.2);
     return(p,v,t)=>{
@@ -30,20 +32,20 @@ export const moreBuilders={
   },
   fluidPressure(k,c){
     k.plate();const tank=k.vessel([0,.1,0],1.25,3.6,.94,'cyan');k.pick(tank.liquid,'rho','Liquid density');
-    const sensor=k.pick(k.group('pressure-sensor'),'h','Depth');k.cyl(.26,.12,[0,0,0],'rose',sensor);k.cyl(.2,.03,[0,.075,0],'metal',sensor);k.pick(sensor,'h','Depth');
-    const cable=k.rod([0,3,0],[0,4.2,0],.02,'navy');for(let i=0;i<=10;i++){k.rod([1.3,3.45-i*.32,0],[1.3+(i%5?.1:.2),3.45-i*.32,0],.012,'navy');if(i%5===0)k.text(i+' m',[1.75,3.45-i*.32,0],.13);}
+    const sensor=k.pick(k.group('pressure-sensor'),'h','Depth');k.cyl(.24,.13,[0,0,0],'metal',sensor);k.cyl(.19,.02,[0,-.075,0],'rubber',sensor);k.cyl(.07,.16,[0,.12,0],'brass',sensor);k.pick(sensor,'h','Depth');
+    const cable=k.rod([0,3,0],[0,4.2,0],.02,'navy');k.box([.36,3.5,.06],[1.62,1.85,-.03],'wood');k.box([.6,.1,.5],[1.62,BENCH+.05,-.03],'darkWood');k.scale([1.62,1.85,.005],[.3,3.2],{from:10,to:0,major:-1,minor:5,unit:' m'});k.stand(-1.75,4.15,0,k.root,1.9);
     const label=k.text('p = ρgh',[0,4.45,0],.22);
     return(p,v)=>{const y=3.45-p.h*.32;sensor.position.y=y;cable.userData.endpoints([0,y,0],[0,4.2,0]);tank.liquid.material.opacity=.35+c.norm(p,'rho')*.45;label.userData.setText?.(`p = ρgh = ${v[0].toFixed(1)} kPa`);};
   },
   freeFall(k,c){
-    k.plate([0,0,0],[4.6,.16,3]);k.rod([-1,.1,0],[-1,4.5,0],.05,'metal');for(let i=0;i<=4;i++){k.rod([-1,.2+i,0],[-.75,.2+i,0],.014,'navy');k.text(i*5+' m',[-1.45,.2+i,0],.14);}
-    const arm=k.pick(k.box([1.3,.09,.3],[-.4,1,0],'navy'),'h','Height'),ball=k.pick(k.ball(.2,[.2,1,0],'gold'),'m','Mass');const label=k.text('t',[.3,4.9,0],.2);
+    k.plate([0,0,0],[4.6,.16,3]);k.box([1.3,.1,1.2],[-.95,BENCH+.05,0],'iron');k.cyl(.05,4.5,[-1,2.35,0],'metal');k.box([.36,4.1,.05],[-1.4,2.2,0],'wood');k.scale([-1.4,2.2,.028],[.3,4],{from:0,to:20,major:5,minor:5,unit:' m'});k.cyl(.55,.06,[.2,BENCH+.03,0],'rubber');
+    const arm=k.pick(k.box([1.3,.09,.2],[-.4,1,0],'enamel'),'h','Height'),ball=k.pick(k.ball(.2,[.2,1,0],'metal'),'m','Mass');const label=k.text('t',[.3,4.9,0],.2);
     return(p,v,t)=>{const top=.2+p.h*.2;arm.position.y=top+.18;ball.scale.setScalar(.6+c.norm(p,'m')*.9);ball.position.y=Math.max(.2,top-.5*9.81*t*t*.2);label.userData.setText?.(t>=v[0]-1e-6?`t = ${v[0].toFixed(2)} s · v = ${v[1].toFixed(1)} m/s`:`t = ${t.toFixed(2)} s`);};
   },
   projectile(k,c){
     k.plate([0,0,0],[7.4,.16,3.6]);const scale=6/20.4,dots=Array.from({length:40},()=>k.ball(.035,[0,0,0],'cyan'));
-    const barrel=k.pick(k.group('launcher'),'a','Launch angle');barrel.position.set(-3.2,.25,0);k.cyl(.13,.7,[.3,0,0],'navy',barrel).rotation.z=Math.PI/2;k.pick(barrel,'a','Launch angle');const gear=k.gear([-3.2,.25,.3],.22,8);k.pick(gear,'v','Launch speed');
-    for(let i=0;i<=4;i++)k.text(i*5+' m',[-3.2+i*5*scale,.16,.95],.13);const ball=k.ball(.11,[0,0,0],'rose'),label=k.text('L',[0,3.6,0],.2);
+    const barrel=k.pick(k.group('launcher'),'a','Launch angle');barrel.position.set(-3.2,.25,0);k.cyl(.13,.8,[.3,0,0],'enamel',barrel).rotation.z=Math.PI/2;k.cyl(.15,.07,[.68,0,0],'brass',barrel).rotation.z=Math.PI/2;k.cyl(.1,.12,[-.14,0,0],'steel',barrel).rotation.z=Math.PI/2;k.box([.75,.1,.9],[-3.2,BENCH+.05,0],'iron');k.pick(barrel,'a','Launch angle');const gear=k.gear([-3.2,.25,.3],.22,8);k.pick(gear,'v','Launch speed');
+    k.box([6.1,.03,.3],[-.2,BENCH+.02,.75],'wood');k.scale([-3.2+10*scale,BENCH+.04,.75],[20*scale,.26],{from:0,to:20,major:5,minor:5,unit:' m',vertical:false,rotate:[-Math.PI/2,0,0]});const ball=k.ball(.11,[0,0,0],'rose'),label=k.text('L',[0,3.6,0],.2);
     return(p,v,t)=>{
       // Long throws are drawn at a smaller scale only when they would leave the bench.
       const s=Math.min(scale,6.4/Math.max(1,v[0]),3/Math.max(1,v[1])),full=flight(p).time,a=p.a*Math.PI/180,at=x=>[-3.2+p.v*Math.cos(a)*x*s,.25+(p.v*Math.sin(a)*x-4.905*x*x)*s,0];
@@ -51,8 +53,8 @@ export const moreBuilders={
     };
   },
   collision(k,c){
-    k.plate([0,0,0],[7.6,.16,3.6]);for(const z of [-.34,.34])k.rod([-3.6,.13,z],[3.6,.13,z],.03,'metal');
-    const carts=['rose','blue'].map((color,i)=>{const g=k.group('trolley-'+(i+1));const body=k.box([.8,.34,.6],[0,.36,0],color,g);k.pick(body,i?'m2':'m1','Mass');wheels(k,g);g.position.y=.12;return {g,body};});
+    k.plate([0,0,0],[7.6,.16,3.6]);const rail=equipment(k).track(-3.7,3.7,{from:0,to:7,major:1,minor:10},{y:BENCH+.16});
+    const carts=['rose','blue'].map((color,i)=>{const g=k.group('trolley-'+(i+1));k.box([.94,.08,.5],[0,.17,0],'metal',g);const body=k.box([.8,.34,.5],[0,.36,0],color,g);k.pick(body,i?'m2':'m1','Mass');wheels(k,g,.3,.27);g.position.y=BENCH+.17;return {g,body};});
     const speeds=[vector(k,[0,1.25,0],'x','rose'),vector(k,[0,1.25,0],'x','blue')],arrows=k.root.children.filter(x=>x.name==='force-arrow');
     const label=k.text('p',[0,2.4,0],.2);
     return(p,v,t)=>{
@@ -66,7 +68,7 @@ export const moreBuilders={
   energyTrack(k,c){
     k.plate([0,0,0],[7.4,.16,3.6]);const unit=.62,shape=x=>x*x*.5*1.0;const points=Array.from({length:33},(_,i)=>{const x=-2.5+i*5/32;return [x-1,.2+shape(x)*unit*1.6,0];});
     for(const z of [-.22,.22])k.tube(points.map(([x,y])=>[x,y,z]),.03,'metal');for(const i of [2,8,24,30])k.rod([points[i][0],.1,0],[points[i][0],points[i][1],0],.03,'navy');
-    const cart=k.group('energy-cart');k.box([.42,.2,.4],[0,.2,0],'rose',cart);k.ball(.1,[0,.38,0],'gold',cart);k.pick(cart,'h','Current height');
+    const cart=k.group('energy-cart');k.box([.46,.16,.34],[0,.2,0],'rose',cart);k.box([.2,.1,.28],[-.05,.32,0],'dark',cart);wheels(k,cart,.15,.2);k.pick(cart,'h','Current height');
     const flag=k.pick(k.box([.35,.16,.03],[0,0,0],'green'),'h0','Starting height');const bars=['rose','blue'].map((color,i)=>k.box([.34,1,.34],[2.35+i*.55,.6,.2],color));k.text('Eₖ',[2.35,.35,.5],.15);k.text('Eₚ',[2.9,.35,.5],.15);const label=k.text('E',[0,4.1,0],.2);
     const place=h=>{const x=-Math.sqrt(h/(.5*1.6*1.0)/1);return [x-1,.2+h*unit];};
     return(p,v)=>{const h=Math.min(p.h,p.h0),[x,y]=place(h),[fx,fy]=place(p.h0);cart.position.set(x,y,0);cart.rotation.z=-Math.atan(Math.abs(x+1)*1.0*unit*1.6);flag.position.set(fx-.2,fy+.35,0);const total=v[0]+v[1];bars.forEach((bar,i)=>{const height=Math.max(.01,2.4*v[i]/total);bar.scale.y=height;bar.position.y=.55+height/2;});label.userData.setText?.(`Eₖ + Eₚ = ${total.toFixed(1)} J`);};
@@ -79,7 +81,7 @@ export const moreBuilders={
     return(p,v,t)=>{strip.material.color.set(metalColour[p.a]);liquid.material.color.set(solutionColour[p.s]);coat.color.set(p.s===3?'#b4552d':p.s===4?'#b9c0c7':metalColour[p.s]);deposit.forEach((d,i)=>d.visible=v[0]===1&&i<(t>0?Math.min(60,12+t*16):60));label.userData.setText?.(`${metals[p.a]} + ${saltSolutions[p.s]}`);note.userData.setText?.(text(v[0]?{kk:'реакция жүреді',ru:'реакция идёт',en:'reaction occurs'}:{kk:'реакция жүрмейді',ru:'реакция не идёт',en:'no reaction'},c.lang));};
   },
   qualitative(k,c){
-    k.plate();k.box([3.6,.07,.62],[0,1.75,0],'gold');for(const x of [-1.72,1.72])k.box([.08,1.7,.3],[x,.92,0],'gold');
+    k.plate();k.box([3.6,.07,.16],[0,1.75,.3],'wood');k.box([3.6,.07,.16],[0,1.75,-.3],'wood');k.box([3.6,.1,.7],[0,.28,0],'wood');for(const x of [-1.72,1.72])k.box([.1,1.72,.72],[x,.94,0],'wood');
     const tubes=testSamples.map((name,i)=>{const x=-1.2+i*.8,tube=k.vessel([x,.35,0],.24,1.9,.55,'cyan');tube.liquid.material=k.material('#9fd0ee',{transparent:true,opacity:.62,roughness:.2,metalness:.02}).clone();k.pick(tube.group,'s','Sample');k.text(name,[x,.1,.75],.14);return tube;});
     const dropper=k.group('dropper');k.cyl(.07,.7,[0,0,0],'glass',dropper);k.ball(.14,[0,.45,0],'rose',dropper);k.pick(dropper,'r','Reagent');
     const grains=Array.from({length:34},(_,i)=>k.ball(.068,[0,0,0],'white'));const solid=grains[0].material.clone();solid.metalness=0;grains.forEach(g=>g.material=solid);const bubbles=Array.from({length:14},()=>k.ball(.05,[0,0,0],'white'));const cloud=k.cyl(.215,.62,[0,.72,0],solid);const label=k.text('',[0,3.55,0],.21);
@@ -93,7 +95,7 @@ export const moreBuilders={
     k.plate([0,0,0],[6.4,.16,3.6]);const membrane=k.material('#9bd6bc',{transparent:true,opacity:.2,roughness:.4,metalness:0,depthWrite:false});
     const cells=[0,1].map(()=>k.mesh(new THREE.SphereGeometry(1.35,32,20),membrane,[0,1.9,0]));k.pick(cells[0],'p','Cell stage');
     const count=16,colors=['rose','blue','gold','purple'],bars=Array.from({length:count*2},(_,i)=>k.mesh(new THREE.CapsuleGeometry(.05,.3,4,10),colors[Math.floor(i/2)%4],[0,0,0]));k.pick(bars[0],'n','Chromosome number');
-    const poles=[-1,1].map(()=>k.ball(.08,[0,1.9,0],'navy')),fibres=Array.from({length:8},()=>k.rod([0,0,0],[1,0,0],.008,'metal'));const label=k.text('',[0,3.85,0],.2),sum=k.text('',[0,3.5,0],.18);
+    k.cyl(.8,.12,[0,BENCH+.07,0],'darkWood');k.ring(.55,.045,[0,.66,0],'steel');for(const a of[0,2.1,4.2])k.rod([Math.cos(a)*.55,.15,Math.sin(a)*.55],[Math.cos(a)*.55,.66,Math.sin(a)*.55],.03,'steel');const poles=[-1,1].map(()=>k.ball(.08,[0,1.9,0],'navy')),fibres=Array.from({length:8},()=>k.rod([0,0,0],[1,0,0],.008,'metal'));const label=k.text('',[0,3.85,0],.2),sum=k.text('',[0,3.5,0],.18);
     return(p,v)=>{
       const shown=Math.min(count,p.n),double=p.p!==0&&p.p!==4,split=p.p>=3,gap=p.p===4?1.5:p.p===3?.85:0;
       cells[1].visible=p.p===4;cells.forEach((cell,i)=>{cell.position.x=p.p===4?(i?1.5:-1.5):0;cell.scale.set(p.p===3?1.35:p.p===4?.86:1,p.p===4?.86:1,p.p===4?.86:1);});
@@ -108,6 +110,7 @@ export const moreBuilders={
   },
   dna(k,c){
     k.plate([0,0,0],[6.4,.16,3.6]);const pairs=20,rise=.27,base={A:'green',T:'rose',G:'gold',C:'blue'};
+    for(const x of [-1.9,1.9]){k.cyl(.34,.07,[x,BENCH+.04,0],'darkWood');k.rod([x,.1,0],[x,1.9,0],.035,'metal');}
     const rungs=Array.from({length:pairs},(_,i)=>{const a=i*.55,x=-2.6+i*rise,y=Math.cos(a)*.75,z=Math.sin(a)*.75;return [k.rod([x,1.9+y,z],[x,1.9,0],.055,'green'),k.rod([x,1.9,0],[x,1.9-y,-z],.055,'rose')];});
     for(const side of [1,-1])k.tube(Array.from({length:60},(_,i)=>{const n=i*(pairs-1)/59,a=n*.55;return [-2.6+n*rise,1.9+side*Math.cos(a)*.78,side*Math.sin(a)*.78];}),.07,'metal');
     k.pick(rungs[0][0],'a','Adenine');k.pick(rungs[pairs-1][0],'n','Length');Object.entries(base).forEach(([name,color],i)=>{k.ball(.1,[-1.5+i*1,.45,.9],color);k.text(name,[-1.25+i*1,.45,.9],.17);});const label=k.text('',[0,3.3,0],.21);
