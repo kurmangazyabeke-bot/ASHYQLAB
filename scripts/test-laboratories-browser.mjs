@@ -6,6 +6,9 @@ import { labs, subjects } from '../src/features/laboratories/catalog.js';
 import { models } from '../src/features/laboratories/models.js';
 
 // Uses an installed Playwright or the desktop app's bundled runtime, without adding a production dependency.
+import {labs as catalog} from '../src/features/laboratories/catalog.js';
+import {correctComprehension} from '../src/features/laboratories/comprehension.js';
+const answerQuiz=async(page,id)=>{for(const [i,answer] of correctComprehension(catalog.find(l=>l.id===id)).entries()){const field=page.locator('#quiz-'+i);if(await field.evaluate(e=>e.tagName==='SELECT'))await field.selectOption(String(answer));else await field.fill(String(answer));}await page.locator('#comprehension button[type=submit]').click();assert.equal(await page.locator('#comprehension .bad').count(),0);};
 const require=createRequire(import.meta.url);
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const base=process.env.LAB_BASE_URL||'http://127.0.0.1:3000';
@@ -24,7 +27,7 @@ try{
   assert.equal(await page.locator('.lab-card').count(),24);
   await screenshot('catalog-desktop');
   for(const lang of ['ru','en','kk']){
-    await page.locator(`[data-lang=${lang}]`).click();assert.equal(await page.locator('html').getAttribute('lang'),lang);assert.equal(await page.locator('.lab-card').count(),24);
+    await page.locator(`[data-uh-lang=${lang}]:visible`).click();assert.equal(await page.locator('html').getAttribute('lang'),lang);assert.equal(await page.locator('.lab-card').count(),24);
   }
   if(process.env.LAB_SKIP_CATALOG_AUDIT!=='1'){
   while(await page.locator('#load-more').isVisible())await page.locator('#load-more').click();assert.equal(await page.locator('.lab-card').count(),labs.length);
@@ -66,12 +69,12 @@ try{
   const ohm=labs.find(lab=>lab.id==='physics-8-1');await go(ohm);
   await page.locator('#reset').click();
   await page.locator('#record').click();assert.equal(await page.locator('#samples tbody tr').count(),0);
-  await page.locator('#run').click();await page.waitForTimeout(150);await page.locator('#run').click();
+  await page.locator('#step').click();
   for(const u of [3,6,9]){await change('u',u);await page.locator('#record').click();}
   assert.equal(await page.locator('#samples tbody tr').count(),3);
   await page.locator('#record').click();assert.equal(await page.locator('#samples tbody tr').count(),3,'Duplicate samples must be rejected');
   await page.locator('#finish').click();assert.equal(await page.locator('#work-status').textContent(),'');
-  await page.locator('#hypothesis').fill('Если увеличить напряжение, сила тока возрастёт.');await page.locator('#conclusion').fill('Измерения подтверждают I = U/R при постоянном сопротивлении.');await page.locator('#finish').click();
+  await page.locator('#hypothesis').fill('Если увеличить напряжение, сила тока возрастёт.');await page.locator('#conclusion').fill('Измерения подтверждают I = U/R при постоянном сопротивлении.');await answerQuiz(page,'physics-8-1');await page.locator('#finish').click();
   assert.ok((await page.locator('#work-status').textContent()).length);
   await screenshot('ohm-desktop');
   await page.reload({waitUntil:'networkidle'});assert.equal(await page.locator('#samples tbody tr').count(),3);assert.ok((await page.locator('#work-status').textContent()).length);
@@ -80,7 +83,7 @@ try{
   const reportPromise=page.waitForEvent('download');await page.locator('#download').click();const report=await reportPromise;await report.saveAs(path.join(output,report.suggestedFilename()));assert.ok(fs.readFileSync(path.join(output,report.suggestedFilename()),'utf8').includes('I = U/R'));
   assert.ok(report.suggestedFilename().endsWith('.html'));
   const reportPage=await context.newPage();await reportPage.goto('file:///'+path.join(output,report.suggestedFilename()).replaceAll('\\','/'));assert.equal(await reportPage.locator('table tbody tr').count(),3);assert.equal(await reportPage.locator('.figures img').count(),2);await reportPage.screenshot({path:path.join(output,'report-preview.png'),fullPage:true});await reportPage.close();
-  await page.locator('[data-lang=ru]').click();assert.ok((await page.locator('#run').textContent()).includes('Запустить'));assert.equal(await page.locator('#samples tbody tr').count(),3);
+  await page.locator('[data-uh-lang=ru]:visible').click();assert.ok((await page.locator('#run').textContent()).includes('Запустить'));assert.equal(await page.locator('#samples tbody tr').count(),3);
   assert.equal(await page.locator('#theme-toggle').count(),0);await screenshot('ohm-light');
   await page.locator('#reset').click();assert.equal(await page.locator('#control-u').inputValue(),'6');assert.equal(await page.locator('#samples tbody tr').count(),3);
   await page.locator('[data-remove="0"]').click();assert.equal(await page.locator('#samples tbody tr').count(),2);assert.equal(await page.locator('#work-status').textContent(),'');
@@ -106,7 +109,7 @@ try{
 
   await context.addInitScript(()=>localStorage.setItem('vsh-theme','dark'));
   for(const [id,name] of [['physics-7-2','lever'],['chemistry-9-2','titration'],['biology-9-2','genetics'],['math-11-1','integral']]){
-    await go(labs.find(lab=>lab.id===id));assert.equal(await page.locator('html').getAttribute('data-theme'),'light');await screenshot(name+'-desktop');
+    await go(labs.find(lab=>lab.id===id));assert.equal(await page.locator('html').getAttribute('data-theme'),'dark');await screenshot(name+'-desktop');
   }
   await page.setViewportSize({width:390,height:844});
   for(const id of ['physics-8-1','chemistry-9-2']){
@@ -118,7 +121,7 @@ try{
     await page.goto(`${base}/laboratories.html${query}`,{waitUntil:'networkidle'});assert.equal(await page.locator('.lab-card').count(),0);assert.equal(await page.locator('#scene').count(),0);assert.ok(await page.locator('.empty').count());
   }
   assert.deepEqual(errors,[]);
-  console.log('Persistence, completion gates, CSV, reports, languages, light appearance, mobile layout and invalid routes passed.');
+  console.log('Persistence, completion gates, CSV, reports, languages, both themes, mobile layout and invalid routes passed.');
 
   // Check the actual entry point as a separate smoke check, because it has legacy scripts.
   await page.goto(`${base}/subjects.html`,{waitUntil:'networkidle'});assert.equal(await page.locator('a.class-btn[href^="laboratories.html"]').count(),38);assert.equal(await page.locator('.class-lab-count').count(),38);

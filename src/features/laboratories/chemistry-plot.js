@@ -1,6 +1,6 @@
 import { chemistryPlotModes } from './chemistry.js';
 import { drawPlot,format } from './scene.js';
-import { text,tr } from './i18n.js';
+import { text,tr, sceneLabel, unitText } from './i18n.js';
 import { esc } from './ui.js';
 
 const title=tr('Арнайы график','Предметный график','Investigation plot');
@@ -36,13 +36,14 @@ export function chemistryPlotMarkup(lab,lang){
   </section>`;
 }
 
+const axisText=(label,lang)=>label.replace(/ · ([^·]+)$/,(_,unit)=>' · '+unitText(unit,lang));
 function pairFromReadings(lab,samples,lang){
   if(lab.id!=='chemistry-11-2')return [];
   const first=document.querySelector('#kinetics-first'),last=document.querySelector('#kinetics-last');
   const selected=[first.value,last.value];
   const numbered=samples.map((sample,index)=>({sample,index})).filter(({sample})=>sample.values[1]>0);
   const options='<option value="">—</option>'+numbered.map(({sample,index})=>
-    `<option value="${index}">${sample.parameters.t} K · ${format(sample.time)} s · ${format(sample.parameters.c)} mol/L</option>`).join('');
+    `<option value="${index}">${sceneLabel(`${sample.parameters.t} K · ${format(sample.time)} s · ${format(sample.parameters.c)} mol/L`,lang)}</option>`).join('');
   if(first.innerHTML!==options){
     first.innerHTML=last.innerHTML=options;
     for(const [select,value] of [[first,selected[0]],[last,selected[1]]])if(numbered.some(item=>String(item.index)===value))select.value=value;
@@ -54,7 +55,7 @@ function pairFromReadings(lab,samples,lang){
     return [];
   }
   const k=(Math.log(earlier.values[1])-Math.log(later.values[1]))/(later.time-earlier.time);
-  result.textContent='k = '+format(k)+' s⁻¹ · T = '+earlier.parameters.t+' K';
+  result.textContent='k = '+format(k)+' '+unitText('s⁻¹',lang)+' · T = '+earlier.parameters.t+' '+unitText('K',lang);
   return [earlier,later];
 }
 
@@ -68,11 +69,11 @@ export function renderChemistryPlot(lab,samples,lang){
   const pair=pairFromReadings(lab,shown,lang);
   if(mode.dedupe)shown=[...new Map(shown.map(sample=>[sample.parameters.t,sample])).values()];
   const colorFor=new Map(group?[...new Set(shown.map(group))].map((value,i)=>[value,legendColors[i%legendColors.length]]):[]);
-  document.querySelector('#chemistry-plot-y').textContent=mode.y;
+  document.querySelector('#chemistry-plot-y').textContent=axisText(mode.y,lang);
   const legend=document.querySelector('#chemistry-plot-legend');
-  legend.innerHTML=[...colorFor].map(([value,color])=>`<span style="--series-color:${color}">${key==='logFraction'?text(tempLabel,lang):'C₀'} ${esc(format(value))} ${key==='logFraction'?'K':'mol/L'}</span>`).join('');
+  legend.innerHTML=[...colorFor].map(([value,color])=>`<span style="--series-color:${color}">${key==='logFraction'?text(tempLabel,lang):'C₀'} ${esc(format(value))} ${unitText(key==='logFraction'?'K':'mol/L',lang)}</span>`).join('');
   drawPlot(canvas,lab,shown,'time',lang,true,0,{
-    xLabel:key==='share'?(targetK?'K':'[A] + [B] · mol/L'):mode.x,
+    xLabel:key==='share'?(targetK?'K':axisText('[A] + [B] · mol/L',lang)):axisText(mode.x,lang),
     xValue:key==='share'&&targetK?s=>s.parameters.k:xValue,yValue,
     numbered:false,
     pointColor:group?s=>colorFor.get(group(s)):undefined,

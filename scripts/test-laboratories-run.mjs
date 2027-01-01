@@ -15,7 +15,7 @@ try{
       const {labs}=await import('../src/features/laboratories/catalog.js');url=base+'/laboratories.html?lab='+labs.find(l=>l.model==='capacitor').id;
     }
     await page.goto(url,{waitUntil:'domcontentloaded'});await page.locator('#scene[data-ready=true]').waitFor();
-    await page.locator('#reset').click();await page.locator('#playback-speed').selectOption('4');
+    await page.locator('#reset').click();await page.locator('#playback-speed').selectOption('4');await page.locator('#execution-mode').selectOption('demonstration');
     const before=await page.locator('#scene').screenshot();
     await page.locator('#run').click();
     await page.waitForFunction(()=>Number(document.querySelector('#experiment-progress').value)>0,{timeout:15000});
@@ -30,7 +30,7 @@ try{
     assert.equal(await page.locator('#run-state').getAttribute('class'),'run-indicator');
     if(id==='physics-7-2'){
       fs.mkdirSync('test-results/laboratories/run',{recursive:true});
-      await page.locator('[data-lang=ru]').click();
+      await page.locator('[data-uh-lang=ru]:visible').click();
       assert.equal(await page.locator('#experiment-progress').evaluate(e=>e.value),1);
       await page.waitForFunction(()=>!document.querySelector('#notice').classList.contains('visible'));
       await page.locator('.stage-panel').screenshot({path:'test-results/laboratories/run/working-experiment.png'});

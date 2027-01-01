@@ -130,7 +130,7 @@ test('Every activity has its own set of investigation conditions',()=>{
     assert.ok(!studies.has(fingerprint),`${studies.get(fingerprint)} and ${lab.id} repeat the same study`);
     studies.set(fingerprint,lab.id);
   }
-  assert.equal(studies.size,237);
+  assert.equal(studies.size,248);
 });
 
 test('The shared translator delegates once to the original page translator',()=>{
@@ -153,14 +153,14 @@ test('Shared search finds topics and exact grades across all three languages',()
   assert.ok(searchLabs('Закон Ома').some(l=>l.id==='physics-8-1'));
   assert.equal(searchLabs('Ома')[0].id,'physics-8-1','A full word must rank above the same letters inside an unrelated word');
   assert.equal(searchLabs('несуществующий_эксперимент_xyz').length,0);
-  assert.equal(searchLabs('').length,237);
+  assert.equal(searchLabs('').length,248);
   assert.equal(searchLabs('физика 12 класс').length,0);
   assert.ok(searchLabs('pH 7').some(l=>l.grade!==7),'An experimental value must not silently become a grade filter');
   assert.equal(new Set(searchLabs('математика').map(l=>l.id)).size,searchLabs('математика').length);
 });
 
 test('Every subject/grade combination has at least six localized investigations',()=>{
-  assert.equal(Object.keys(subjects).length,7);assert.equal(labs.length,237);
+  assert.equal(Object.keys(subjects).length,7);assert.equal(labs.length,248);
   assert.equal(new Set(labs.map(lab=>lab.id)).size,labs.length);
   let combinations=0;
   for(const [subject,info] of Object.entries(subjects))for(const grade of info.grades){

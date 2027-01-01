@@ -3,7 +3,7 @@
 
   const HERO_COPY = {
     kk: {
-      trust: '237 зертхана · 1–11 сынып · AshyqLab 2.0',
+      trust: '248 зертхана · 1–11 сынып · AshyqLab 2.0',
       line1: 'AshyqLab',
       line2: 'Виртуалды Зертхана',
       subhead: '3D интерактивті тәжірибелер, Қазақстан тарихының атласы, AI-презентациялар, оқу құжаттары және ойын студиясы — бір платформада.',
@@ -36,7 +36,7 @@
       igBonusHint: '50 бонустық кредит алу үшін Instagram сілтемесіне өтіңіз'
     },
     ru: {
-      trust: '237 лабораторий · 1–11 класс · AshyqLab 2.0',
+      trust: '248 лабораторий · 1–11 класс · AshyqLab 2.0',
       line1: 'AshyqLab',
       line2: 'Лаборатория Будущего',
       subhead: '3D виртуальные эксперименты, исторический атлас Казахстана, AI-презентации, учебные документы и студия игр — на одной платформе.',
@@ -69,7 +69,7 @@
       igBonusHint: 'Перейди по ссылке на Instagram, чтобы получить бонусные 50 кредитов'
     },
     en: {
-      trust: '237 Virtual Labs · Grades 1–11 · AshyqLab 2.0',
+      trust: '248 Virtual Labs · Grades 1–11 · AshyqLab 2.0',
       line1: 'AshyqLab',
       line2: 'Science Built To Explore',
       subhead: 'Interactive 3D laboratories, Kazakhstan historical atlas, AI presentations, lesson documents and game studio — in one modular platform.',

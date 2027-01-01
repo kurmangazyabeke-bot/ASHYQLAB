@@ -6,6 +6,7 @@ export function blueprintFor(lab){
   return {...setup};
 }
 export const mechanismNames={
+ friction:'Friction bench with dynamometer',fluidPressure:'Immersed pressure sensor',freeFall:'Drop tower',projectile:'Projectile launcher',collision:'Colliding trolleys',energyTrack:'Frictionless energy track',metalActivity:'Metal displacement beaker',qualitative:'Test-tube rack with dropper',mitosis:'Dividing cell',dna:'DNA double helix',dihybrid:'Dihybrid Punnett board',
  molarGas:'Constant-pressure molar volume cylinder',
  particleReaction:'Discrete molecule rearrangement bench',
  copperCell:'Reversible-polarity copper cell',

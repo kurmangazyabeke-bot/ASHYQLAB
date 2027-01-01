@@ -489,3 +489,51 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--void);color:#f
     font-size: 1.2rem;
   }
 }
+
+.tax-card-3d.picked .card-face{border-color:var(--neon-gold);box-shadow:0 0 24px rgba(251,191,36,.55);}
+.micro-slide,.bio-node-3d{touch-action:none;}
+.ai-toast{top:112px;}
+
+/* ── Labs on phones: one readable column instead of overlapping absolute panels ── */
+@media (max-width: 860px) {
+  html,body{height:auto;min-height:100%;overflow-x:hidden;overflow-y:auto;}
+  #workspace.workspace-desk{
+    height:auto;min-height:100vh;padding:132px 12px 120px;gap:16px;
+    flex-direction:column;justify-content:flex-start;align-items:center;overflow:visible;
+  }
+  #workspace.workspace-desk::before{display:none;}
+  #workspace>.sci-panel,
+  #workspace>div[style*="position:absolute"]:not(.bio-node-3d){
+    position:static!important;transform:none!important;width:100%!important;max-width:420px!important;
+  }
+  #workspace>.sci-panel[style*="display:flex"]{flex-wrap:wrap;gap:8px 16px!important;justify-content:center;}
+  #workspace>div:not(.sci-panel):not(.bio-node-3d):not(.sphere-3d){max-width:100%;flex-wrap:wrap;gap:20px!important;}
+  #workspace>div>div[style*="display:flex"]{flex-wrap:wrap;max-width:100%;justify-content:center;}
+  #workspace .sci-panel[style*="display:flex"]{flex-wrap:wrap;gap:8px 16px!important;}
+  #workspace div[style*="width:240px"],#workspace div[style*="width:270px"]{width:100%!important;max-width:420px;}
+  .sphere-3d{width:min(300px,82vw);height:min(300px,82vw);margin:0 auto!important;flex-shrink:0;order:-1;}
+  .micro-lens{width:min(320px,84vw);height:min(320px,84vw);}
+  .micro-body>div:last-child{width:min(320px,84vw)!important;}
+  .capsule-3d{height:360px;width:180px;}
+  /* taxonomy: levels and cards side by side */
+  #workspace>div:has(#card-pool){flex-wrap:nowrap!important;gap:12px!important;align-items:flex-start!important;}
+  #workspace>div:has(#card-pool)>div{flex-wrap:nowrap!important;min-width:0;}
+  .tax-slot-3d{width:min(180px,44vw);height:72px;padding:20px 6px 4px;font-size:.78rem;text-align:center;}
+  .tax-slot-3d::before{top:3px;font-size:.62rem;}
+  .tax-card-3d{width:min(160px,42vw);height:80px;}
+  #card-pool{padding-top:20px;}
+  .card-face{font-size:.78rem;padding:6px;}
+  /* food web: the organisms keep a fixed field so the links stay correct */
+  #workspace.bg-chain{position:relative;padding-top:calc(132px + 460px);}
+  #workspace.bg-chain #csvg{height:100%;}
+  .bio-node-3d{width:84px;height:84px;font-size:2rem;}
+  #n-sun{left:20%!important;top:180px!important;}
+  #n-plant{left:74%!important;top:220px!important;}
+  #n-rab{left:24%!important;top:340px!important;}
+  #n-fox{left:76%!important;top:420px!important;}
+  #n-eagle{left:28%!important;top:510px!important;}
+  .lab-nav{gap:10px;}
+  .lab-nav .t-orb{font-size:.72rem!important;text-align:right;}
+  .lab-nav>.t-jura{display:none;}
+  .end-card{padding:28px 18px;max-height:90vh;overflow-y:auto;}
+}

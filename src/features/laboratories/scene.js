@@ -1,7 +1,7 @@
 import { models } from './models.js';
-import { text } from './i18n.js';
+import { formatNumber,text,unitText } from './i18n.js';
 
-export const format = value => Math.abs(value)<1e-12 ? '0' : (Math.abs(value)<.001 || Math.abs(value)>=100000) ? value.toExponential(2) : new Intl.NumberFormat('en',{maximumFractionDigits:3}).format(value);
+export const format = value => formatNumber(value);
 
 export function thumbnail(family) {
   const shapes = {
@@ -48,7 +48,7 @@ export function drawPlot(canvas, lab, samples, xKey, lang, light=false, yIndex=0
     const x=px(value);ctx.beginPath();ctx.moveTo(x,bottom);ctx.lineTo(x,bottom+5);ctx.strokeStyle=grid;ctx.stroke();ctx.fillStyle=ink;ctx.fillText(format(value),x,bottom+21);
   }
   const control=xKey==='time'?{label:{kk:'Модель уақыты',ru:'Время модели',en:'Model time'},unit:'s'}:models[lab.model].controls.find(c=>c.key===xKey);
-  let label=options.xLabel||`${text(control.label,lang)}${control.unit?' · '+control.unit:''}`;ctx.font='12px "Segoe UI",Arial';while(ctx.measureText(label).width>w-20&&label.length>8)label=label.slice(0,-2).replace(/…$/,'')+'…';ctx.fillStyle=ink;ctx.fillText(label,(left+right)/2,h-7);
+  let label=options.xLabel||`${text(control.label,lang)}${control.unit?' · '+unitText(control.unit,lang):''}`;ctx.font='12px "Segoe UI",Arial';while(ctx.measureText(label).width>w-20&&label.length>8)label=label.slice(0,-2).replace(/…$/,'')+'…';ctx.fillStyle=ink;ctx.fillText(label,(left+right)/2,h-7);
   // Scatter points only: joining measurements with changed confounders would imply a false relationship.
   points.forEach(([x,y,number,pointColor,highlight])=>{
     const xx=px(x),yy=py(y);ctx.beginPath();ctx.arc(xx,yy,10,0,Math.PI*2);ctx.fillStyle=light?'#17765b13':'#7ce0c21b';ctx.fill();ctx.beginPath();ctx.arc(xx,yy,4.5,0,Math.PI*2);ctx.fillStyle=pointColor;ctx.fill();ctx.strokeStyle=light?'#fff':'#102b25';ctx.lineWidth=1.5;ctx.stroke();

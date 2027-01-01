@@ -781,7 +781,7 @@
           + '<div style="font-size:11.5px;font-weight:800;text-transform:uppercase;opacity:.65;margin-bottom:8px;">'
           + t('Функциялар құны', 'Стоимость функций', 'Credit Pricing') + '</div>'
           + '<div class="ashyq-credits-rates">'
-          + '<div class="ashyq-rate-row"><span>🧪 ' + t('Зертханалар (237)', 'Лаборатории (237)', 'Labs (237)') + '</span><span style="color:#059669;">' + t('Тегін (0)', 'Бесплатно (0)', 'Free (0)') + '</span></div>'
+          + '<div class="ashyq-rate-row"><span>🧪 ' + t('Зертханалар (248)', 'Лаборатории (248)', 'Labs (248)') + '</span><span style="color:#059669;">' + t('Тегін (0)', 'Бесплатно (0)', 'Free (0)') + '</span></div>'
           + '<div class="ashyq-rate-row"><span>🤖 ' + t('AI-чат / AI-тест', 'AI-функции и чат', 'AI Tools & Chat') + '</span><span>5 🪙</span></div>'
           + '<div class="ashyq-rate-row"><span>📸 ' + t('AI дәптер тексеру', 'AI-проверка тетради', 'AI Notebook Check') + '</span><span>5 🪙</span></div>'
           + '<div class="ashyq-rate-row"><span>📄 ' + t('Құжат жасау', 'Создание документа', 'Document Creation') + '</span><span>15 🪙</span></div>'

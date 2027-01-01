@@ -15,10 +15,10 @@ export const words = {
   plan: tr('Зерттеу жоспары', 'План исследования', 'Research plan'), objective: tr('Зерттеу мақсаты', 'Цель исследования', 'Research objective'),
   equipment: tr('Құрал-жабдықтар', 'Оборудование', 'Equipment'), theory: tr('Модель және формула', 'Модель и формула', 'Model and formula'),
   procedure: tr('Жұмыс барысы', 'Порядок работы', 'Procedure'),
-  step1: tr('Бастапқы параметрлерді қарап, болжам жазыңыз.', 'Изучите исходные параметры и запишите гипотезу.', 'Inspect the initial parameters and write a hypothesis.'),
-  step2: tr('Іске қосып, бір параметрді өзгертіңіз. Басқа параметрлерді тұрақты ұстаңыз.', 'Запустите опыт и меняйте один параметр, сохраняя остальные постоянными.', 'Run the experiment. Change one parameter while holding the others constant.'),
+  step1: tr('Болжам жазыңыз: сіздіңше, не болады?', 'Запишите гипотезу: что, по-вашему, произойдёт.', 'Write a hypothesis: what do you think will happen?'),
+  step2: tr('A, B немесе C шартын таңдаңыз не өз шартыңызды қойыңыз. Бір параметрді өзгертіп, қалғандарын сол күйі қалдырыңыз.', 'Выберите условие A, B или C либо задайте своё. Меняйте один параметр, остальные оставляйте прежними.', 'Pick condition A, B or C, or set your own. Change one parameter and keep the others.'),
   step3: tr('Кемінде үш түрлі жағдайдағы өлшемді сақтаңыз. Графикті салыстырыңыз.', 'Сохраните измерения как минимум для трёх разных условий. Сравните график.', 'Record at least three different conditions and compare the plot.'),
-  step4: tr('Нәтиже бойынша қорытынды жазыңыз және есепті жүктеңіз.', 'Сформулируйте вывод по результатам и скачайте отчёт.', 'Write an evidence-based conclusion and download the report.'),
+  step4: tr('Үш сұраққа жауап беріп, қорытынды жазыңыз және есепті жүктеңіз.', 'Ответьте на три вопроса, запишите вывод и скачайте отчёт.', 'Answer three questions, write a conclusion and download the report.'),
   controls: tr('Басқару пульті', 'Пульт управления', 'Control console'), live: tr('ВИРТУАЛДЫ СТЕНД', 'ВИРТУАЛЬНЫЙ СТЕНД', 'VIRTUAL WORKBENCH'),
   start: tr('Іске қосу', 'Запустить', 'Run'), pause: tr('Кідірту', 'Пауза', 'Pause'), reset: tr('Қайта бастау', 'Сбросить опыт', 'Reset experiment'),
   record: tr('Өлшемді сақтау', 'Записать измерение', 'Record measurement'), elapsed: tr('Модель уақыты', 'Время модели', 'Model time'),
@@ -52,3 +52,63 @@ export const words = {
   resetNotice: tr('Стенд қалпына келтірілді. Журнал мен жазбалар сақталды.', 'Стенд сброшен. Журнал и заметки сохранены.', 'Workbench reset. Measurements and notes are retained.'),
   exportEmpty: tr('Алдымен кемінде бір өлшем сақтаңыз.', 'Сначала запишите хотя бы одно измерение.', 'Record at least one measurement first.'),
 };
+
+/* ── Numbers and units ── */
+let numberLanguage='en';
+/** The page language decides the decimal mark and digit grouping of every readout. */
+export const setNumberLanguage=lang=>{numberLanguage=['kk','ru','en'].includes(lang)?lang:'en';};
+const numberFormats={};
+const superscript=value=>String(value).replace(/./g,c=>({'-':'⁻','+':''}[c]??'⁰¹²³⁴⁵⁶⁷⁸⁹'[c]));
+export function formatNumber(value,lang=numberLanguage){
+  if(Math.abs(value)<1e-12)return '0';
+  const locale=lang==='en'?'en':'ru';
+  if(Math.abs(value)<.001||Math.abs(value)>=1e7){
+    const [mantissa,exponent]=value.toExponential(2).split('e');
+    return `${locale==='en'?mantissa:mantissa.replace('.',',')}·10${superscript(Number(exponent))}`;
+  }
+  return (numberFormats[locale]??=new Intl.NumberFormat(locale,{maximumFractionDigits:3})).format(value);
+}
+const unitWords={kg:'кг',g:'г',m:'м',cm:'см',mm:'мм',nm:'нм',μm:'мкм',N:'Н',V:'В',Ω:'Ом',kΩ:'кОм',A:'А',K:'К',J:'Дж',kJ:'кДж',mJ:'мДж',W:'Вт',Hz:'Гц',L:'л',mL:'мл',mol:'моль',μmol:'мкмоль',Pa:'Па',kPa:'кПа',C:'Кл',μC:'мкКл',T:'Тл',Wb:'Вб',eV:'эВ',s:'с',h:['сағ','ч'],min:'мин',μF:'мкФ',D:'дптр',px:'пикс.',bit:'бит',byte:'байт',MB:'МБ',Mbit:'Мбит',r:'R',pp:['п. т.','п. п.']};
+/** Value of a control as a person reads it: a named position or a number. */
+export const controlValue=(control,value,lang)=>control.options?text(control.options[value],lang):formatNumber(value,lang);
+export function unitText(unit,lang='kk'){
+  if(!unit||lang==='en')return unit||'';
+  if(unit==='a.u.')return lang==='ru'?'усл. ед.':'шарт. бірл.';
+  return unit.replace(/(°?)([A-Za-zμΩ]+)/g,(all,degree,word)=>{const word2=unitWords[word];return degree||!word2?all:Array.isArray(word2)?word2[lang==='ru'?1:0]:word2;});
+}
+const scenePhrases={
+  'Logistic population habitat':tr('Популяция өсетін орта','Среда обитания популяции','Logistic population habitat'),
+  'Minute ventilation = V × f':tr('Минуттық желдетілу = V × f','Минутная вентиляция = V × f','Minute ventilation = V × f'),
+  'P = favourable / total':tr('P = қолайлы / барлығы','P = благоприятные / все','P = favourable / total'),
+  'SOURCE':tr('ЖІБЕРУШІ','ОТПРАВИТЕЛЬ','SOURCE'),'ROUTER':tr('МАРШРУТИЗАТОР','МАРШРУТИЗАТОР','ROUTER'),'TARGET':tr('ҚАБЫЛДАУШЫ','ПОЛУЧАТЕЛЬ','TARGET'),
+  'enzyme + substrate ⇌ complex':tr('фермент + субстрат ⇌ кешен','фермент + субстрат ⇌ комплекс','enzyme + substrate ⇌ complex'),
+  'compare → swap → advance':tr('салыстыру → ауыстыру → келесі','сравнить → обменять → дальше','compare → swap → advance'),
+  'mean · median · range':tr('орташа · медиана · ауқым','среднее · медиана · размах','mean · median · range'),
+  'secant → tangent':tr('қиюшы → жанама','секущая → касательная','secant → tangent'),
+  'part + remainder = whole':tr('бөлік + қалдық = бүтін','часть + остаток = целое','part + remainder = whole'),
+  'MSE · adjustable fit':tr('Қателік · түзуді баптау','Ошибка · подбор прямой','MSE · adjustable fit'),
+  'A · LIVE':tr('A · ТӘЖІРИБЕ','A · ОПЫТ','A · LIVE'),'B · REFERENCE':tr('B · БАҚЫЛАУ','B · КОНТРОЛЬ','B · REFERENCE'),
+  'before':tr('дейін','до','before'),'after':tr('кейін','после','after'),
+  'η · gradient step':tr('η · градиент қадамы','η · шаг градиента','η · gradient step'),
+  'light + CO₂ → O₂':tr('жарық + CO₂ → O₂','свет + CO₂ → O₂','light + CO₂ → O₂'),
+  'for i → for j → execute':tr('i циклі → j циклі → орындау','цикл i → цикл j → выполнить','for i → for j → execute'),
+  '8-bit register · 0 … 255':tr('8 биттік регистр · 0 … 255','8-битный регистр · 0 … 255','8-bit register · 0 … 255'),
+  'robot':tr('робот','робот','robot'),
+};
+const sceneUnit=/([\d—]\s?)(mol\/\(L·s\)|mol\/L|L\/mol|L\/min|N\/C|m\/s²?|Mbit\/s|kPa|mol|mL|MB|μC|μm|nm|mm|cm|kg|kJ|eV|Hz|Ω|px|pp|min|g|m|s|V|A|N|L|K|C|J|W|T)(?=$|[\s·,)/])/g;
+/** Text drawn inside the 3D scene: same language, units and decimal mark as the page around it. */
+export function sceneLabel(value,lang=numberLanguage){
+  const source=String(value??'');
+  if(Object.hasOwn(scenePhrases,source))return text(scenePhrases[source],lang);
+  if(lang==='en')return source;
+  return source.replace(/\btarget=/,lang==='ru'?'цель=':'нысана=').replace(/\bbody:/,lang==='ru'?'клетки:':'торкөз:').replace(/\bcommands:/,lang==='ru'?'команды:':'командалар:').replace(sceneUnit,(_,before,unit)=>before+unitText(unit,lang)).replace(/(\d)\.(\d)/g,'$1,$2');
+}
+
+/** Localises only the constants quoted after a formula ("g = 9.81 m/s²"); symbols stay untouched. */
+export function formulaText(value,lang=numberLanguage){
+  if(lang==='en')return value;
+  return value.split(';').map(part=>{
+    const constant=part.match(/^(\s*[^=]+=\s*)(\d+(?:\.\d+)?(?:·10[⁻⁰¹²³⁴⁵⁶⁷⁸⁹]+)?)(?:\s+(\S+))?\s*$/);
+    return constant?constant[1]+constant[2].replace('.',',')+(constant[3]?' '+unitText(constant[3],lang):''):part;
+  }).join(';');
+}

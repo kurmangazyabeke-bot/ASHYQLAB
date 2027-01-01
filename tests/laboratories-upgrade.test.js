@@ -11,7 +11,7 @@ import { measurement,restoreMeasurements,assessedSamples } from '../src/features
 import { languageAssessment } from '../src/features/laboratories/language-feedback.js';
 const lab=model=>labs.find(l=>l.model===model),close=(a,b)=>assert.ok(Math.abs(a-b)<1e-7,`${a} vs ${b}`);
 test('Removed language lessons cannot be returned by the active catalog',()=>{assert.equal(labs.some(l=>l.model==='language'),false);});
-test('All 237 lessons have explicit stable apparatus and version assignments',()=>{
+test('All 248 lessons have explicit stable apparatus and version assignments',()=>{
   assert.equal(Object.keys(lessonSetups).length,labs.length);
   for(const l of [...labs].reverse()){assert.equal(blueprintFor(l).model,l.model);assert.ok(lessonSetups[l.id].modelVersion);const changed=blueprintFor(l);changed.mode='invalid';assert.notEqual(blueprintFor(l).mode,'invalid');}
   assert.throws(()=>blueprintFor({id:'unregistered',model:'logic'}),/Explicit lesson/);

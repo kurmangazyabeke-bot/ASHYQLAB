@@ -2,7 +2,7 @@ import { practicalActive,hiddenParameter } from '../practical.js';
 import { THREE,clamp } from './kit.js';
 import { buildAssembly,assemblyBounds } from './assembly.js';
 import { models,parametersFor,calculate } from '../models.js';
-import { text } from '../i18n.js';
+import { controlValue,text,unitText } from '../i18n.js';
 import { setupNames } from './blueprints.js';
 import { fixedChemistryControls, serialDilutionActive } from '../chemistry-protocol.js';
 const copy={
@@ -105,7 +105,7 @@ export function mountLabViewer(canvas,lab,{lang='kk',onParameter=()=>{},onToken=
     }
     return glassHit;
   }
-  function info(interaction){if(!help)return;if(!interaction||locked(interaction.key)){help.textContent=text(language?copy.token:copy.rotate,lang);return;}const field=definition?.controls.find(c=>c.key===interaction.key);help.textContent=field?`${text(field.label,lang)} · ${parameters[field.key]} ${field.unit||''}`:interaction.label;}
+  function info(interaction){if(!help)return;if(!interaction||locked(interaction.key)){help.textContent=text(language?copy.token:copy.rotate,lang);return;}const field=definition?.controls.find(c=>c.key===interaction.key);help.textContent=field?`${text(field.label,lang)} · ${controlValue(field,parameters[field.key],lang)} ${unitText(field.unit,lang)}`:interaction.label;}
   function pointerdown(event){if(event.button!==0)return;const picked=viewOnly?null:hit(event);const interaction=picked?.object.userData.interaction;down={x:event.clientX,y:event.clientY,yaw,pitch,interaction,object:picked?.object,position:picked?.object.parent.position.clone(),value:interaction?.key?parameters[interaction.key]:0};canvas.setPointerCapture(event.pointerId);canvas.classList.add('dragging');if(interaction)info(interaction);event.preventDefault();}
   function pointermove(event){
     if(!down){const picked=viewOnly?null:hit(event);hover=picked?.object.userData.interaction;const object=picked?.object||null;if(object!==hoveredObject){hoveredObject=object;highlight.visible=!!object;request();}canvas.style.cursor=hover?'pointer':'grab';info(hover);return;}
@@ -124,9 +124,10 @@ export function mountLabViewer(canvas,lab,{lang='kk',onParameter=()=>{},onToken=
   }
   function pointerleave(){if(down)return;hoveredObject=null;highlight.visible=false;info(null);request();}
   const events={pointerdown,pointermove,pointerup,pointercancel:pointerup,pointerleave,wheel,keydown:key};for(const [name,fn]of Object.entries(events))canvas.addEventListener(name,fn,name==='wheel'?{passive:false}:undefined);controlRoot?.addEventListener('click',toolbar);
+  const themeWatch=new MutationObserver(()=>{assembly.labels?.forEach(label=>label.userData.setText?.(label.name));request();});themeWatch.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
   const contextLost=event=>{event.preventDefault();canvas.dataset.ready='fallback';if(help)help.textContent=text(copy.unavailable,lang);};canvas.addEventListener('webglcontextlost',contextLost);
   draw();
-  return {update,getObservation(){return {...assembly.root.userData.observation};},getView(){return {yaw,pitch,zoom,labels,exploded,viewOnly};},snapshot(){draw();return canvas.toDataURL('image/png');},assembly,camera,dispose(){if(disposed)return;disposed=true;cancelAnimationFrame(frame);resize.disconnect();for(const[name,fn]of Object.entries(events))canvas.removeEventListener(name,fn);canvas.removeEventListener('webglcontextlost',contextLost);controlRoot?.removeEventListener('click',toolbar);highlight.geometry.dispose();highlight.material.dispose();assembly.dispose();room.dispose();renderer.dispose();renderer.forceContextLoss();}};
+  return {update,getObservation(){return {...assembly.root.userData.observation};},getView(){return {yaw,pitch,zoom,labels,exploded,viewOnly};},snapshot(){draw();return canvas.toDataURL('image/png');},assembly,camera,dispose(){if(disposed)return;disposed=true;cancelAnimationFrame(frame);resize.disconnect();themeWatch.disconnect();for(const[name,fn]of Object.entries(events))canvas.removeEventListener(name,fn);canvas.removeEventListener('webglcontextlost',contextLost);controlRoot?.removeEventListener('click',toolbar);highlight.geometry.dispose();highlight.material.dispose();assembly.dispose();room.dispose();renderer.dispose();renderer.forceContextLoss();}};
 }
 export function createPreviewRenderer(){
   const canvas=document.createElement('canvas'),renderer=rendererFor(canvas,true),room=studio(renderer,true);renderer.setSize(420,250,false);const camera=new THREE.PerspectiveCamera(35,420/250,.1,100);let disposed=false;

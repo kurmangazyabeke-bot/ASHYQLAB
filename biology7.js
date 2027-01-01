@@ -196,7 +196,7 @@ function l2(ws){
     </div>`).join('')}
   </div>
   <div id="card-pool" style="display:flex;flex-direction:column;gap:12px;">
-    ${taxa.map(t=>`<div class="tax-card-3d" id="${t.id}" draggable="true" data-target="${t.slot}">
+    ${[...taxa].sort(()=>Math.random()-.5).map(t=>`<div class="tax-card-3d" id="${t.id}" draggable="true" data-target="${t.slot}">
       <div class="card-face"><span style="font-size:1.8rem;">${t.icon}</span><span>${t.name}</span></div>
     </div>`).join('')}
   </div>
@@ -205,8 +205,22 @@ function l2(ws){
   ${taxa.map((t,i)=>`<div class="check-item" id="s-tx${i+1}"><i class="fa-regular fa-circle"></i> ${t.level}</div>`).join('')}
 </div>`;
 
-  let ok=0;
+  let ok=0, picked=null;
+  // Tap a card, then tap a level: HTML5 drag and drop does not exist on touch screens.
+  function place(card,slot){
+    if(!card||slot.classList.contains('filled'))return;
+    if(card.dataset.target===slot.id){
+      const idx=taxa.findIndex(t=>t.slot===slot.id);
+      slot.innerHTML=`<i class="fa-solid fa-circle-check" style="color:var(--neon-g)"></i><b style="color:#fff;font-family:'Jura'">${taxa[idx].icon} ${taxa[idx].name}</b>`;
+      slot.classList.add('filled'); card.style.display='none';
+      S.ok(); ok++; chk('tx'+(idx+1));
+      const r=slot.getBoundingClientRect(); fx(r.left+r.width/2,r.top+r.height/2,'spark');
+      if(ok===5) cinematic('ӨСІМДІКТЕР ЖҮЙЕСІ ТОЛЫҚ АНЫҚТАЛДЫ','<b>Патшалық → Бөлім → Класс → Отряд → Түр</b><br><br>Бұл жүйелеу Карл Линней ұсынған <b>бинарлы номенклатура</b> принципіне негізделген. Биологияда жүйелеу ірі топтан ұсаққа қарай жүреді.');
+    } else { S.bounce(); toast(`Қате! ${slot.querySelector('span').textContent} ұяшығына дұрыс карточка апарыңыз.`,'error'); }
+  }
+  function pick(card){ picked?.classList.remove('picked'); picked=picked===card?null:card; picked?.classList.add('picked'); }
   document.querySelectorAll('.tax-card-3d').forEach(c=>{
+    c.addEventListener('click',()=>{iSnd();S.click();pick(c);});
     c.addEventListener('dragstart',e=>{e.dataTransfer.effectAllowed='move';c.style.opacity='.5';iSnd();S.click();});
     c.addEventListener('dragend',()=>c.style.opacity='1');
   });
@@ -215,25 +229,14 @@ function l2(ws){
     slot.addEventListener('dragleave',()=>{slot.style.borderColor='';slot.style.background='';});
     slot.addEventListener('drop',e=>{
       e.preventDefault(); slot.style.borderColor='';slot.style.background='';
-      const cardId=e.dataTransfer.getData('text')||document.querySelector('.tax-card-3d[style*="opacity: 0.5"]')?.id;
-      const card=document.getElementById(cardId||'');
-      if(!card||slot.classList.contains('filled'))return;
-      if(card.dataset.target===slot.id){
-        const idx=taxa.findIndex(t=>t.slot===slot.id);
-        slot.innerHTML=`<i class="fa-solid fa-circle-check" style="color:var(--neon-g)"></i><b style="color:#fff;font-family:'Jura'">${taxa[idx].icon} ${taxa[idx].name}</b>`;
-        slot.classList.add('filled'); card.style.display='none';
-        S.ok(); ok++; chk('tx'+(idx+1));
-        const r=slot.getBoundingClientRect(); fx(r.left+r.width/2,r.top+r.height/2,'spark');
-        if(ok===5) cinematic('ӨСІМДІКТЕР ЖҮЙЕСІ ТОЛЫҚ АНЫҚТАЛДЫ','<b>Патшалық → Бөлім → Класс → Отряд → Түр</b><br><br>Бұл жүйелеу Карл Линней ұсынған <b>бинарлы номенклатура</b> принципіне негізделген. Биологияда жүйелеу ірі топтан ұсаққа қарай жүреді.');
-      } else { S.bounce(); toast(`Қате! ${slot.querySelector('span').textContent} ұяшығына дұрыс карточка апарыңыз.`,'error'); }
+      place(document.getElementById(e.dataTransfer.getData('text')),slot);
     });
-    // allow text data
-    slot.addEventListener('drop',e=>{ if(!e.dataTransfer.getData('text')){ const active=document.querySelector('.tax-card-3d[style*="0.5"]'); if(active) active.dispatchEvent(new DragEvent('drop',e)); }},true);
+    slot.addEventListener('click',()=>{ if(!picked)return; const card=picked; pick(card); place(card,slot); });
   });
   // fix dataTransfer
   document.querySelectorAll('.tax-card-3d').forEach(c=>{ c.addEventListener('dragstart',e=>e.dataTransfer.setData('text',c.id)); });
 
-  toast('Карточкаларды сүйреп дұрыс деңгейге апарыңыз (5 деңгей!)','info');
+  toast('Карточканы сүйреп апарыңыз немесе алдымен карточканы, кейін деңгейді басыңыз (5 деңгей!)','info');
 }
 
 // ============================================================
@@ -274,7 +277,7 @@ function l3(ws){
     </div>
 
     <div style="display:flex;flex-direction:column;align-items:center;gap:10px;">
-      <div class="t-jura" style="color:var(--text-dim);font-size:.78rem;">ET үлгісі (ақуыз)</div>
+      <div class="t-jura" style="color:var(--text-dim);font-size:.78rem;">ЖҰМЫРТҚА үлгісі (ақуыз)</div>
       <div id="obj-egg" class="chem-object" style="width:120px;height:150px;
         background:radial-gradient(ellipse at 40% 30%,rgba(255,255,255,.95),rgba(220,220,210,.8));
         border-radius:50% 50% 55% 45%/60% 60% 40% 40%;
@@ -397,9 +400,9 @@ function l4(ws){
     if(zoom>=3&&!zoomed){zoomed=true;chk('m2');toast('40x зум! Енді Камбий (жасыл сақина) шертіңіз.','ok');}
   };
 
-  slide.addEventListener('mousedown',e=>{drag=true;slide.style.cursor='grabbing';mx=e.clientX;my=e.clientY;e.preventDefault();});
-  window.addEventListener('mousemove',e=>{if(!drag)return;px+=e.clientX-mx;py+=e.clientY-my;mx=e.clientX;my=e.clientY;slide.style.left=`calc(50% + ${px}px)`;slide.style.top=`calc(50% + ${py}px)`;});
-  window.addEventListener('mouseup',()=>{drag=false;slide.style.cursor='grab';});
+  slide.addEventListener('pointerdown',e=>{drag=true;slide.style.cursor='grabbing';mx=e.clientX;my=e.clientY;e.preventDefault();});
+  window.addEventListener('pointermove',e=>{if(!drag)return;px+=e.clientX-mx;py+=e.clientY-my;mx=e.clientX;my=e.clientY;slide.style.left=`calc(50% + ${px}px)`;slide.style.top=`calc(50% + ${py}px)`;});
+  window.addEventListener('pointerup',()=>{drag=false;slide.style.cursor='grab';});
 
   slide.addEventListener('click',e=>{
     if(found)return; iSnd();
@@ -432,8 +435,8 @@ function l5(ws){
     {id:'n-fox',  e:'<svg viewBox="0 0 100 100" width="1.2em" height="1.2em"><path d="M20 40 L50 80 L80 40 Z" fill="#f97316"/><path d="M20 40 L30 15 L45 35 Z" fill="#ea580c"/><path d="M80 40 L70 15 L55 35 Z" fill="#ea580c"/><path d="M40 80 L50 90 L60 80 Z" fill="#1c1917"/><circle cx="35" cy="50" r="4" fill="#fff"/><circle cx="65" cy="50" r="4" fill="#fff"/></svg>',lbl:'Түлкі',  x:'70%',y:'48%',c:'#f97316',t:'fox'},
     {id:'n-eagle',e:'<svg viewBox="0 0 100 100" width="1.2em" height="1.2em"><path d="M20 50 Q50 20 80 50 Q50 80 20 50 Z" fill="#3f3f46"/><path d="M70 50 Q90 40 95 60 Q80 70 70 50 Z" fill="#fef08a"/><circle cx="35" cy="45" r="3" fill="#fff"/></svg>',lbl:'Бүркіт', x:'50%',y:'68%',c:'#c084fc',t:'eagle'},
   ];
-  const valid=['source-plant','plant-rabbit','plant-eagle','rabbit-fox','fox-eagle'];
-  const stepMap={'source-plant':'e1','plant-rabbit':'e2','plant-eagle':'e3','rabbit-fox':'e4','fox-eagle':'e5'};
+  const valid=['source-plant','plant-rabbit','rabbit-eagle','rabbit-fox','fox-eagle'];
+  const stepMap={'source-plant':'e1','plant-rabbit':'e2','rabbit-eagle':'e3','rabbit-fox':'e4','fox-eagle':'e5'};
 
   ws.innerHTML=`
 <svg id="csvg" width="100%" height="100%" style="position:absolute;inset:0;pointer-events:none;overflow:visible;"></svg>
@@ -446,7 +449,7 @@ ${nodes.map(n=>`<div class="bio-node-3d" id="${n.id}" data-t="${n.t}"
   <div class="checklist">
     <div class="check-item" id="s-e1"><i class="fa-regular fa-circle"></i> Күн → Өсімдік</div>
     <div class="check-item" id="s-e2"><i class="fa-regular fa-circle"></i> Өсімдік → Қоян</div>
-    <div class="check-item" id="s-e3"><i class="fa-regular fa-circle"></i> Өсімдік → Бүркіт</div>
+    <div class="check-item" id="s-e3"><i class="fa-regular fa-circle"></i> Қоян → Бүркіт</div>
     <div class="check-item" id="s-e4"><i class="fa-regular fa-circle"></i> Қоян → Түлкі</div>
     <div class="check-item" id="s-e5"><i class="fa-regular fa-circle"></i> Түлкі → Бүркіт</div>
   </div>
@@ -462,7 +465,7 @@ ${nodes.map(n=>`<div class="bio-node-3d" id="${n.id}" data-t="${n.t}"
   function getC(id){ const r=document.getElementById(id).getBoundingClientRect(),sr=svg.getBoundingClientRect(); return{x:r.left+r.width/2-sr.left,y:r.top+r.height/2-sr.top}; }
 
   document.querySelectorAll('.bio-node-3d').forEach(nd=>{
-    nd.addEventListener('mousedown',e=>{
+    nd.addEventListener('pointerdown',e=>{
       e.stopPropagation(); iSnd();S.zap(); from=nd;
       const c=getC(nd.id);
       draft=document.createElementNS('http://www.w3.org/2000/svg','path');
@@ -470,12 +473,12 @@ ${nodes.map(n=>`<div class="bio-node-3d" id="${n.id}" data-t="${n.t}"
       draft.setAttribute('d',`M${c.x},${c.y}`); svg.appendChild(draft);
     });
   });
-  window.addEventListener('mousemove',e=>{
+  window.addEventListener('pointermove',e=>{
     if(!draft||!from)return;
     const sr=svg.getBoundingClientRect(),c=getC(from.id),ex=e.clientX-sr.left,ey=e.clientY-sr.top;
     draft.setAttribute('d',`M${c.x},${c.y} Q${(c.x+ex)/2},${Math.min(c.y,ey)-60} ${ex},${ey}`);
   });
-  window.addEventListener('mouseup',e=>{
+  window.addEventListener('pointerup',e=>{
     if(!draft||!from){draft=null;from=null;return;}
     let landed=null;
     document.querySelectorAll('.bio-node-3d').forEach(nd=>{ if(nd===from)return; const r=nd.getBoundingClientRect(); if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom) landed=nd; });
@@ -489,7 +492,7 @@ ${nodes.map(n=>`<div class="bio-node-3d" id="${n.id}" data-t="${n.t}"
         draft.setAttribute('d',`M${fc.x},${fc.y} Q${(fc.x+tc.x)/2},${Math.min(fc.y,tc.y)-70} ${tc.x},${tc.y}`);
         draft.setAttribute('stroke-width','5');
         chk(stepMap[key]); fx(e.clientX,e.clientY,'spark');
-        if(connected.size===valid.length) cinematic('ҚОРЕКТІК ТЕЖ АЯҚТАЛДЫ','☀️→🌿(100%)→🐇(10%)→🦊(1%)→🦅(0.1%)<br>🌿→🦅 тура байланысы да бар!<br><br>Бұл — <b>Тірі ағзалардың қоректену желісі (Food Web)</b>. Энергияның 90% әр деңгейде жылу түрінде жоғалады <b>(10% ережесі)</b>.');
+        if(connected.size===valid.length) cinematic('ҚОРЕКТІК ТЕЖ АЯҚТАЛДЫ','☀️→🌿(100%)→🐇(10%)→🦊(1%)→🦅(0.1%)<br>🐇→🦅 тура байланысы да бар!<br><br>Бұл — <b>Тірі ағзалардың қоректену желісі (Food Web)</b>. Энергияның 90% әр деңгейде жылу түрінде жоғалады <b>(10% ережесі)</b>.');
       } else if(valid.includes(rkey)){
         S.err(); toast(`Қате бағыт! Энергия кері ақпайды: ${landed.querySelector('span').textContent} → ${from.querySelector('span').textContent}  мүмкін емес.`,'error');
         draft.setAttribute('stroke','var(--neon-r)'); setTimeout(()=>draft.remove(),800);

@@ -1,9 +1,9 @@
 import { models } from './models.js';
-import { text } from './i18n.js';
+import { formatNumber,text } from './i18n.js';
 import { painter, ink, clamp } from './scene-kit.js';
 import { specialScene } from './scene-special.js';
 
-const fmt=v=>Math.abs(v)<1e-12?'0':Math.abs(v)<.001||Math.abs(v)>=100000?v.toExponential(2):new Intl.NumberFormat('en',{maximumFractionDigits:3}).format(v);
+const fmt=v=>formatNumber(v);
 const tau=Math.PI*2;
 
 export function drawApparatus(canvas,lab,p,values,time,lang) {

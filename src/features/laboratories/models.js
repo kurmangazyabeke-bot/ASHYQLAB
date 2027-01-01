@@ -1,4 +1,5 @@
 import { tr } from './i18n.js';
+import { moreModels } from './more-models.js';
 import { distinctModels } from './distinct-models.js';
 import { acidReading, copperMass, equilibriumState, gasConstant, molarVolume, particleAmounts, rateState, reactionAmounts } from './chemistry.js';
 
@@ -82,7 +83,7 @@ export const models = {
     L('Сәуле ауадан мөлдір ортаға өтеді. Түсу бұрышын өзгертіп, сынуды салыстырыңыз.', 'Луч идёт из воздуха в прозрачную среду. Меняйте угол падения и сравнивайте преломление.', 'Light travels from air into a transparent medium. Change the incident angle and compare refraction.'),p=>[Math.asin(Math.sin(p.a*pi/180)/p.n)*180/pi,2.99792458/p.n]),
   newton: model('track',[c('f',force,.5,20,.5,4,'N'),c('m',mass,.5,10,.5,2,'kg')],
     [out(L('Үдеу','Ускорение','Acceleration'),'m/s²'),out(L('Жылдамдық','Скорость','Velocity'),'m/s'),out(L('Орын ауыстыру','Перемещение','Displacement'),'m')], 'a = F/m; v = at; s = at²/2',
-    L('Дене тыныштықтан қозғалады. Қорытқы күш тұрақты, үйкеліс жоқ. Массаны екі есе арттырыңыз.', 'Тело движется из состояния покоя. Равнодействующая постоянна, трения нет. Удвойте массу.', 'The body starts at rest. Net force is constant, with no friction. Double the mass.'),(p,t)=>[p.f/p.m,p.f/p.m*t,.5*p.f/p.m*t*t]),
+    L('Дене тыныштықтан қозғалады. Қорытқы күш тұрақты, үйкеліс жоқ. Өлшеу жолы 5 м, арбаша оның соңында тоқтайды.', 'Тело движется из состояния покоя. Равнодействующая постоянна, трения нет. Измерительная дорожка 5 м, в её конце опыт останавливается.', 'The body starts at rest. Net force is constant, with no friction. The measured track is 5 m and the run stops at its end.'),(p,t)=>[p.f/p.m,p.f/p.m*t,.5*p.f/p.m*t*t]),
   pendulum: model('pendulum',[c('l',length,.2,2,.05,1,'m'),c('g',L('Еркін түсу үдеуі','Ускорение свободного падения','Gravity'),1.6,20,.1,9.8,'m/s²')],
     [out(L('Период','Период','Period'),'s'),out(L('Жиілік','Частота','Frequency'),'Hz')], 'T = 2π√(L/g); f = 1/T',
     L('Ұзындықты төрт есе арттырғанда периодты салыстырыңыз. Амплитуда 10°, ауа кедергісі жоқ.', 'Сравните период при увеличении длины в четыре раза. Амплитуда 10°, сопротивления воздуха нет.', 'Compare periods when length is quadrupled. Amplitude is 10°, with no air resistance.'),p=>[2*pi*Math.sqrt(p.l/p.g),1/(2*pi*Math.sqrt(p.l/p.g))]),
@@ -170,7 +171,7 @@ export const models = {
   linear: model('graph',[c('a',L('Коэффициент a','Коэффициент a','Coefficient a'),-5,5,.5,2),c('b',L('Тұрақты b','Постоянная b','Constant b'),-10,10,1,3),c('x',L('Аргумент x','Аргумент x','Argument x'),-5,5,.5,1)],
     [out(L('Функция мәні','Значение функции','Function value')),out(L('Көлбеулік','Наклон','Slope'))], 'y = ax+b; Δy/Δx = a',
     L('Алдымен a мен b-ны бекітіп, x бойынша үш нүкте сақтаңыз. Содан соң көлбеулікті өзгертіңіз.', 'Зафиксируйте a и b, запишите три точки по x. Затем измените наклон.', 'Fix a and b and record three x values. Then change the slope.'),p=>[p.a*p.x+p.b,p.a]),
-  quadratic: model('graph',[c('a',L('Коэффициент a','Коэффициент a','Coefficient a'),.5,3,.5,1),c('h',L('Төбе h','Вершина h','Vertex h'),-4,4,.5,1),c('x',L('Аргумент x','Аргумент x','Argument x'),-5,5,.5,2)],
+  quadratic: model('graph',[c('a',L('Коэффициент a','Коэффициент a','Coefficient a'),-3,3,.5,1),c('h',L('Төбе h','Вершина h','Vertex h'),-4,4,.5,1),c('x',L('Аргумент x','Аргумент x','Argument x'),-5,5,.5,2)],
     [out(L('Функция мәні','Значение функции','Function value')),out(L('Туынды мәні','Значение производной','Derivative value'))], 'y = a(x−h)²; y′ = 2a(x−h)',
     L('Төбеге қатысты симметриялы x мәндерін салыстырыңыз. Графиктің пішініне a әсерін зерттеңіз.', 'Сравните значения x, симметричные относительно вершины. Изучите влияние a на форму графика.', 'Compare x values symmetric about the vertex. Study how a affects the curve.'),p=>[p.a*(p.x-p.h)**2,2*p.a*(p.x-p.h)]),
   probability: model('probability',[c('n',L('Барлық нәтиже','Всего исходов','Total outcomes'),2,20,1,6),c('p',L('Таңдалған нәтиже саны','Число выбранных исходов','Selected outcomes'),0,20,1,1)],
@@ -231,7 +232,7 @@ models.copperCell={
     c('side',L('Катод: 0 — солда · 1 — оңда','Катод: 0 — слева · 1 — справа','Cathode: 0 left · 1 right'),0,1,1,1)
   ]
 };
-Object.assign(models,distinctModels(models));
+Object.assign(models,distinctModels(models),moreModels);
 
 export function parametersFor(lab) {
   return Object.fromEntries(models[lab.model].controls.map(control => [control.key, lab.initial?.[control.key] ?? control.value]));
