@@ -237,8 +237,7 @@
             
             const baseLeft = window.innerWidth / 2 - 125;
             // On a phone the whole travel has to fit beside the beaker's centre.
-            const half = window.innerWidth / 2;
-            lamp.style.left = (window.innerWidth <= 860 ? half - 30 - dist * (half - 50) / 100 : baseLeft - dist * 4) + 'px';
+            lamp.style.left = window.innerWidth <= 860 ? `calc(${50 - dist * .4}% - 30px)` : (baseLeft - dist * 4) + 'px';
 
             const cObj = colorData[activeColor];
             bulb.style.backgroundColor = cObj.hex;

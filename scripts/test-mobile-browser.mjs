@@ -66,6 +66,43 @@ try {
   await page.locator('.lesson-card').first().waitFor();
   assert.equal(await bar.isVisible(), true);
 
+  // Experiments: the scene and the run buttons stay on screen while a slider is used.
+  await page.setViewportSize({ width: 390, height: 664 });
+  for (const lab of ['physics-7-2', 'chemistry-9-1', 'biology-9-2']) {
+    await open(page, `laboratories.html?lab=${lab}`);
+    const slider = page.locator('.stage-console input[type=range]').nth(1);
+    await slider.evaluate(e => e.scrollIntoView({ block: 'center' }));
+    const box = await page.evaluate(() => Object.fromEntries(['.stage3d', '.stage-actions'].map(s => [s, document.querySelector(s).getBoundingClientRect().toJSON()])));
+    const track = await slider.boundingBox();
+    assert.ok(box['.stage3d'].top >= -1 && box['.stage3d'].bottom < track.y, `${lab}: the scene stays above the slider`);
+    assert.ok(box['.stage-actions'].bottom <= 665 && box['.stage-actions'].top > track.y, `${lab}: the run buttons stay below it`);
+    assert.ok(await overflow(page) <= 1, `${lab} overflows`);
+  }
+
+  // Older labs and simulators: one column, and the scene answers a finger.
+  for (const path of ['bio8_lab1.html', 'bio8_lab4.html', 'bio8_lab7.html', 'bio8_lab9.html']) {
+    await open(page, path);
+    const wide = await page.locator('.main > .pn, .main > .center, .main canvas, .main button').evaluateAll(list => list.filter(e => e.getBoundingClientRect().right > innerWidth + 1).length);
+    assert.equal(wide, 0, `${path}: nothing is cut off on the right`);
+  }
+  await open(page, 'optics.html');
+  const canvas = await page.locator('.simulation-container > canvas').boundingBox();
+  const touch = await context.newCDPSession(page);
+  const at = (dx, dy) => [{ x: canvas.x + dx, y: canvas.y + dy }];
+  await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: at(80, 80) });
+  await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: at(200, 160) });
+  await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await page.waitForTimeout(300);
+  assert.notEqual((await page.locator('#ray-count').textContent()).trim(), '0', 'A finger draws a laser');
+
+  await open(page, 'bio8_lab3.html');
+  await page.locator('.cbtn').first().click();
+  await page.waitForTimeout(600);
+  const cure = await page.evaluate('({ organ: CASES[ci].broken, med: MEDICINES.find(m => m.targets.includes(CASES[ci].broken)).id })');
+  await page.locator(`#tool-${cure.med}`).tap();
+  await page.locator(`#org-${cure.organ}`).tap();
+  assert.match(await page.locator('#cell-info').textContent(), /^✅/, 'A medicine is given with two taps');
+
   await page.setViewportSize({ width: 1280, height: 800 });
   await open(page, 'index.html');
   assert.equal(await bar.isVisible(), false, 'No bottom bar on a computer');

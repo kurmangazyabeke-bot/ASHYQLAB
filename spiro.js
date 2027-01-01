@@ -27,8 +27,8 @@ const artCtx = artCanvas.getContext('2d');
 
 function resizeCanvas() {
     canvas.width = window.innerWidth;
-    const parentH = canvas.parentElement.clientHeight;
-    canvas.height = (parentH > 100) ? parentH : (window.innerHeight - 80);
+    const stageH = window.SimStage.height(canvas);
+    canvas.height = (stageH > 100) ? stageH : (window.innerHeight - 80);
 
     artCanvas.width = canvas.width;
     artCanvas.height = canvas.height;
@@ -38,7 +38,7 @@ function resizeCanvas() {
     resetDrawing();
 }
 
-window.addEventListener('resize', resizeCanvas);
+window.SimStage.onResize(canvas, resizeCanvas);
 
 
 function resetDrawing() {

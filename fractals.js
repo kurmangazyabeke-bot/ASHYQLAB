@@ -39,11 +39,11 @@ function resizeCanvas() {
     canvas.width = window.innerWidth;
     // Calculate reliable height: Window height minus Header height (approx 80px)
     // Or use parent height if available and larger
-    const parentH = canvas.parentElement.clientHeight;
-    canvas.height = (parentH > 100) ? parentH : (window.innerHeight - 80);
+    const stageH = window.SimStage.height(canvas);
+    canvas.height = (stageH > 100) ? stageH : (window.innerHeight - 80);
     requestRender();
 }
-window.addEventListener('resize', resizeCanvas);
+window.SimStage.onResize(canvas, resizeCanvas);
 resizeCanvas(); // Init
 
 function requestRender() {
@@ -76,7 +76,8 @@ function render() {
 function renderTree() {
     const { angle, depth, length, ratio, color, time } = state.tree;
     const startX = canvas.width / 2;
-    const startY = canvas.height - 100; // Added padding
+    const phone = window.SimStage.isPhone();
+    const startY = canvas.height - (phone ? 16 : 100); // Added padding
 
     let count = 0;
 
@@ -109,6 +110,13 @@ function renderTree() {
 
     ctx.save();
     ctx.translate(startX, startY);
+    // A short phone canvas would cut the crown off: fit the whole tree into it.
+    if (phone) {
+        let reach = 0;
+        for (let i = 0; i < depth; i++) reach += length * ratio ** i;
+        const fit = Math.min(1, (startY - 12) / reach);
+        ctx.scale(fit, fit);
+    }
     branch(length, 0, depth);
     ctx.restore();
 
