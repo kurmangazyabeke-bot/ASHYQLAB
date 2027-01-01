@@ -2,6 +2,7 @@ import { THREE, clamp, mix } from './kit.js';
 import { acidReading, displacementMark, electronShells, elementSymbol, equilibriumState, molarGasPressure, rateState, reactionAmounts } from '../chemistry.js';
 import { format } from '../scene.js';
 import { mixingTime, serialDilutionActive, weighingActive } from '../chemistry-protocol.js';
+import { equipment } from './equipment.js';
 import { aliquotTransfer, molecularTransfer, sceneTransition } from './chemistry-motion.js';
 
 const tau = 2*Math.PI;
@@ -177,12 +178,13 @@ export const chemistryBuilders = {
       const tray=k.box([1.52,.08,1.52],[x,.31,0],'navy');
       if(key)k.pick(tray,key,label);
       const markers=Array.from({length:20},(_,i)=>{
-        const g=molecularSymbol(k,label);g.position.set(x+(i%4-1.5)*.34,.49+Math.floor(i/4)*.28,Math.cos(i*4)*.15);return g;
+        const g=molecularSymbol(k,label);g.scale.setScalar(1.25);g.position.set(x+(i%4-1.5)*.34,.49+Math.floor(i/4)*.28,Math.cos(i*4)*.15);return g;
       });
       return {markers,output:mark(k,label,x,2.31),label};
     });
-    k.arrow([-1.31,2.72,0],[-.47,2.72,0],'blue');
-    k.arrow([1.31,2.72,0],[.47,2.72,0],'rose');
+    for(const side of [-1,1])k.arrow([side*1.3,.16,1.05],[side*.62,.16,1.05],side<0?'blue':'rose');
+    // Gases collected over water: the level shows how much of each reagent is left.
+    const jars=particles?[]:[[-1.9,'#cfe3ff'],[1.9,'#ffd2d2']].map(([x,color])=>{const jar=k.vessel([x,.08,-1.25],.36,1.75,.5,'cyan');jar.liquid.material.color.set(color);return jar;});
     mark(k,'2H₂ + O₂ → 2H₂O',0,3.28);
     const inventory=mark(k,'',0,3.64,0,.13);
     const plateau=lab.id==='chemistry-8-5'?mark(k,'',0,.48,1.48):null;
@@ -197,6 +199,7 @@ export const chemistryBuilders = {
         else if(!sameTrial||v[0]!==previous.product)transfer(null);
         previous={h:p.h,o:p.o,product:v[0],time:t};
       }
+      jars.forEach((jar,i)=>jar.set(amounts[i*2]/(i?5:10)*.9));
       amounts.forEach((amount,i)=>{
         const {markers,output,label}=chambers[i];
         markers.forEach((object,n)=>object.visible=n<Math.round(amount*(particles?1:2)));
@@ -255,14 +258,14 @@ export const chemistryBuilders = {
     k.pick(lid,'c','C₀');
     const jacket=k.spring([0,.45,0],[0,2.05,0],.99,6);
     k.pick(jacket,'t','T (K)');
-    const pump=k.gear([0,2.8,0],.21);
+    k.box([2.2,.1,2.1],[0,.13,0],'white');const pump=k.cyl(.05,.7,[0,.3,0],'white');pump.rotation.z=Math.PI/2;const probe=equipment(k).thermometer([.45,.75,0],2.3);
     const dial=mark(k,'T',-1.93,1.18),reading=mark(k,'C(t)',0,3.25);
     const indicator=mark(k,'',0,3.67);
     const dots=Array.from({length:36},()=>k.ball(.058,[0,.5,0],'cyan'));
     const particles=lab.id==='chemistry-10-5';
     return(p,v,t)=>{
       const {k:coefficient,remainingShare}=rateState(p,t);
-      pump.rotation.z=t*(p.t-260)*.072;
+      pump.rotation.y=t*(p.t-260)*.072;probe.set((p.t-270)/100);
       jacket.material=p.t<300?k.mats.blue:p.t>320?k.mats.rose:k.mats.gold;
       vessel.liquid.material.color.setHSL(.04+.51*remainingShare/100,.55,.58);
       dots.forEach((dot,i)=>{
@@ -287,6 +290,8 @@ export const chemistryBuilders = {
     k.arrow([-.39,2.73,0],[.39,2.73,0],'cyan');
     k.arrow([.39,.49,.88],[-.39,.49,.88],'rose');
     const stream=paths.map((_,route)=>Array.from({length:8},()=>k.ball(.056,[0,0,0],route?'rose':'cyan')));
+    // Sealed ampoule: colourless A turns into brown B, as with nitrogen oxides.
+    k.cyl(.3,.08,[0,.12,-.35],'darkWood');const gasTint=k.material('#a4552a',{transparent:true,opacity:.1,roughness:.4,metalness:0,depthWrite:false}).clone();k.own(gasTint);const gasBody=k.cyl(.21,1.25,[0,.82,-.35],gasTint);gasBody.castShadow=false;const ampoule=k.lathe([[0,.16],[.24,.2],[.24,1.45],[.06,1.62],[.05,1.85],[0,1.88]],'glass',[0,0,-.35]);ampoule.renderOrder=2;
     const labels=[mark(k,'[A]',-1.37,2.46),mark(k,'[B]',1.37,2.46)];
     const share=mark(k,'',0,3.58);
     const forward=mark(k,'',0,2.99,.34,.12),reverse=mark(k,'',0,.72,1.23,.12);
@@ -302,6 +307,7 @@ export const chemistryBuilders = {
         dot.visible=speed>0&&i<Math.max(1,Math.ceil(speed/1.5*8));
         paths[route].userData.curve.getPoint((i/8+t*(.12+speed*.28))%1,dot.position);
       }));
+      gasTint.opacity=.06+.84*productShare/100;
       fraction.scale.x=productShare/100;
       fraction.position.x=-1.2+fraction.scale.x*1.2;
       change(labels[0],'[A] = '+format(v[1]));
@@ -321,12 +327,12 @@ export const chemistryBuilders = {
     k.root.userData.inspectionTarget=()=>new THREE.Vector3(.05,3.75+pointer.position.y,0);
     for(let ml=0;ml<=50;ml++){
       const y=3.75-ml*.038;
-      k.rod([.13,y,.07],[ml%10===0?.29:ml%5===0?.24:.19,y,.07],.006,'#9bb4c9');
+      k.rod([.13,y,.07],[ml%10===0?.29:ml%5===0?.24:.19,y,.07],.007,'#22384d');
       if(ml%10===0)mark(k,ml,.38,y,.09,.09).userData.inspectionLabel=true;
     }
     const valve=k.knob([.16,1.74,.06],'v','V(NaOH)',k.group('burette-valve'));
     k.rod([0,1.36,0],[0,1.81,0],.026);
-    const cup=k.vessel([0,.2,0],.65,1.12,.35,'cyan');
+    const cup=flask(k,[0,.08,0]);
     const drop=k.ball(.052,[0,1.29,0],'cyan');
     k.rod([.26,.51,0],[1.42,1.6,0],.025,'navy');
     const ph=mark(k,'pH',1.37,1.85,.86,.19),volume=mark(k,'V',-1.16,2.66,.65);
@@ -426,6 +432,14 @@ export const chemistryBuilders = {
     };
   }
 };
+
+/** Conical flask: the swirl does not spill, which is why titrations use it. */
+function flask(k,at){
+  const g=k.group('conical-flask');g.position.set(...at);const R=.78,top=1.0,neck=.2,radius=y=>R-(R-neck)*y/top;
+  const shell=k.lathe([[0,0],[R-.06,0],[R,.05],[radius(.5),.5],[neck,top],[neck,top+.3],[neck+.05,top+.34]],'glass',[0,0,0],g,48);shell.renderOrder=2;
+  const shape=h=>new THREE.CylinderGeometry(radius(h)-.03,R-.05,h,48),liquid=k.mesh(shape(.3),k.liquidOf('cyan',.62),[0,.18,0],g,'liquid');liquid.renderOrder=1;liquid.castShadow=false;let last=.3;
+  return {group:g,liquid,shell,set(fraction){const h=Math.max(.02,Math.min(.8,fraction*.75));if(Math.abs(h-last)<.002)return;last=h;k.replaceGeometry(liquid,shape(h));liquid.position.y=.03+h/2;}};
+}
 
 function motionTilt(time,duration,angle){return Math.sin(Math.PI*clamp(time/duration))*angle;}
 

@@ -70,8 +70,21 @@ export function equipment(k){
     if(range)k.scale([cx,y-.06,z+.338],[w,.11],{...range,vertical:false,unit});
     return y+.02;
   }
+  /** Magnifying glass on a stand: what is inside it is drawn far larger than life. */
+  function magnifier([x,y,z],r){
+    const g=k.group('magnifier');g.position.set(x,y,z);k.ring(r,.05,[0,0,0],'brass',g,'z');k.ring(r*.97,.02,[0,0,.05],'steel',g,'z');
+    const pane=k.cyl(r*.97,.015,[0,0,-.04],'glass',g);pane.rotation.x=Math.PI/2;pane.castShadow=false;
+    k.rod([0,-r,0],[0,BENCH+.1-y,0],.045,'steel',g);k.cyl(.42,.09,[0,BENCH+.05-y,0],'iron',g);return g;
+  }
+  /** Garden pea: smooth, or wrinkled like the recessive seeds Mendel counted. */
+  const peaGeometry=(r,wrinkled)=>{const g=new THREE.SphereGeometry(r,28,20);if(!wrinkled)return g;const p=g.attributes.position,q=new THREE.Vector3();for(let i=0;i<p.count;i++){q.fromBufferAttribute(p,i);const n=q.clone().divideScalar(r);q.multiplyScalar(.93+.07*Math.sin(n.x*9+n.y*4)*Math.cos(n.y*8-n.z*6)-.05*Math.abs(Math.sin(n.z*11+n.x*3)));p.setXYZ(i,q.x,q.y,q.z);}g.computeVertexNormals();return g;};
+  /** Test tube, origin at its base. */
+  function tube(x,y,z,r,h,color,parent=k.root){
+    const g=k.group('test-tube',parent);g.position.set(x,y,z);const liquid=k.cyl(r*.86,h*.55,[0,h*.3,0],k.liquidOf(color,.85),g);liquid.castShadow=false;
+    const shell=k.lathe([[0,0],[r*.6,.03],[r,r*.8],[r,h-.03],[r*1.15,h]],'glass',[0,0,0],g,24);shell.renderOrder=2;return {group:g,liquid};
+  }
   const spin=tau;
-  return {balance,measuringCylinder,weight,dialMeter,lead,thermometer,board,bubbles,trolley,track,spin};
+  return {balance,measuringCylinder,weight,dialMeter,lead,thermometer,board,bubbles,trolley,track,magnifier,peaGeometry,tube,spin};
 }
 /** Plausible colour of a solid by its density in g/cm³: wood, plastic, aluminium, steel, brass, lead. */
 export function solidFor(k,density){

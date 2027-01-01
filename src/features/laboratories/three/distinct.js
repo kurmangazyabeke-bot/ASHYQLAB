@@ -39,8 +39,8 @@ export const distinctBuilders={
       const cell=k.pick(animalCell(k,[x,1.4,0],.8,i?'#a5baf0':'#9bd6bc').group,i?'e':'i',i?'Outside concentration':'Inside concentration');cells.push(cell);
       labels.push(k.text(i?'B · 100%':'A · 100%',[x,2.95,0],.2));
     }
-    k.rod([-1.45,.2,.9],[1.45,.2,.9],.025,'metal');k.text('VA + VB = 200%',[0,3.6,0],.23);
-    return(p,v)=>{cells.forEach((cell,i)=>{cell.scale.setScalar(Math.cbrt(v[i]/100));labels[i].userData.setText?.((i?'B · ':'A · ')+v[i].toFixed(1)+'%');});};
+    k.box([4.4,.06,.8],[0,BENCH+.04,1.65],'white');k.scale([0,BENCH+.075,1.93],[4,.18],{from:0,to:20,major:5,minor:5,unit:' cm',vertical:false,rotate:[-Math.PI/2,0,0]});const strips=[-1.45,1.45].map(x=>k.box([1.1,.26,.3],[x,.24,1.55],k.material('#ecd58c',{roughness:.75,metalness:0})));k.text('VA + VB = 200%',[0,3.6,0],.23);
+    return(p,v)=>{cells.forEach((cell,i)=>{cell.scale.setScalar(Math.cbrt(v[i]/100));strips[i].scale.setScalar(Math.cbrt(v[i]/100));labels[i].userData.setText?.((i?'B · ':'A · ')+v[i].toFixed(1)+'%');});};
   },
   parabolaWidth(k,c){
     k.plate();const curve=Array.from({length:48},()=>k.rod([0,0,0],[0,1,0],.027,'blue'));gridBoard(k,{w:6,h:4.1,y:2.35,z:-.14,step:.7,origin:[0,.45]});
