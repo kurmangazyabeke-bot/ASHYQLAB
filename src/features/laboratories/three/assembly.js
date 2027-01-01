@@ -7,13 +7,13 @@ import { distinctBuilders } from './distinct.js';
 import { buildLanguage } from './language.js';
 import { blueprintFor,mechanismNames } from './blueprints.js';
 import { models,parametersFor,calculate } from '../models.js';
-import { text } from '../i18n.js';
+import { formatNumber,text,unitText } from '../i18n.js';
 import { practicalReadings } from '../practical.js';
 import { chemistryObservables } from '../chemistry.js';
 import { chemistryBuilders,chemistryDensity } from './chemistry.js';
 export const builders={...physicsBuilders,...lifeBuilders,...mathematicsBuilders,...digitalBuilders,...distinctBuilders,...chemistryBuilders};
 export function buildAssembly(lab,options={}){
-  const bp=blueprintFor(lab),k=kit(undefined,{...options,labelColor:lab.subject==='chemistry'?'#c9eef4':undefined}),definition=models[lab.model];
+  const bp=blueprintFor(lab),k=kit(undefined,{...options,literal:lab.model==='language',labelColor:lab.subject==='chemistry'?'#c9eef4':undefined}),definition=models[lab.model];
   k.root.name=lab.id;k.root.userData.blueprint=bp;
   const norm=(p,key)=>{const control=definition.controls.find(c=>c.key===key);return control?clamp((p[key]-control.min)/(control.max-control.min)):0;};
   const context={lab,bp,norm,lang:options.lang||'kk',preview:options.preview,reference:options.reference};
@@ -26,9 +26,9 @@ export function buildAssembly(lab,options={}){
     if(!options.reference){
       const meter=k.group('measurement-console');meter.position.set(2.1,.18,['pixels','search'].includes(lab.model)?1.3:-1.15);
       k.box([1.35,.8,.6],[0,.4,0],'navy',meter);k.box([1.13,.51,.018],[0,.45,.31],'dark',meter);
-      const displays=definition.outputs.slice(0,3).map((output,i)=>k.text('— '+output.unit,[0,.62-i*.18,.34],.14,'#84e6e6',meter));
+      const displays=definition.outputs.slice(0,3).map((output,i)=>k.text('— '+unitText(output.unit,options.lang),[0,.62-i*.18,.34],.14,'#84e6e6',meter));
       k.cyl(.045,.02,[-.46,.15,.32],'green',meter).rotation.x=Math.PI/2;
-      extra.push((p,values,t,state)=>{const shown=practicalReadings(lab,p,values,state);displays.forEach((display,i)=>display.userData.setText?.((!Number.isFinite(shown[i])?'—':Math.abs(shown[i])<1e-12?0:Math.abs(shown[i])<.001?shown[i].toExponential(2):Number(shown[i].toFixed(2)))+' '+definition.outputs[i].unit));});
+      extra.push((p,values,t,state)=>{const shown=practicalReadings(lab,p,values,state);displays.forEach((display,i)=>display.userData.setText?.((!Number.isFinite(shown[i])?'—':Math.abs(shown[i])<.001?formatNumber(shown[i],options.lang):formatNumber(Number(shown[i].toFixed(2)),options.lang))+' '+unitText(definition.outputs[i].unit,options.lang)));});
     }
     // Every parameter has a real, raycastable control, including secondary ones.
     const represented=new Set();for(const object of k.picks)object.traverse(o=>{if(o.userData.interaction?.key)represented.add(o.userData.interaction.key);});

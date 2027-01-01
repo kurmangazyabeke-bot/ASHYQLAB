@@ -1,4 +1,5 @@
 import { format } from './scene.js';
+import { unitText } from './i18n.js';
 const labels={completed:['Орындалды','Выполнено','Executed'],total:['Барлығы','Всего','Total'],row:['Қатар','Ряд','Row'],column:['Баған','Столбец','Column'],linearCount:['Сызықтық тексеру','Линейных проверок','Linear probes'],binaryCount:['Бинарлық тексеру','Бинарных проверок','Binary probes'],target:['Нысана индексі','Индекс цели','Target index'],lo:['Төменгі индекс','Нижний индекс','Lower index'],hi:['Жоғарғы индекс','Верхний индекс','Upper index'],mid:['Орта индекс','Средний индекс','Midpoint'],receivedMB:['Қабылданды, MB','Принято, MB','Received, MB'],totalMB:['Файл, MB','Файл, MB','File, MB'],progress:['Үлес','Доля','Fraction'],body:['Ішкі командалар','Команд тела цикла','Loop-body commands'],commands:['Барлық командалар','Всех команд','All commands'],comparisons:['Салыстыру','Сравнений','Comparisons'],swaps:['Алмастыру','Обменов','Swaps'],width:['Ені, px','Ширина, px','Width, px'],height:['Биіктігі, px','Высота, px','Height, px'],pixels:['Пиксель саны','Пикселей','Pixels'],colors:['Түстер','Цветов','Colors']};
 Object.assign(labels,{
  initialLength:['Бастапқы ұзындық, cm','Начальная длина, cm','Initial length, cm'],finalLength:['Соңғы ұзындық, cm','Конечная длина, cm','Final length, cm'],force:['Күш, N','Сила, N','Force, N'],
@@ -24,5 +25,5 @@ labels.deliveredVolume=['Берілген көлем, mL','Добавленны�
 labels.targetFraction=['Мақсатты үлес, %','Целевая доля, %','Target fraction, %'];
 labels.fractionError=['Ауытқу, п. т.','Отклонение, п. п.','Difference, pp'];
 export function observationText(observation={},lang='kk'){
-  return Object.entries(observation).filter(([key,value])=>key!=='done'&&typeof value==='number').map(([key,value])=>(labels[key]?.[['kk','ru','en'].indexOf(lang)]||key)+': '+format(value)).join(' · ');
+  return Object.entries(observation).filter(([key,value])=>key!=='done'&&typeof value==='number').map(([key,value])=>(labels[key]?.[['kk','ru','en'].indexOf(lang)]||key).replace(/, ([^,а-яё]+)$/i,(_,unit)=>', '+unitText(unit,lang))+': '+format(value)).join(' · ');
 }

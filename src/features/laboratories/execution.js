@@ -25,6 +25,8 @@ export function processDuration(lab,p){
   if(lab.model==='sorting')return Math.max(.08,calculate(lab,p,0)[0]*.08);
   return 15;
 }
+/** The trolley cannot be observed past the end of its 5 m track. */
+export const observationEnd=(lab,p)=>lab.model==='newton'?Math.min(timeLimit(lab),processDuration(lab,p)):timeLimit(lab);
 export const stepDuration=lab=>isElectrolysis(lab)?60:lab.model==='particleReaction'?particleStepSeconds:lab.id==='informatics-6-5'||lab.model==='search'?.12:['algorithm','sorting'].includes(lab.model)?.08:.1;
 const robotCache=new Map();
 export function robotProgram(p){
@@ -45,7 +47,7 @@ export function robotFrame(p,time){
   return {x:command.from.x+(command.to.x-command.from.x)*phase,z:command.from.z+(command.to.z-command.from.z)*phase,angle:command.from.angle+(command.to.angle-command.from.angle)*phase,body:command.from.body,commands:index,total:program.length,done,kind:command.kind};
 }
 export const timedApparatus=new Set(['algorithm','search','network','sorting','newton','pendulum','waves','circulation','respiration','atom','photoelectric','induction','gas','molarGas','probability','stoichiometry','equilibrium','electrolysis']);
-export const timeLimit=lab=>isElectrolysis(lab)?1800:lab.model==='network'?800:lab.model==='pendulum'?120:60;
+export const timeLimit=lab=>isElectrolysis(lab)?1800:lab.model==='network'?800:lab.model==='pendulum'?120:lab.model==='newton'?15:60;
 export function sortingFrame(p,time){
   const values=Array.from({length:p.n},(_,i)=>p.order?i+1:p.n-i),limit=Math.max(0,Math.floor(time/.08+1e-8));let comparisons=0,swaps=0;
   for(let pass=0;pass<p.n-1;pass++){

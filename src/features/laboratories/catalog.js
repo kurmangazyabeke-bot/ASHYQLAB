@@ -3,6 +3,7 @@ import { additionalInvestigations } from './investigations.js';
 import { newExperiments } from './new-experiments.js';
 import { models, parametersFor } from './models.js';
 import { specializeInvestigations } from './distinct-investigations.js';
+import { guidePresets,namePresets } from './guided-presets.js';
 import { specializeChemistry } from './chemistry-investigations.js';
 const title = value => { const [kk, ru, en] = value.split('|'); return tr(kk, ru, en); };
 export const subjects = {
@@ -162,13 +163,9 @@ specializeInvestigations(labs);
 for(const lab of labs){
   if(lab.model==='language'){lab.investigation??=lab.rule;continue;}
   specializeChemistry(lab);
-  const definition=models[lab.model];lab.investigation??=definition.explanation;
-  if(!lab.presets){
-    const defaults=parametersFor(lab),control=definition.controls[0];
-    const values=[Math.max(control.min,defaults[control.key]-control.step*2),defaults[control.key],Math.min(control.max,defaults[control.key]+control.step*2)];
-    if(new Set(values).size<3){values[0]=control.min;values[2]=control.max;}
-    lab.presets=values.map((value,i)=>({name:tr(`Тәжірибе ${i+1}`,`Опыт ${i+1}`,`Trial ${i+1}`),parameters:{...defaults,[control.key]:value}}));
-  }
+  const definition=models[lab.model];
+  guidePresets(lab,definition,parametersFor(lab));
+  lab.investigation??=definition.explanation;
   const conditions=new Set();
   for(const preset of lab.presets){
     let signature=JSON.stringify([preset.parameters,preset.time??0]);
@@ -180,6 +177,7 @@ for(const lab of labs){
     }
     conditions.add(signature);
   }
+  namePresets(lab,definition);
 }
 
 export const legacy = {

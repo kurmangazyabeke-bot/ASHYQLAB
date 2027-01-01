@@ -1,4 +1,5 @@
 import * as THREE from '../../../../assets/vendor/three/three.module.min.js';
+import { sceneLabel } from '../i18n.js';
 export { THREE };
 export const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 export const mix=(a,b,t)=>a+(b-a)*t;
@@ -31,6 +32,7 @@ export function kit(root=new THREE.Group(),options={}){
     const s=new THREE.Sprite(mat);s.renderOrder=3;s.position.set(...pos);
     s.userData.setText=next=>{
       next=String(next);if(s.name===next)return;s.name=next;
+      if(options.literal!==true)next=sceneLabel(next,options.lang);
       ctx.font='600 64px Segoe UI,Arial';const width=clamp(Math.ceil((ctx.measureText(next).width+48)/64)*64,192,1536);
       if(c.width!==width){
         textures.delete(texture);texture.dispose();c.width=width;
