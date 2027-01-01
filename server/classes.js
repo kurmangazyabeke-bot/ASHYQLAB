@@ -12,7 +12,9 @@ const CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const labIds = new Set(labs.map(lab => lab.id));
 
 // first_completed_at survives later edits of a finished lab; `completed` covers records saved before that column existed.
-const DONE = `COALESCE(r.first_completed_at IS NOT NULL OR r.value @> '{"completed":true}',FALSE)`;
+const CLAIMED = `COALESCE(r.first_completed_at IS NOT NULL OR r.value @> '{"completed":true}',FALSE)`;
+// The server has repeated the checks itself (see lab-check.js). Older completions are only the browser's word.
+const DONE = `(r.verified_at IS NOT NULL)`;
 // Opening a lab already stores a blank record, so only real work counts as started.
 const STARTED = `COALESCE(r.value @> '{"started":true}' OR COALESCE(r.value->>'hypothesis','')<>''
  OR COALESCE(r.value->>'conclusion','')<>'' OR COALESCE(r.value->>'attempts','0')<>'0',FALSE)`;
@@ -38,8 +40,8 @@ export function assignmentFields({labId, note, dueAt}, now = Date.now()) {
 
 export function progressOf(row) {
  return {
-  status: row.done ? 'done' : row.started ? 'started' : 'none',
-  completedAt: row.done ? time(row.completed_at) : null
+  status: row.done ? 'done' : row.claimed ? 'unverified' : row.started ? 'started' : 'none',
+  completedAt: row.done || row.claimed ? time(row.completed_at) : null
  };
 }
 
@@ -77,7 +79,7 @@ export async function listClasses(user) {
    [user.id]
   ),
   query(
-   `SELECT a.*,${DONE} AS done,${STARTED} AS started,r.first_completed_at AS completed_at
+   `SELECT a.*,${DONE} AS done,${CLAIMED} AS claimed,${STARTED} AS started,COALESCE(r.first_completed_at,r.verified_at) AS completed_at
     FROM ashyq_class_members m JOIN ashyq_assignments a ON a.class_id=m.class_id
     LEFT JOIN ashyq_records r ON r.owner_id=m.user_id AND r.key='lab:' || a.lab_id
     WHERE m.user_id=$1 ORDER BY a.due_at ASC NULLS LAST,a.created_at DESC`,
@@ -103,7 +105,7 @@ export async function classDetail(user, classId) {
   ),
   query('SELECT * FROM ashyq_assignments WHERE class_id=$1 ORDER BY created_at DESC,id', [owned.id]),
   query(
-   `SELECT a.id AS assignment_id,r.owner_id AS user_id,${DONE} AS done,${STARTED} AS started,r.first_completed_at AS completed_at
+   `SELECT a.id AS assignment_id,r.owner_id AS user_id,${DONE} AS done,${CLAIMED} AS claimed,${STARTED} AS started,COALESCE(r.first_completed_at,r.verified_at) AS completed_at
     FROM ashyq_assignments a JOIN ashyq_class_members m ON m.class_id=a.class_id
     JOIN ashyq_records r ON r.owner_id=m.user_id AND r.key='lab:' || a.lab_id
     WHERE a.class_id=$1`,

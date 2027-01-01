@@ -853,8 +853,7 @@
     async saveRecord(key, value) {
       if (!this.currentUser) return false;
       try {
-        await this.api('records', {action: 'save', key, value});
-        return true;
+        return await this.api('records', {action: 'save', key, value});
       } catch (error) {
         this.showToast(error.message, 'error');
         return false;

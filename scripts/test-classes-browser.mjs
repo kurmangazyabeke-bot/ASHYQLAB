@@ -72,6 +72,10 @@ try {
 
  // Completing the assigned lab in the real lab page reaches the teacher.
  await student.locator('.class-group .account-lab-row', {hasText: ohm.title.ru}).click();
+ // A forged flag from the browser console does not count.
+ await student.waitForFunction(() => window.AshyqAuth?.currentUser);
+ await student.evaluate(() => AshyqAuth.ready);
+ assert.equal(await student.evaluate(async id => (await AshyqAuth.saveRecord('lab:' + id, {completed: true})).verified, ohm.id), false);
  await student.locator('#hypothesis').fill('Ток растёт вместе с напряжением');
  await student.locator('#execution-mode').selectOption('manual');
  await student.locator('#step').click();
@@ -88,9 +92,20 @@ try {
  }
  await student.locator('#comprehension [type="submit"]').click();
  await student.locator('#conclusion').fill('При постоянном сопротивлении ток пропорционален напряжению');
- const saved = student.waitForResponse(response => response.url().endsWith('/api/records') && response.request().postData().includes('"completed":true'));
+ // Readings altered on the way are refused, and the page takes its finished mark back.
+ const tamper = async route => {
+  const body = route.request().postDataJSON();
+  for (const sample of body.value?.samples || []) sample.values = sample.values.map(value => value + 1);
+  await route.continue({postData: JSON.stringify(body)});
+ };
+ await student.route('**/api/records', tamper);
  await student.locator('#finish').click();
- assert.equal((await saved).status(), 200);
+ await student.locator('#notice', {hasText: 'Сервер не подтвердил работу'}).waitFor();
+ assert.equal(await student.locator('#work-status').innerText(), '');
+ await student.unroute('**/api/records', tamper);
+ const saved = student.waitForResponse(response => response.url().endsWith('/api/records') && response.request().postData().includes('"completed":true') && response.request().postData().includes('samples'));
+ await student.locator('#finish').click();
+ assert.equal((await (await saved).json()).verified, true);
  await student.goto(base + '/account.html?tab=classes');
  await student.locator('.class-status[data-status="done"]').waitFor();
  assert.equal(await student.locator('#account-class-badge').innerText(), '1');

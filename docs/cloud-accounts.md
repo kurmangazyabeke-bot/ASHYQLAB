@@ -21,7 +21,8 @@ Existing browser-local accounts are not copied as trusted identities. Users regi
 
 There is no separate teacher role: whoever creates a class is its teacher, and the same account can be a student elsewhere. The account page has a "Classes" tab, and every laboratory page links to it with the experiment preselected.
 
-Progress is not stored twice. `/api/classes` reads the student's own `lab:<id>` record: the assignment is completed once `first_completed_at` is set (later edits do not undo it, and work finished before the assignment counts), and started once the record holds real input. A teacher sees only the names and the status of assigned laboratories, never emails, notes or other records. Completion is reported by the browser, as in the personal lab journal, so it is a learning aid and not proof for grading.
+Progress is not stored twice. `/api/classes` reads the student's own `lab:<id>` record: the assignment is completed once `verified_at` is set (later edits do not undo it, and work finished before the assignment counts), and started once the record holds real input. A teacher sees only the names and the status of assigned laboratories, never emails, notes or other records. 
+When a lab is saved as finished, `server/lab-check.js` repeats every requirement instead of trusting the browser: both notes, three different measurements whose values match the lab's own model, and the three comprehension answers. Work that fails is stored as unfinished. Labs finished before this check have `first_completed_at` without `verified_at` and appear as "not confirmed" until the student finishes them again. The check cannot tell who did the work: a student can still copy correct answers, and the equations are in the public page code.
 
 The tables are created by the same additive schema as the others, on the first API request after deployment.
 

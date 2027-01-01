@@ -1,6 +1,7 @@
 import { api, currentUser, failure } from '../server/security.js';
 import { query } from '../server/db.js';
 import { requireSection } from '../server/maintenance.js';
+import { missingWork } from '../server/lab-check.js';
 
 export default api(async (req, res) => {
  const user = await currentUser(req);
@@ -21,16 +22,23 @@ export default api(async (req, res) => {
   const json = JSON.stringify(value);
   if (!json || Buffer.byteLength(json) > 300000) throw failure(413, 'Слишком большой объём данных.');
   const now = Date.now();
-  const completion = key.startsWith('lab:') && value?.completed === true ? now : null;
+  const finishing = key.startsWith('lab:') && value?.completed === true;
+  // null means the record is not a catalog lab and has nothing to check.
+  const missing = finishing ? missingWork(key.slice(4), value) : null;
+  const rejected = Boolean(missing?.length);
+  const stored = rejected ? JSON.stringify({...value, completed: false}) : json;
+  const completion = finishing && !rejected ? now : null;
+  const verified = missing && !rejected ? now : null;
   await query(
-   `INSERT INTO ashyq_records(owner_id,key,value,updated_at,first_completed_at)
-    VALUES($1,$2,$3::jsonb,$4,$5)
+   `INSERT INTO ashyq_records(owner_id,key,value,updated_at,first_completed_at,verified_at)
+    VALUES($1,$2,$3::jsonb,$4,$5,$6)
     ON CONFLICT(owner_id,key) DO UPDATE SET value=EXCLUDED.value,updated_at=EXCLUDED.updated_at,
       first_completed_at=COALESCE(ashyq_records.first_completed_at,
-        CASE WHEN NOT (ashyq_records.value @> '{"completed":true}') THEN EXCLUDED.first_completed_at END)`,
-   [user.id, key, json, now, completion]
+        CASE WHEN NOT (ashyq_records.value @> '{"completed":true}') THEN EXCLUDED.first_completed_at END),
+      verified_at=COALESCE(ashyq_records.verified_at,EXCLUDED.verified_at)`,
+   [user.id, key, stored, now, completion, verified]
   );
-  return res.json({ok: true});
+  return res.json({ok: true, ...(missing ? {verified: !rejected, missing} : {})});
  }
  throw failure(400, 'Неизвестное действие.');
 });
