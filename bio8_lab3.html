@@ -157,7 +157,7 @@ nav a:hover{background:rgba(56,189,248,.2)}
   </div>
   <div class="cell-info" id="cell-info">Сол жақтан пациентті таңдаңыз, содан кейін дәрі-дәрмекті бүлінген органоидқа сүйреп апарыңыз.</div>
   <div class="tool-tray">
-    <div class="tray-lbl">💊 ДӘРІЛІК ПРЕПАРАТТАР — СҮЙРЕП АПАРЫҢЫЗ</div>
+    <div class="tray-lbl">💊 ДӘРІЛІК ПРЕПАРАТТАР — СҮЙРЕП АПАРЫҢЫЗ НЕМЕСЕ БАСЫҢЫЗ</div>
     <div class="tools-grid" id="tools-grid"></div>
   </div>
 </div>
@@ -171,6 +171,7 @@ nav a:hover{background:rgba(56,189,248,.2)}
 </div>
 
 <style>
+.tool-card.picked { outline: 2px solid #38bdf8; outline-offset: 2px; }
 .pat-btn.dead { border-color: rgba(239,68,68,0.3); background: rgba(239,68,68,0.06); }
 .pat-btn.dead .pat-sym { color: #fca5a5; }
 .result-row.dead { border-color: rgba(239,68,68,0.3); background: rgba(239,68,68,0.06); color: #fca5a5; }
@@ -235,6 +236,8 @@ function buildMedicines(){
       d.classList.add('dragging');
     });
     d.addEventListener('dragend',()=>d.classList.remove('dragging'));
+    // Touch screens have no drag and drop: tap a medicine, then tap the organelle.
+    d.addEventListener('click',()=>pickMedicine(m.id));
     el.appendChild(d);
   });
 }
@@ -297,6 +300,19 @@ function resetOrganelles(){
 }
 
 function allowDrop(e){e.preventDefault();}
+
+let pickedMed=null;
+function pickMedicine(id){
+  pickedMed=pickedMed===id?null:id;
+  document.querySelectorAll('.tool-card').forEach(t=>t.classList.toggle('picked',t.id==='tool-'+pickedMed));
+  if(pickedMed)document.getElementById('cell-info').textContent='👆 Енді бүлінген органоидты басыңыз.';
+}
+document.querySelectorAll('.organelle').forEach(org=>org.addEventListener('click',()=>{
+  if(!pickedMed)return;
+  const medId=pickedMed;
+  pickMedicine(medId);
+  dropTool({preventDefault(){},dataTransfer:{getData:()=>medId}},org.id.replace('org-',''));
+}));
 
 function dropTool(e,orgId){
   e.preventDefault();

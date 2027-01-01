@@ -84,11 +84,11 @@ const ctx = canvas.getContext('2d');
 
 function resizeCanvas() {
     canvas.width = window.innerWidth;
-    canvas.height = canvas.parentElement.clientHeight;
+    canvas.height = window.SimStage.height(canvas);
     if (state.isChallengeMode) loadLevel(state.currentLevel); // Reload to fit
     draw();
 }
-window.addEventListener('resize', resizeCanvas);
+window.SimStage.onResize(canvas, resizeCanvas);
 
 
 // --- Game Logic ---

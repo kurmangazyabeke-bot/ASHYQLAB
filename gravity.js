@@ -107,9 +107,9 @@ let animationId;
 
 function resizeCanvas() {
     canvas.width = window.innerWidth;
-    canvas.height = canvas.parentElement.clientHeight;
+    canvas.height = window.SimStage.height(canvas);
 }
-window.addEventListener('resize', resizeCanvas);
+window.SimStage.onResize(canvas, resizeCanvas);
 resizeCanvas();
 
 // --- Materials Data ---

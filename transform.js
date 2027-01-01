@@ -78,11 +78,11 @@ const LEVELS = [
 // --- CORE ---
 function resizeCanvas() {
     canvas.width = window.innerWidth;
-    const parentH = canvas.parentElement.clientHeight;
-    canvas.height = (parentH > 100) ? parentH : (window.innerHeight - 80);
+    const stageH = window.SimStage.height(canvas);
+    canvas.height = (stageH > 100) ? stageH : (window.innerHeight - 80);
     draw();
 }
-window.addEventListener('resize', resizeCanvas);
+window.SimStage.onResize(canvas, resizeCanvas);
 
 function initLevel(lvlIdx) {
     const lvl = LEVELS[lvlIdx - 1];

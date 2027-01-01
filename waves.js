@@ -35,7 +35,7 @@ function resizeCanvas() {
 
     // Physical size
     const displayWidth = canvas.parentElement.clientWidth;
-    const displayHeight = canvas.parentElement.clientHeight;
+    const displayHeight = window.SimStage.height(canvas);
 
     // Internal size
     canvas.width = Math.floor(displayWidth * scale);
@@ -47,7 +47,7 @@ function resizeCanvas() {
 
     initBuffers(canvas.width, canvas.height);
 }
-window.addEventListener('resize', resizeCanvas);
+window.SimStage.onResize(canvas, resizeCanvas);
 
 
 // --- Simulation Core ---

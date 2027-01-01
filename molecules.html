@@ -203,7 +203,7 @@
             btn.style.height = def.size + 'px';
             btn.style.fontSize = (def.size * 0.45) + 'px';
             btn.textContent = key;
-            btn.onmousedown = (e) => spawnAtom(e, key);
+            btn.onpointerdown = (e) => spawnAtom(e, key);
             sourceTray.appendChild(btn);
         });
 
@@ -235,9 +235,10 @@
         function spawnAtom(e, type) {
             e.preventDefault();
             const rect = workspace.getBoundingClientRect();
-            // Start spawn at center
-            let spawnX = rect.width / 2;
-            let spawnY = rect.height / 2;
+            // Start near the center; a plain tap must not stack atoms on top of each other
+            const turn = atomsOnBoard.length * 2.4, shift = atomsOnBoard.length ? 62 : 0;
+            let spawnX = rect.width / 2 + Math.cos(turn) * shift;
+            let spawnY = rect.height / 2 + Math.sin(turn) * shift;
             
             createAtomOnBoard(type, spawnX, spawnY, true);
         }
@@ -257,7 +258,8 @@
             el.style.left = x + 'px';
             el.style.top = y + 'px';
             
-            el.onmousedown = (e) => {
+            el.onpointerdown = (e) => {
+                e.preventDefault();
                 draggedNode = nodeInfo;
             };
 
@@ -268,7 +270,7 @@
         }
 
         // Global mouse movement over workspace
-        window.addEventListener('mousemove', (e) => {
+        window.addEventListener('pointermove', (e) => {
             if (draggedNode) {
                 const rect = workspace.getBoundingClientRect();
                 let nx = e.clientX - rect.left;
@@ -291,7 +293,7 @@
             }
         });
 
-        window.addEventListener('mouseup', () => { draggedNode = null; });
+        for (const type of ['pointerup', 'pointercancel']) window.addEventListener(type, () => { draggedNode = null; });
 
         function drawBonds() {
             bondsSvg.innerHTML = ''; // clear

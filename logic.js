@@ -215,9 +215,9 @@ class Component {
 // --- Engine ---
 function resize() {
     canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight;
+    canvas.height = window.SimStage.isPhone() ? canvas.clientHeight : window.innerHeight;
 }
-window.addEventListener('resize', resize);
+window.SimStage.onResize(canvas, resize);
 resize();
 
 function simulate() {
