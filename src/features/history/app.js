@@ -66,7 +66,7 @@ function draw(){
  mapGeography=geography;$('#land-outline').style.display=layers.modern?'':'none';
  $('#map-events').innerHTML=markerMarkup(visible);$('#event-count').textContent=visible.length;$('#visible-count').textContent=visible.length+' / '+events.length;
  $('#event-list').innerHTML=visible.length?[...visible].reverse().map(e=>`<button class="event-row ${selected===e.id?'active':''}" data-open="${e.id}" style="--event-color:${categoryColors[e.category]}" aria-pressed="${selected===e.id}"><span class="event-row-date">${years(e)}</span><span><strong>${esc(label(e.title))}</strong><small>${esc(eventPlaceLabel(e,lang))}</small></span><b>↗</b></button>`).join(''):`<p class="empty-events">${t('empty')}</p>`;
- $('#era-track').querySelectorAll('button').forEach(b=>{b.classList.toggle('active',b.dataset.era===era.id);b.setAttribute('aria-pressed',b.dataset.era===era.id);});
+ $('#era-track').querySelectorAll('button').forEach(b=>{b.classList.toggle('active',b.dataset.era===era.id);b.setAttribute('aria-pressed',b.dataset.era===era.id);});const eraRail=$('#era-track'),activeEra=eraRail.querySelector('.active');if(activeEra)eraRail.scrollLeft+=activeEra.getBoundingClientRect().left-eraRail.getBoundingClientRect().left-(eraRail.clientWidth-activeEra.offsetWidth)/2;
  const event=visible.find(e=>e.id===selected);$('#event-detail').innerHTML=event?eventDetailMarkup(event,year,lang):`<div class="reader-empty"><span class="detail-kicker">ASHYQLAB / ТАРИХ</span><h2>${t('pick')}</h2><p>${t('empty')}</p></div>`;
  $('#fact-timeline').innerHTML=eventTimelineMarkup(visible,detailContext==='selection'&&explore==='events'?selected:null,lang);const factRail=$('#fact-timeline'),activeFact=factRail.querySelector('[aria-pressed=true]');if(activeFact)factRail.scrollLeft=Math.max(0,activeFact.offsetLeft-factRail.clientWidth/2+activeFact.clientWidth/2);
  const yearContext=$('#year-context');
@@ -97,7 +97,9 @@ function draw(){
  $('#history-map').dataset.snapshot=geography?.layer.year;$('#history-map').dataset.settlements=geography?.places.length;$('#history-map').dataset.year=year;$('#history-map').dataset.era=era.id;$('#history-map').dataset.events=visible.length;updateURL();store();
 }
 function revealReading(){const section=$('#history-reading'),title=$('#reading-title');title?.focus({preventScroll:true});section.classList.remove('reader-revealed');requestAnimationFrame(()=>{section.classList.add('reader-revealed');section.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth',block:'start'});});}
-function openEra(id){const era=eras.find(item=>item.id===id);if(!era)return;stop();category='all';query='';scope='era';$('#event-search').value='';$('#event-category').value='all';$('#event-scope').value='era';journey='free';$('#journey-select').value='free';explore='events';setYear(era.from);detailContext='era';draw();revealReading();}
+function openEra(id){const era=eras.find(item=>item.id===id);if(!era)return;stop();category='all';query='';scope='era';$('#event-search').value='';$('#event-category').value='all';$('#event-scope').value='era';journey='free';$('#journey-select').value='free';explore='events';setYear(era.from);detailContext='era';draw();
+ // On phones the era strip sits right above the map, so the map stays in view.
+ if(!matchMedia('(max-width:760px)').matches)revealReading();}
 function openEvent(id){const event=events.find(item=>item.id===id);if(!event)return;stop();detailContext='selection';explore='events';category='all';query='';scope='era';$('#event-search').value='';$('#event-category').value='all';$('#event-scope').value='era';selected=id;setYear(event.year);selected=id;draw();revealReading();}
 function setYear(value){detailContext='selection';cameraToken++;$('#focus-indicator').innerHTML='';selectedPlace=null;selectedPolity=null;year=validYear(value);if(project)draw();}
 function stop(){clearInterval(playing);playing=null;if(project)draw();}
