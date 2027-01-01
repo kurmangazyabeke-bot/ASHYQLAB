@@ -1,4 +1,5 @@
 import {icon} from '../laboratories/icons.js';
+import {createClasses} from './account-classes.js';
 
 const auth = window.AshyqAuth;
 const main = document.querySelector('#account-main');
@@ -15,6 +16,7 @@ const labels = {
   account: ['Жеке кабинет', 'Личный кабинет', 'My account'],
   library: ['Менің жұмыстарым', 'Мои работы', 'My work'],
   progress: ['Зертхана күнделігі', 'Дневник лабораторий', 'Lab journal'],
+  classes: ['Сыныптар', 'Классы', 'Classes'],
   profile: ['Профиль', 'Профиль', 'Profile'],
   document: ['Құжаттар', 'Документы', 'Documents'],
   presentation: ['Презентациялар', 'Презентации', 'Presentations'],
@@ -25,7 +27,7 @@ const types = [
   {id: 'presentation', icon: 'slides', href: 'presentation.html', action: ['Жаңа презентация', 'Новая презентация', 'New presentation']},
   {id: 'game', icon: 'game', href: 'studio.html', action: ['Жаңа ойын', 'Новая игра', 'New game']}
 ];
-const sections = [['library', 'grid'], ['progress', 'flask'], ['profile', 'camera']];
+const sections = [['library', 'grid'], ['progress', 'flask'], ['classes', 'book'], ['profile', 'camera']];
 const languages = ['kk', 'ru', 'en'];
 const savedLanguage = localStorage.getItem('vsh-lang');
 let lang = languages.includes(savedLanguage) ? savedLanguage : 'kk';
@@ -39,9 +41,24 @@ const currentTab = () => {
   const tab = new URL(location.href).searchParams.get('tab');
   return sections.some(section => section[0] === tab) ? tab : 'library';
 };
-const date = value => value ? new Date(value).toLocaleDateString(lang === 'kk' ? 'kk-KZ' : lang, {
-  day: 'numeric', month: 'short', year: 'numeric'
-}) : '';
+// Browsers often ship without Kazakh month names and print "2027 M01 2", so Kazakh dates are numeric.
+const date = value => value ? new Date(value).toLocaleDateString(lang === 'kk' ? 'ru' : lang, lang === 'kk'
+  ? {day: '2-digit', month: '2-digit', year: 'numeric'}
+  : {day: 'numeric', month: 'short', year: 'numeric'}) : '';
+
+const classes = createClasses({
+  auth, t, escape, date, lang: () => lang,
+  onSummary: updateClassBadge
+});
+
+function updateClassBadge() {
+  const badge = $('#account-class-badge');
+  if (!badge) return;
+  const count = classes.pending();
+  badge.hidden = !count;
+  badge.textContent = count;
+  badge.title = t('Орындалмаған тапсырма: ', 'Невыполненных заданий: ', 'Tasks to do: ') + count;
+}
 
 function applyLanguage() {
   document.documentElement.lang = lang;
@@ -66,12 +83,15 @@ function newLinks() {
 
 function renderGuest() {
   const error = auth.sessionError;
+  const invited = currentTab() === 'classes' && new URL(location.href).searchParams.has('join');
   main.innerHTML = '<section class="account-welcome"><div class="account-welcome-copy">'
     + '<p class="account-kicker">ASHYQLAB · ' + label('account') + '</p>'
-    + '<h1>' + t('Жұмыстарыңыз бір жерде', 'Все ваши работы в одном месте', 'All your work in one place') + '</h1>'
-    + '<p>' + t('Сақталған құжаттарға, презентацияларға және ойындарға кез келген құрылғыдан оралыңыз.',
+    + '<h1>' + (invited ? t('Сізді сыныпқа шақырды', 'Вас пригласили в класс', 'You are invited to a class')
+      : t('Жұмыстарыңыз бір жерде', 'Все ваши работы в одном месте', 'All your work in one place')) + '</h1>'
+    + '<p>' + (invited ? t('Сыныпқа қосылу үшін кіріңіз немесе тіркеліңіз.', 'Войдите или зарегистрируйтесь, чтобы вступить в класс.',
+      'Sign in or create an account to join the class.') : t('Сақталған құжаттарға, презентацияларға және ойындарға кез келген құрылғыдан оралыңыз.',
       'Открывайте сохранённые документы, презентации и игры с любого устройства.',
-      'Open your saved documents, presentations and games from any device.') + '</p>'
+      'Open your saved documents, presentations and games from any device.')) + '</p>'
     + (error
       ? '<p class="account-error" role="alert">' + escape(error.message) + '</p><button type="button" class="cloud-primary" data-action="reload">'
         + t('Қайталау', 'Повторить', 'Try again') + '</button>'
@@ -124,7 +144,8 @@ function renderShell() {
     + creditsStrip
     + '<div class="account-layout"><aside class="account-sidebar"><nav aria-label="' + label('account') + '">'
     + sections.map(([id, symbol]) => '<a data-tab="' + id + '" href="?tab=' + id + '"'
-      + (tab === id ? ' aria-current="page"' : '') + '>' + icon(symbol) + '<span>' + label(id) + '</span></a>').join('')
+      + (tab === id ? ' aria-current="page"' : '') + '>' + icon(symbol) + '<span>' + label(id) + '</span>'
+      + (id === 'classes' ? '<b class="class-badge" id="account-class-badge" hidden></b>' : '') + '</a>').join('')
     + (user.isAdmin ? '<a href="admin.html">' + icon('chart') + '<span>'
       + t('Басқару панелі', 'Панель администратора', 'Admin dashboard') + '</span></a>' : '')
     + '</nav><div class="account-create"><h2>' + t('Жаңа жұмыс', 'Создать работу', 'Create work') + '</h2>'
@@ -132,7 +153,9 @@ function renderShell() {
     + icon('back') + t('Аккаунттан шығу', 'Выйти из аккаунта', 'Sign out') + '</button></aside>'
     + '<section class="account-content" id="account-panel" aria-labelledby="account-section-title"></section></div>';
   $('#account-open-credits-modal')?.addEventListener('click', () => auth.openCreditsModal());
-  if (tab === 'profile') renderProfile();
+  updateClassBadge();
+  if (tab === 'classes') classes.render($('#account-panel'));
+  else if (tab === 'profile') renderProfile();
   else if (tab === 'progress') renderProgress();
   else renderLibrary();
 }
@@ -401,7 +424,7 @@ main.addEventListener('click', async event => {
   const tab = event.target.closest('[data-tab]');
   if (tab && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
     event.preventDefault();
-    if (tab.dataset.tab !== currentTab()) history.pushState(null, '', tab.href);
+    if (tab.href !== location.href) history.pushState(null, '', tab.href);
     renderShell();
     $('#account-section-title')?.focus({preventScroll: true});
     return;
@@ -481,7 +504,9 @@ $('#account-language').addEventListener('change', event => {
 });
 window.addEventListener('popstate', renderShell);
 window.addEventListener('ashyq:auth-ready', userEvent => {
-  if (userEvent.detail?.id !== renderedUser) renderShell();
+  if (userEvent.detail?.id === renderedUser) return;
+  renderShell();
+  if (ready && userEvent.detail && currentTab() !== 'classes') classes.load();
 });
 window.addEventListener('ashyq:library-ready', () => {
   if (!ready || !auth.currentUser) return;
@@ -492,3 +517,4 @@ applyLanguage();
 await auth.ready;
 ready = true;
 renderShell();
+if (auth.currentUser && currentTab() !== 'classes') classes.load();
