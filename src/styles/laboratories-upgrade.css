@@ -511,3 +511,10 @@ textarea:focus { background-color: var(--surface); box-shadow: 0 0 0 3px var(--a
   .research-progress { gap: 4px; padding-inline: 8px; }
   .progress-step { flex: 1 1 0; min-width: 0; flex-direction: column; gap: 5px; font-size: 10px; line-height: 1.2; text-align: center; overflow-wrap: anywhere; }
 }
+
+/* Teacher shortcut beside the catalog link */
+.experiment-topbar-links { display: flex; flex-wrap: wrap; flex: 0 0 auto; gap: 8px; }
+.assign-lab { display: inline-flex; align-items: center; gap: 7px; margin-top: 27px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 9px; font-size: 12px; background: var(--surface); }
+.assign-lab:hover { border-color: var(--line-strong); }
+.assign-lab .ui-icon { width: 16px; height: 16px; }
+@media (max-width: 760px) { .assign-lab { margin: 0; padding: 9px 12px; font-size: 11px; } }

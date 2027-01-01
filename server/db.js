@@ -27,7 +27,12 @@ const schema=[
  `CREATE TABLE IF NOT EXISTS ashyq_live_participants (id TEXT PRIMARY KEY,session_id TEXT NOT NULL REFERENCES ashyq_live_sessions(id) ON DELETE CASCADE,player_token_hash TEXT NOT NULL,name TEXT NOT NULL,avatar TEXT NOT NULL DEFAULT '🎓',score INTEGER NOT NULL DEFAULT 0,correct_count INTEGER NOT NULL DEFAULT 0,wrong_count INTEGER NOT NULL DEFAULT 0,answered_count INTEGER NOT NULL DEFAULT 0,streak INTEGER NOT NULL DEFAULT 0,max_streak INTEGER NOT NULL DEFAULT 0,finished BOOLEAN NOT NULL DEFAULT FALSE,joined_at BIGINT NOT NULL,last_seen_at BIGINT NOT NULL,finished_at BIGINT)`,
  `CREATE INDEX IF NOT EXISTS ashyq_live_participants_session ON ashyq_live_participants(session_id,score DESC,joined_at ASC)`,
  `CREATE TABLE IF NOT EXISTS ashyq_live_answers (id BIGSERIAL PRIMARY KEY,session_id TEXT NOT NULL REFERENCES ashyq_live_sessions(id) ON DELETE CASCADE,participant_id TEXT NOT NULL REFERENCES ashyq_live_participants(id) ON DELETE CASCADE,item_index INTEGER NOT NULL,question_label TEXT NOT NULL DEFAULT '',is_correct BOOLEAN NOT NULL,points INTEGER NOT NULL DEFAULT 0,answer_text TEXT NOT NULL DEFAULT '',answered_at BIGINT NOT NULL,UNIQUE(participant_id,item_index))`,
- `CREATE INDEX IF NOT EXISTS ashyq_live_answers_session ON ashyq_live_answers(session_id,item_index)`
+ `CREATE INDEX IF NOT EXISTS ashyq_live_answers_session ON ashyq_live_answers(session_id,item_index)`,
+ `CREATE TABLE IF NOT EXISTS ashyq_classes (id TEXT PRIMARY KEY,owner_id TEXT NOT NULL REFERENCES ashyq_users(id) ON DELETE CASCADE,name TEXT NOT NULL,code TEXT UNIQUE NOT NULL,created_at BIGINT NOT NULL)`,
+ `CREATE INDEX IF NOT EXISTS ashyq_classes_owner ON ashyq_classes(owner_id,created_at DESC)`,
+ `CREATE TABLE IF NOT EXISTS ashyq_class_members (class_id TEXT NOT NULL REFERENCES ashyq_classes(id) ON DELETE CASCADE,user_id TEXT NOT NULL REFERENCES ashyq_users(id) ON DELETE CASCADE,joined_at BIGINT NOT NULL,PRIMARY KEY(class_id,user_id))`,
+ `CREATE INDEX IF NOT EXISTS ashyq_class_members_user ON ashyq_class_members(user_id)`,
+ `CREATE TABLE IF NOT EXISTS ashyq_assignments (id TEXT PRIMARY KEY,class_id TEXT NOT NULL REFERENCES ashyq_classes(id) ON DELETE CASCADE,lab_id TEXT NOT NULL,note TEXT NOT NULL DEFAULT '',due_at BIGINT,created_at BIGINT NOT NULL,UNIQUE(class_id,lab_id))`
 ];
 export async function ready(){if(!initializing)initializing=connection().transaction(schema.map(statement=>connection().query(statement))).catch(error=>{initializing=null;throw error;});return initializing;}
 export async function query(statement,params=[]){await ready();return connection().query(statement,params);}
